@@ -1,0 +1,141 @@
+/**
+ * Front-end and editor styles for the Simple Logo Gallery block.
+ *
+ * Every logo's size is a multiple of one base size, set as a custom property
+ * on the block, so one media query resizes the whole row.
+ */
+
+.wp-block-simple-logo-gallery-logo-gallery {
+	--slg-size: 48px;
+	--slg-gap: 16px;
+	--slg-current-size: var(--slg-size);
+	--slg-current-gap: var(--slg-gap);
+
+	box-sizing: border-box;
+
+	// Contain the list's negative margin: flow-root stops it collapsing into
+	// the block's own margin, and the clip keeps it from widening the page.
+	display: flow-root;
+	overflow-x: clip;
+
+	@media (max-width: 600px) {
+		--slg-current-size: var(--slg-size-sm, calc(var(--slg-size) * 0.8));
+		--slg-current-gap: var(--slg-gap-sm, calc(var(--slg-gap) * 0.8));
+	}
+}
+
+.wp-block-simple-logo-gallery__list {
+	// The logos are inline boxes so that `text-wrap: balance` can even out the
+	// rows when they wrap, instead of leaving one logo alone on the last row.
+	display: block;
+	margin: calc(var(--slg-current-gap) / -2);
+	padding: 0;
+	list-style: none;
+	font-size: 0;
+	line-height: 0;
+	text-align: center;
+	text-wrap: balance;
+
+	.is-justified-left > & {
+		text-align: left;
+	}
+
+	.is-justified-right > & {
+		text-align: right;
+	}
+}
+
+.wp-block-simple-logo-gallery__item {
+	display: inline-block;
+	box-sizing: border-box;
+	width: calc(var(--slg-current-size) * var(--slg-w, 1));
+	max-width: calc(100% - var(--slg-current-gap));
+	margin: calc(var(--slg-current-gap) / 2);
+	padding: 0;
+	vertical-align: middle;
+
+	&::before,
+	&::marker {
+		content: none;
+	}
+}
+
+.wp-block-simple-logo-gallery__link {
+	display: block;
+}
+
+.wp-block-simple-logo-gallery__logo {
+	position: relative;
+	display: block;
+	width: 100%;
+	aspect-ratio: var(--slg-w, 1) / var(--slg-h, 1);
+	transform: translateY(calc(var(--slg-dy, 0) * -100%));
+
+	&.is-cropped {
+		overflow: hidden;
+	}
+}
+
+.wp-block-simple-logo-gallery-logo-gallery .wp-block-simple-logo-gallery__image {
+	position: absolute;
+	top: 0;
+	left: 0;
+	display: block;
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	margin: 0;
+	object-fit: contain;
+	border-radius: 0;
+}
+
+// A logo that hasn't been measured yet: same height as its neighbours.
+.wp-block-simple-logo-gallery__item.is-unmeasured {
+	width: auto;
+
+	.wp-block-simple-logo-gallery__logo {
+		width: auto;
+		aspect-ratio: auto;
+		transform: none;
+	}
+
+	.wp-block-simple-logo-gallery__image {
+		position: static;
+		width: auto;
+		max-width: 100%;
+		height: var(--slg-current-size);
+	}
+}
+
+// "Keep on one row": the logos shrink together instead of wrapping.
+.wp-block-simple-logo-gallery-logo-gallery.is-single-row {
+	overflow-x: visible;
+
+	.wp-block-simple-logo-gallery__list {
+		display: flex;
+		flex-wrap: nowrap;
+		gap: var(--slg-current-gap);
+		align-items: center;
+		justify-content: center;
+		margin: 0;
+	}
+
+	&.is-justified-left .wp-block-simple-logo-gallery__list {
+		justify-content: flex-start;
+	}
+
+	&.is-justified-right .wp-block-simple-logo-gallery__list {
+		justify-content: flex-end;
+	}
+
+	.wp-block-simple-logo-gallery__item {
+		flex: 0 1 auto;
+		min-width: 0;
+		max-width: none;
+		margin: 0;
+
+		&.is-unmeasured {
+			flex-shrink: 0;
+		}
+	}
+}
