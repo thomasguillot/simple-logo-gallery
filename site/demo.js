@@ -1,37 +1,154 @@
-// Drives the demo's controls. The row itself is plain markup styled by
-// block.css, the stylesheet the plugin ships.
+// Drives the page's two demo rows. The rows themselves are plain markup
+// styled by block.css, the stylesheet the plugin ships.
 ( function () {
-	const form = document.getElementById( 'controls' );
-	const gallery = document.querySelector(
-		'.wp-block-simple-logo-gallery-logo-gallery'
-	);
-	if ( ! form || ! gallery ) {
-		return;
+	const ITEM = '.wp-block-simple-logo-gallery__item';
+	const reduce = window.matchMedia(
+		'(prefers-reduced-motion: reduce)'
+	).matches;
+
+	// Where a logo's artwork is on screen, whichever mode it is in. In
+	// "same height" mode the whole file shows, so the artwork is the
+	// cropped part of the image.
+	function artwork( item ) {
+		if ( ! item.classList.contains( 'is-unmeasured' ) ) {
+			return item.firstElementChild.getBoundingClientRect();
+		}
+		const image = item.querySelector( 'img' ).getBoundingClientRect();
+		const [ x, y, w, h ] = item.dataset.crop.split( ' ' ).map( Number );
+		return {
+			left: image.left + x * image.width,
+			top: image.top + y * image.height,
+			width: w * image.width,
+			height: h * image.height,
+		};
 	}
-	const items = gallery.querySelectorAll(
-		'.wp-block-simple-logo-gallery__item'
-	);
 
-	function update() {
-		const data = new FormData( form );
-		const size = data.get( 'size' );
-		const gap = data.get( 'gap' );
-		const sameHeight = data.get( 'mode' ) === 'height';
-
-		gallery.style.setProperty( '--slg-size', size + 'px' );
-		gallery.style.setProperty( '--slg-gap', gap + 'px' );
-		gallery.classList.toggle( 'is-single-row', data.has( 'row' ) );
-		gallery.classList.toggle( 'is-same-height', sameHeight );
-		// The plugin's own fallback for a logo with no measurements is to
-		// show the whole file at the row's height.
-		items.forEach( function ( item ) {
-			item.classList.toggle( 'is-unmeasured', sameHeight );
+	// Switches a row between "same height" and balanced, and moves each
+	// logo from where it was to where it now is. Only transform animates,
+	// and a switch made mid-flight starts from wherever the logo has got to.
+	function setBalanced( gallery, balanced ) {
+		const items = Array.from( gallery.querySelectorAll( ITEM ) );
+		const first = items.map( artwork );
+		items.forEach( ( item ) =>
+			item.getAnimations().forEach( ( a ) => a.cancel() )
+		);
+		gallery.classList.toggle( 'is-same-height', ! balanced );
+		items.forEach( ( item ) =>
+			item.classList.toggle( 'is-unmeasured', ! balanced )
+		);
+		const last = items.map( artwork );
+		items.forEach( ( item, i ) => {
+			const a = first[ i ];
+			const b = last[ i ];
+			const box = item.getBoundingClientRect();
+			const dx = a.left + a.width / 2 - ( b.left + b.width / 2 );
+			const dy = a.top + a.height / 2 - ( b.top + b.height / 2 );
+			item.style.transformOrigin = `${
+				b.left + b.width / 2 - box.left
+			}px ${ b.top + b.height / 2 - box.top }px`;
+			item.animate(
+				reduce
+					? [ { opacity: 0 }, { opacity: 1 } ]
+					: [
+							{
+								transform: `translate(${ dx }px,${ dy }px) scale(${
+									a.height / b.height
+								})`,
+							},
+							{ transform: 'none' },
+						],
+				{
+					duration: reduce ? 200 : 760,
+					delay: reduce ? 0 : i * 40,
+					easing: 'cubic-bezier(0.77, 0, 0.175, 1)',
+					fill: 'backwards',
+				}
+			);
 		} );
-
-		document.getElementById( 'size-out' ).textContent = size + 'px';
-		document.getElementById( 'gap-out' ).textContent = gap + 'px';
 	}
 
-	form.addEventListener( 'input', update );
-	update();
+	// First screen: the row loads the way it looks without the plugin,
+	// then settles. The page's inline script has already set that state.
+	const hero = document.getElementById( 'hero-row' );
+	const byHeight = document.getElementById( 'mode-height' );
+	const byBalance = document.getElementById( 'mode-balanced' );
+	if ( hero && byHeight && byBalance ) {
+		const set = ( balanced ) => {
+			setBalanced( hero, balanced );
+			byHeight.setAttribute( 'aria-pressed', String( ! balanced ) );
+			byBalance.setAttribute( 'aria-pressed', String( balanced ) );
+		};
+		byHeight.addEventListener( 'click', () => set( false ) );
+		byBalance.addEventListener( 'click', () => set( true ) );
+		if ( hero.classList.contains( 'is-same-height' ) ) {
+			window.addEventListener( 'load', () =>
+				setTimeout( () => {
+					if ( byBalance.getAttribute( 'aria-pressed' ) === 'true' ) {
+						set( true );
+					}
+				}, 650 )
+			);
+		}
+	}
+
+	// The measured sheet: lines draw and figures count up, once, when the
+	// sheet scrolls into view.
+	const sheet = document.getElementById( 'sheet' );
+	if ( sheet ) {
+		const reveal = () => {
+			sheet.classList.add( 'is-in' );
+			if ( reduce ) {
+				return;
+			}
+			sheet.querySelectorAll( '[data-n]' ).forEach( ( el, i ) => {
+				const to = Number( el.dataset.n );
+				const start = performance.now() + Math.floor( i / 2 ) * 40;
+				const tick = ( now ) => {
+					const p = Math.min(
+						1,
+						Math.max( 0, ( now - start ) / 760 )
+					);
+					el.textContent = ( to * ( 1 - ( 1 - p ) ** 4 ) ).toFixed(
+						2
+					);
+					if ( p < 1 ) {
+						window.requestAnimationFrame( tick );
+					}
+				};
+				tick( performance.now() );
+			} );
+		};
+		if ( 'IntersectionObserver' in window ) {
+			const observer = new window.IntersectionObserver(
+				( entries ) => {
+					if ( entries.some( ( entry ) => entry.isIntersecting ) ) {
+						observer.disconnect();
+						reveal();
+					}
+				},
+				{ threshold: 0.25 }
+			);
+			observer.observe( sheet );
+		} else {
+			reveal();
+		}
+	}
+
+	// The bench: size, spacing and single-row controls.
+	const form = document.getElementById( 'controls' );
+	const bench = document.getElementById( 'try-row' );
+	if ( form && bench ) {
+		const update = () => {
+			const data = new FormData( form );
+			const size = data.get( 'size' );
+			const gap = data.get( 'gap' );
+			bench.style.setProperty( '--slg-size', size + 'px' );
+			bench.style.setProperty( '--slg-gap', gap + 'px' );
+			bench.classList.toggle( 'is-single-row', data.has( 'row' ) );
+			document.getElementById( 'size-out' ).textContent = size + 'px';
+			document.getElementById( 'gap-out' ).textContent = gap + 'px';
+		};
+		form.addEventListener( 'input', update );
+		update();
+	}
 } )();
