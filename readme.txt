@@ -1,0 +1,79 @@
+=== Simple Logo Gallery ===
+Contributors: thomasguillot
+Tags: logo, logos, block, gallery, clients
+Requires at least: 6.6
+Tested up to: 7.2
+Requires PHP: 7.4
+Stable tag: 1.0.1
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+A block that shows a row of logos sized to look balanced next to each other.
+
+== Description ==
+
+Put a wide wordmark next to a square badge and one of them always looks wrong. Give them the same height and the wordmark shouts; give them the same width and the badge does.
+
+Simple Logo Gallery fixes that. Pick your logos from the Media Library and the block sizes each one by its shape and how much ink it has, trims the empty space around the artwork, and lines them up on their visual centre. The result is a row where no logo looks bigger than its neighbours.
+
+* **No front-end JavaScript.** The block measures your logos once, in the editor. Visitors get plain images and a small stylesheet.
+* **Works on every screen.** Logos wrap onto evenly filled rows, or shrink together to stay on one row. Set a separate size for small screens.
+* **Simple controls.** Size, spacing and alignment. Reorder, remove or link each logo from the sidebar.
+* **Accessible.** Alt text comes from the Media Library, and stays up to date when you change it there.
+* **Fits your theme.** Supports wide and full alignment, margin and padding, and duotone filters, so a set of mixed-colour logos can share one look.
+
+The sizing uses [logo-soup](https://github.com/sanity-labs/logo-soup) by Sanity, which is bundled with the plugin and runs in your browser while you edit. The plugin makes no requests to any outside service.
+
+= Source code =
+
+The block's JavaScript and CSS are built with `@wordpress/scripts`. The source, build steps and issue tracker are on [GitHub](https://github.com/thomasguillot/simple-logo-gallery).
+
+== Installation ==
+
+1. In WP Admin, go to Plugins > Add Plugin, search for "Simple Logo Gallery", install it, and activate it.
+2. Edit a post or page and add the Simple Logo Gallery block.
+3. Upload your logos or choose them from the Media Library.
+4. Adjust the size and spacing in the block settings.
+
+== Frequently Asked Questions ==
+
+= Which image formats work best? =
+
+SVG or PNG with a transparent background. Logos on a solid background work too: the block detects the background colour and measures the artwork inside it.
+
+= Why do my logos wrap onto two rows? =
+
+The row is as wide as your content area. When the logos don't fit, they wrap, and the rows are filled evenly so one logo is never left on its own. To give them more room, set the block to wide or full width, reduce the size or spacing, or turn on "Keep on one row" to make the logos shrink instead of wrapping.
+
+= I replaced a logo's file and it looks the wrong size. =
+
+Sizes are measured when a logo is added. Open the block's Logos panel and choose "Measure logos again", then save.
+
+= Does it load anything on the front end? =
+
+One small stylesheet, and only on pages that use the block. There is no JavaScript.
+
+= I'm updating from 1.x. Do I need to do anything? =
+
+No. Existing blocks keep working. They get the full sizing, including trimming and visual centring, the next time you save the post in the editor.
+
+= Can each logo link somewhere? =
+
+Yes. Open the Logos panel in the block settings and enter a link under any logo. You can also make links open in a new tab.
+
+== Screenshots ==
+
+1. The same eight logos at one height, and in a Simple Logo Gallery block.
+2. The block in the editor, with its size, spacing and layout controls.
+3. Reorder, remove and link each logo from the sidebar.
+4. On a phone, logos wrap onto evenly filled rows.
+
+== Changelog ==
+
+= 1.0.1 =
+
+* Add Duotone support
+
+= 1.0.0 =
+
+* Initial release
