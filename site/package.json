@@ -1,0 +1,16 @@
+{
+	"name": "simple-logo-gallery-site",
+	"private": true,
+	"type": "module",
+	"description": "The one-page demo site for the Simple Logo Gallery plugin.",
+	"license": "GPL-2.0-or-later",
+	"scripts": {
+		"dev": "astro dev",
+		"build": "astro build",
+		"preview": "astro preview"
+	},
+	"devDependencies": {
+		"astro": "^7.5.3",
+		"sass": "^2.3.0"
+	}
+}

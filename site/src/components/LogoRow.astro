@@ -1,0 +1,13 @@
+---
+// A whole logo row, as the block renders it on a site.
+import LogoItem from './LogoItem.astro';
+
+const { id, logos, style } = Astro.props;
+const B = 'wp-block-simple-logo-gallery';
+---
+
+<div id={id} class={`${ B }-logo-gallery is-justified-center`} style={style}>
+	<ul class={`${ B }__list`} role="list">
+		{logos.map( ( logo ) => <LogoItem logo={logo} /> )}
+	</ul>
+</div>

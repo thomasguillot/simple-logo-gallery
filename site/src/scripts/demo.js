@@ -91,47 +91,48 @@
 		}
 	}
 
-	// The measured sheet: lines draw and figures count up, once, when the
-	// sheet scrolls into view.
+	// Each section settles in once, as it arrives. In the measured sheet
+	// the lines then draw and the figures count up.
 	const sheet = document.getElementById( 'sheet' );
-	if ( sheet ) {
-		const reveal = () => {
-			sheet.classList.add( 'is-in' );
-			if ( reduce ) {
-				return;
-			}
-			sheet.querySelectorAll( '[data-n]' ).forEach( ( el, i ) => {
-				const to = Number( el.dataset.n );
-				const start = performance.now() + Math.floor( i / 2 ) * 40;
-				const tick = ( now ) => {
-					const p = Math.min(
-						1,
-						Math.max( 0, ( now - start ) / 760 )
-					);
-					el.textContent = ( to * ( 1 - ( 1 - p ) ** 4 ) ).toFixed(
-						2
-					);
-					if ( p < 1 ) {
-						window.requestAnimationFrame( tick );
-					}
-				};
-				tick( performance.now() );
-			} );
-		};
-		if ( 'IntersectionObserver' in window ) {
-			const observer = new window.IntersectionObserver(
-				( entries ) => {
-					if ( entries.some( ( entry ) => entry.isIntersecting ) ) {
-						observer.disconnect();
-						reveal();
-					}
-				},
-				{ threshold: 0.25 }
-			);
-			observer.observe( sheet );
-		} else {
-			reveal();
+	const draw = () => {
+		sheet.classList.add( 'is-drawn' );
+		if ( reduce ) {
+			return;
 		}
+		sheet.querySelectorAll( '[data-n]' ).forEach( ( el, i ) => {
+			const to = Number( el.dataset.n );
+			const start = performance.now() + Math.floor( i / 2 ) * 40;
+			const tick = ( now ) => {
+				const p = Math.min( 1, Math.max( 0, ( now - start ) / 760 ) );
+				el.textContent = ( to * ( 1 - ( 1 - p ) ** 4 ) ).toFixed( 2 );
+				if ( p < 1 ) {
+					window.requestAnimationFrame( tick );
+				}
+			};
+			tick( performance.now() );
+		} );
+	};
+	const arrive = ( section ) => {
+		section.classList.add( 'is-in' );
+		if ( sheet && section.contains( sheet ) ) {
+			setTimeout( draw, reduce ? 0 : 320 );
+		}
+	};
+	const sections = document.querySelectorAll( 'main > section' );
+	if ( 'IntersectionObserver' in window ) {
+		const observer = new window.IntersectionObserver(
+			( entries ) =>
+				entries.forEach( ( entry ) => {
+					if ( entry.isIntersecting ) {
+						observer.unobserve( entry.target );
+						arrive( entry.target );
+					}
+				} ),
+			{ threshold: 0.2 }
+		);
+		sections.forEach( ( section ) => observer.observe( section ) );
+	} else {
+		sections.forEach( arrive );
 	}
 
 	// The bench: size, spacing and single-row controls.
