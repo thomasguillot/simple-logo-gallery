@@ -1,78 +1,80 @@
 # Simple Logo Gallery
 
-A WordPress block that displays a row of logos normalized for consistent visual weight using [react-logo-soup](https://github.com/sanity-labs/react-logo-soup). The block exposes its own simple spacing and size controls, and renders via React on the front end.
+A WordPress block that shows a row of logos sized to look balanced next to each other.
 
-## Description
+Put a wide wordmark next to a square badge and one of them always looks wrong. This block sizes each logo by its shape and how much ink it has, trims the empty space around the artwork, and lines the logos up on their visual centre.
 
-Simple Logo Gallery lets you pick multiple logo images from the Media Library and renders them in a row with normalized size and visual weight. A small React app (react-logo-soup) runs both in the editor and on the front end to keep the layout consistent.
+![The same eight logos at one height, and in a Simple Logo Gallery block](.wordpress-org/screenshot-1.png)
 
 ## Features
 
-- Select multiple logos from the Media Library (multi-select supported)
-- Logos are normalized client-side by `react-logo-soup` for consistent appearance
-- **Gap** control (numeric slider) to set the space between logos
-- **Size** control (numeric slider) to adjust the base size used for normalization
-- Dynamic PHP render + React hydration view script (no saved HTML)
+- **No front-end JavaScript.** Logos are measured once, in the editor, with [logo-soup](https://github.com/sanity-labs/logo-soup). Visitors get plain images and a small stylesheet.
+- **Responsive.** Logos wrap onto evenly filled rows, or shrink together to stay on one row. A separate size applies on screens up to 600px wide.
+- **Simple controls.** Size, spacing and alignment. Reorder, remove or link each logo from the sidebar.
+- **Accessible.** Alt text comes from the Media Library and follows changes made there.
+- **Theme-friendly.** Wide and full alignment, margin, padding and duotone filters.
 
-## Installation
+## Install
 
-1. Copy the `simple-logo-gallery` folder to `wp-content/plugins/`
-2. Activate the plugin in the Plugins screen
-3. Add the “Simple Logo Gallery” block from the block inserter
+Download `simple-logo-gallery.zip` from the [latest release](https://github.com/thomasguillot/simple-logo-gallery/releases/latest) and upload it under Plugins > Add Plugin > Upload Plugin.
 
-## Usage
+## How it works
 
-1. Add the **Simple Logo Gallery** block.
-2. In the placeholder, drag-and-drop logos or click to open the Media Library and select one or more images.
-3. After logos are selected, use the **Edit** button in the block toolbar to change or reorder the selection.
-4. In the sidebar under **Dimensions**, use:
-   - **Block spacing** to control the gap between logos.
-   - **Size** to control the base size used by `react-logo-soup` when normalizing logos.
+When a logo is added, the editor measures it and stores three things on the block: a width and height as multiples of the block's base size, the box that contains the artwork, and a small vertical offset that puts the logo's visual centre on the row's centre line.
+
+PHP prints each logo as an `<img>` inside a box sized with CSS custom properties (`simple_logo_gallery_render()` in `simple-logo-gallery.php`). Because every size is a multiple of one base size, changing `--slg-size` resizes the whole row, which is all the small-screen media query does.
+
+Blocks saved with version 1 have no stored measurements. They are sized from the attachment's pixel dimensions until the post is next saved in the editor.
 
 ## Development
 
-### Prerequisites
-
-- Node.js (v14+)
-- npm
-- Composer (for PHP linting)
-
-### Setup
+Needs Node 22.22 or later and Composer.
 
 ```bash
 npm install
 composer install
+npm start        # build and watch
+npm run build    # production build into build/
+npm test         # unit tests
+npm run lint     # JavaScript, CSS and PHP
 ```
 
-### Build
+| Path | What it is |
+| --- | --- |
+| `simple-logo-gallery.php` | Plugin file: registers the block and renders it. |
+| `src/` | Block source: editor UI, measurement, shared markup, styles. |
+| `tests/` | Unit tests. |
+| `bin/` | Release and asset scripts. |
+| `.wordpress-org/` | WordPress.org listing images. |
+| `site/` | The one-page demo site. |
 
-```bash
-npm run build
-```
+`src/gallery.js` (editor preview) and `simple_logo_gallery_render()` (front end) print the same markup. Change them together.
 
-This runs two Webpack builds:
+## Releasing
 
-- `src/editor.js` → `dist/editor.js` (editor script, uses WordPress’ React)
-- `src/view.js` → `dist/view.js` (front-end view, bundles React + ReactDOM)
+Work lands on `main`. Merging `main` into `release` publishes a version:
 
-After the view bundle is built, `scripts/write-view-asset.js` writes `dist/view.asset.php` so WordPress can enqueue the script with a generated version.
+1. [semantic-release](https://semantic-release.gitbook.io/) picks the version from the commit messages since the last tag: `fix:` is a patch, `feat:` a minor, and `feat!:` or a `BREAKING CHANGE:` footer a major. Commits follow [Conventional Commits](https://www.conventionalcommits.org/).
+2. It writes the version into the plugin file, `block.json`, `package.json` and `readme.txt`, updates both changelogs, tags the commit and attaches the plugin zip to a GitHub release.
+3. The release is deployed to WordPress.org and merged back into `main`.
 
-### Development
+Pushing to `alpha` publishes a pre-release on GitHub only.
 
-```bash
-npm run start
-```
+### WordPress.org
 
-### Lint / format
+The deploy is off until the plugin has been approved on WordPress.org. Then, in the repository settings:
 
-- Lint: `npm run lint` (JS, PHP)
-- Format: `npm run format` (JS)
+- add the secrets `WP_ORG_USERNAME` and `WP_ORG_PASSWORD`;
+- add the variable `WP_ORG_DEPLOY` with the value `true`.
 
-## Notes
+The "Deploy to WordPress.org" workflow can also be run by hand, as a dry run by default, to preview what would be committed or to publish new listing images between releases.
 
-- Logo images are analyzed client-side (canvas). Use same-origin or CORS-enabled image URLs for reliable behavior.
-- Gap and Size are stored as plain numeric attributes; the React view script reads those values from `data-block-gap` and `data-base-size` and passes them directly to `react-logo-soup`.
+For the first submission, build the zip with `npm run build && npm run release:archive` and upload `release/simple-logo-gallery.zip` at <https://wordpress.org/plugins/developers/add/>.
+
+### Listing images
+
+`node bin/make-wporg-assets.js` redraws the icon, banners and first screenshot. `node bin/make-demo-logos.js` redraws the made-up demo logos. Both need Playwright with Chromium.
 
 ## License
 
-GPL-2.0-or-later. See [LICENSE](LICENSE).
+GPL-2.0-or-later. See [LICENSE](LICENSE). Bundles [logo-soup](https://github.com/sanity-labs/logo-soup) (MIT) in the editor script.
