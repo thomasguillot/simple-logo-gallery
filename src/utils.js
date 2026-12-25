@@ -217,12 +217,29 @@ export function getWrapperStyle( attributes ) {
 }
 
 /**
- * Build the logos attribute from a Media Library selection, keeping the link
+ * Turn a Media Library item into a logo's attributes.
+ *
+ * @param {Object} item Media item, in the media modal's or the REST API's shape.
+ * @return {{id: number, url: string, alt: string}|null} Attributes, or null.
+ */
+export function logoFromMedia( item ) {
+	if ( ! item ) {
+		return null;
+	}
+	const url = item.url || item.source_url || item.sizes?.full?.url;
+	if ( ! url ) {
+		return null;
+	}
+	return { id: item.id, url, alt: item.alt || item.alt_text || '' };
+}
+
+/**
+ * Build the list of logos from a Media Library selection, keeping the link
  * and measurement of logos that were already in the block.
  *
  * @param {Array|Object} media    Selected media item or items.
- * @param {Array}        existing Current logos attribute.
- * @return {Array} The new logos attribute.
+ * @param {Array}        existing Attributes of the current logos.
+ * @return {Array} Attributes for the new logos, in the order selected.
  */
 export function logosFromMedia( media, existing = [] ) {
 	const items = Array.isArray( media ) ? media : [ media ];
@@ -234,38 +251,16 @@ export function logosFromMedia( media, existing = [] ) {
 
 	return items
 		.map( ( item ) => {
-			if ( ! item ) {
+			const logo = logoFromMedia( item );
+			if ( ! logo ) {
 				return null;
 			}
-			const url = item.url || item.source_url || item.sizes?.full?.url;
-			if ( ! url ) {
-				return null;
-			}
-			const previous = known.get( `${ item.id || '' }|${ url }` ) || {};
+			const previous = known.get( `${ logo.id || '' }|${ logo.url }` );
 			return {
 				...previous,
-				id: item.id,
-				url,
-				alt: item.alt || item.alt_text || previous.alt || '',
+				...logo,
+				alt: logo.alt || previous?.alt || '',
 			};
 		} )
 		.filter( Boolean );
-}
-
-/**
- * Move an item in an array, returning a new array.
- *
- * @param {Array}  list
- * @param {number} from
- * @param {number} to
- * @return {Array} The reordered array.
- */
-export function moveItem( list, from, to ) {
-	if ( to < 0 || to >= list.length || from === to ) {
-		return list;
-	}
-	const next = [ ...list ];
-	const [ item ] = next.splice( from, 1 );
-	next.splice( to, 0, item );
-	return next;
 }
