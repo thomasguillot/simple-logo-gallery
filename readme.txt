@@ -4,7 +4,7 @@ Tags: logo, logos, block, gallery, clients
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -69,6 +69,18 @@ Yes. Select a logo and use the link button in its toolbar. The gallery's setting
 4. On a phone, logos wrap onto evenly filled rows.
 
 == Changelog ==
+
+= 1.1.0 =
+
+* Add the demo site and use the site logo icon for logos
+* Cut the icon's back circle along the front one's curve
+* Make each logo its own block inside the gallery
+* Match the WordPress.org icon and banner to the block and site, references #101010
+* Redraw the block icon on the WordPress icon grid
+* Render logos in PHP and make the row responsive
+* Rebuild the demo site with Astro, one section per screen
+* Redesign the demo page around the settling logo row
+* Glide to the next screen from the chevron
 
 = 1.0.1 =
 
