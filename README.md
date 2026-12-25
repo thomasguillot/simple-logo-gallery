@@ -75,6 +75,10 @@ For the first submission, build the zip with `npm run build && npm run release:a
 
 `node bin/make-wporg-assets.js` redraws the icon, banners and first screenshot. `node bin/make-demo-logos.js` redraws the made-up demo logos. Both need Playwright with Chromium.
 
+## Demo site
+
+`site/` is a one-page demo that shows the block's own stylesheet at work. `node bin/make-demo-logos.js` draws and measures the made-up logos, and `node bin/build-site.js` writes `site/index.html` and `site/block.css` from `site/template.html` and the built block. Run `npm run build` first.
+
 ## License
 
 GPL-2.0-or-later. See [LICENSE](LICENSE). Bundles [logo-soup](https://github.com/sanity-labs/logo-soup) (MIT) in the editor script.

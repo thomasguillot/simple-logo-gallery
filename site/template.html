@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simple Logo Gallery: a logo row that looks even, for WordPress</title>
+<meta name="description" content="A WordPress block that sizes each logo by how heavy it looks, so a row of mismatched logos reads as one even line. No JavaScript on your site.">
+<meta name="color-scheme" content="dark light">
+<link rel="stylesheet" href="block.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+	<p class="name">Simple Logo Gallery</p>
+	<nav aria-label="Project">
+		<a href="https://github.com/thomasguillot/simple-logo-gallery">Source on GitHub</a>
+	</nav>
+</header>
+
+<main id="main">
+	<section class="intro">
+		<h1>A logo row that looks even.</h1>
+		<p class="lede">Logos come in every shape. Set them all to one height and the wide ones shout while the square ones vanish. This WordPress block sizes each logo by how heavy it looks instead.</p>
+	</section>
+
+	<section class="demo" aria-labelledby="demo-title">
+		<h2 id="demo-title" class="visually-hidden">Try it</h2>
+		<div class="stage">
+<!-- gallery -->
+		</div>
+		<form class="controls" id="controls">
+			<fieldset class="switch">
+				<legend>Sizing</legend>
+				<label><input type="radio" name="mode" value="height"> <span>Same height</span></label>
+				<label><input type="radio" name="mode" value="balanced" checked> <span>Simple Logo Gallery</span></label>
+			</fieldset>
+			<div class="range">
+				<label for="size">Size</label>
+				<input id="size" name="size" type="range" min="16" max="96" value="40">
+				<output for="size" id="size-out">40px</output>
+			</div>
+			<div class="range">
+				<label for="gap">Spacing</label>
+				<input id="gap" name="gap" type="range" min="0" max="64" value="28">
+				<output for="gap" id="gap-out">28px</output>
+			</div>
+			<label class="check"><input type="checkbox" name="row"> <span>Keep on one row</span></label>
+		</form>
+		<p class="note">These eight logos are made up. The row above uses the stylesheet the plugin ships, and nothing else: resize the window and it wraps onto evenly filled rows.</p>
+	</section>
+
+	<section class="facts" aria-labelledby="facts-title">
+		<h2 id="facts-title">What it does</h2>
+		<dl>
+			<div>
+				<dt>Sizes by weight, not by file</dt>
+				<dd>Each logo is measured once in the editor: its shape, how dense its artwork is, and how much empty space surrounds it. A wide, thin wordmark gets shorter. A compact mark gets bigger. Padding baked into the file is cropped away.</dd>
+			</div>
+			<div>
+				<dt>Wraps onto even rows</dt>
+				<dd>When the row runs out of room, logos wrap so each row is about as full as the others, instead of leaving one logo stranded. Or keep them on a single row and let them shrink. Small screens get their own size.</dd>
+			</div>
+			<div>
+				<dt>No JavaScript on your site</dt>
+				<dd>The measurements are saved with the post and WordPress prints plain images and a 3&nbsp;KB stylesheet. Nothing loads late, so nothing jumps.</dd>
+			</div>
+			<div>
+				<dt>Each logo is a block</dt>
+				<dd>Move, replace, link or remove a logo in the editor, the same way you handle images in the core Gallery block. Alt text comes from the Media Library, and duotone filters work.</dd>
+			</div>
+		</dl>
+	</section>
+
+	<section class="get" aria-labelledby="get-title">
+		<h2 id="get-title">Get the plugin</h2>
+		<p>Download the zip from GitHub, then upload it under Plugins → Add New Plugin in WordPress. It needs WordPress 6.6 and PHP 7.4 or newer.</p>
+		<p><a class="button" href="https://github.com/thomasguillot/simple-logo-gallery/releases/latest">Download the latest release</a></p>
+	</section>
+</main>
+
+<footer class="bottom">
+	<p>Made by <a href="https://thomasguillot.com">Thomas Guillot</a>. Free software under the GPL, version 2 or later.</p>
+	<p>The measuring is done by <a href="https://github.com/sanity-labs/logo-soup">Logo Soup</a> from Sanity, used under the MIT licence.</p>
+</footer>
+<script src="demo.js" defer></script>
+</body>
+</html>

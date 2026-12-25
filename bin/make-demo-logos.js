@@ -47,7 +47,7 @@ const fonts = {
 	mono: font( 'truetype/jetbrains-mono/JetBrainsMono-Medium.ttf' ),
 };
 
-const n = ( value ) => Math.round( value * 100 ) / 100;
+const n = ( value ) => Math.round( value * 10 ) / 10;
 
 /**
  * Outline a line of text with its top-left ink corner at 0,0.
@@ -177,10 +177,10 @@ const logos = {
 		const fellow = outline( fonts.black, 'FELLOW', 78, -2 );
 		const gap = 12;
 		const height = odd.height + gap + fellow.height;
-		const x = ( 300 - fellow.width ) / 2;
+		const x = ( 360 - fellow.width ) / 2;
 		const y = ( 260 - height ) / 2;
 		return svg(
-			300,
+			360,
 			260,
 			at( x, y, odd.d ) + at( x, y + odd.height + gap, fellow.d )
 		);
