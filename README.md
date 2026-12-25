@@ -46,7 +46,7 @@ npm run lint     # JavaScript, CSS and PHP
 | `tests/` | Unit tests. |
 | `bin/` | Release and asset scripts. |
 | `.wordpress-org/` | WordPress.org listing images. |
-| `site/` | The one-page demo site. |
+| `site/` | The one-page demo site (Astro). Not shipped with the plugin. |
 
 `src/gallery.js` (editor preview) and `simple_logo_gallery_render()` (front end) print the same markup. Change them together.
 
@@ -77,9 +77,20 @@ For the first submission, build the zip with `npm run build && npm run release:a
 
 ## Demo site
 
-`site/` is a one-page demo that shows the block's own stylesheet at work. `node bin/make-demo-logos.js` draws and measures the made-up logos, and `node bin/build-site.js` writes `site/index.html` and `site/block.css` from `site/template.html` and the built block. Run `npm run build` first.
+`site/` is a one-page [Astro](https://astro.build) site that shows the block's own stylesheet at work. It imports `src/style.scss` directly, so the demo rows are always styled by the plugin's current CSS.
 
-The page's typeface is Bricolage Grotesque, cut down to the characters the page uses and kept in `site/fonts/`. It is licensed under the SIL Open Font License 1.1.
+```bash
+cd site
+npm install
+npm run dev     # local preview
+npm run build   # writes site/dist/
+```
+
+`node bin/make-demo-logos.js` (run from the repository root) redraws and re-measures the made-up logos into `site/public/logos/` and `site/src/data/logos.json`.
+
+The site is not part of the plugin: `bin/build-archive.js` copies only a fixed list of plugin files into the release, so nothing in `site/` reaches the zip or WordPress.org.
+
+The page's typeface is Bricolage Grotesque, cut down to the characters the page uses and kept in `site/public/fonts/`. It is licensed under the SIL Open Font License 1.1.
 
 ## License
 
