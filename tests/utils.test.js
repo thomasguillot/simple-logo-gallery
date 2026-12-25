@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 import {
 	clampNumber,
 	getImageStyle,
+	getLayout,
 	getItemStyle,
 	getWrapperStyle,
 	hasCrop,
@@ -194,5 +195,22 @@ describe( 'logosFromMedia', () => {
 			logosFromMedia( { id: 3, source_url: 'c.png', alt_text: 'C' } )
 		).toEqual( [ { id: 3, url: 'c.png', alt: 'C' } ] );
 		expect( logosFromMedia( [ null, { id: 4 } ] ) ).toEqual( [] );
+	} );
+} );
+
+describe( 'getLayout', () => {
+	it( 'reads the layout setting', () => {
+		expect( getLayout( { layout: 'marquee' } ) ).toBe( 'marquee' );
+		expect( getLayout( { layout: 'row' } ) ).toBe( 'row' );
+		expect( getLayout( { layout: 'wrap', singleRow: true } ) ).toBe(
+			'wrap'
+		);
+	} );
+
+	it( 'falls back to the "Keep on one row" toggle of older blocks', () => {
+		expect( getLayout( { singleRow: true } ) ).toBe( 'row' );
+		expect( getLayout( { singleRow: false } ) ).toBe( 'wrap' );
+		expect( getLayout( {} ) ).toBe( 'wrap' );
+		expect( getLayout( { layout: 'spin' } ) ).toBe( 'wrap' );
 	} );
 } );

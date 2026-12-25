@@ -18,6 +18,7 @@ Simple Logo Gallery fixes that. Pick your logos from the Media Library and the b
 
 * **No front-end JavaScript.** The block measures your logos once, in the editor. Visitors get plain images and a small stylesheet.
 * **Works on every screen.** Logos wrap onto evenly filled rows, or shrink together to stay on one row. Set a separate size for small screens.
+* **Marquee.** Or let the logos scroll in a seamless loop, at the speed and in the direction you choose. It pauses under the pointer and on keyboard focus, and stays still for visitors who ask for reduced motion.
 * **Simple controls.** Size, spacing and alignment. Each logo is its own block: move, replace, link or remove it right in the editor, like images in the core Gallery block.
 * **Accessible.** Alt text comes from the Media Library, and stays up to date when you change it there.
 * **Fits your theme.** Supports wide and full alignment, margin and padding, and duotone filters, so a set of mixed-colour logos can share one look.
@@ -43,7 +44,7 @@ SVG or PNG with a transparent background. Logos on a solid background work too: 
 
 = Why do my logos wrap onto two rows? =
 
-The row is as wide as your content area. When the logos don't fit, they wrap, and the rows are filled evenly so one logo is never left on its own. To give them more room, set the block to wide or full width, reduce the size or spacing, or turn on "Keep on one row" to make the logos shrink instead of wrapping.
+The row is as wide as your content area. When the logos don't fit, they wrap, and the rows are filled evenly so one logo is never left on its own. To give them more room, set the block to wide or full width, reduce the size or spacing, or set the layout to "One row" to make the logos shrink instead of wrapping, or to "Marquee" to scroll them.
 
 = I replaced a logo's file and it looks the wrong size. =
 
@@ -56,6 +57,10 @@ One small stylesheet, and only on pages that use the block. There is no JavaScri
 = I'm updating from 1.0. Do I need to do anything? =
 
 No. Existing blocks keep working. They get the full sizing, including trimming and visual centring, the next time you save the post in the editor.
+
+= Does the marquee need JavaScript? =
+
+No. It is a CSS animation. It pauses while the pointer is over it or a logo has keyboard focus. Visitors whose device asks for reduced motion get the normal wrapping row instead. There is no pause button, so if your logos must keep moving for touch-screen visitors with no way to stop them, prefer one of the still layouts.
 
 = Can each logo link somewhere? =
 
