@@ -1,6 +1,6 @@
 {
 	"name": "simple-logo-gallery",
-	"version": "1.0.1",
+	"version": "1.1.0",
 	"private": true,
 	"description": "A WordPress block that shows a row of logos sized to look balanced next to each other.",
 	"author": "Thomas Guillot",
