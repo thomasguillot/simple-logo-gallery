@@ -1,0 +1,271 @@
+/**
+ * Pure helpers shared by the editor and the tests. The PHP renderer in
+ * simple-logo-gallery.php mirrors the style functions here; keep them in step.
+ */
+
+export const DEFAULT_GAP = 16;
+export const DEFAULT_SIZE = 48;
+export const MIN_SIZE = 8;
+export const MAX_SIZE = 256;
+export const MIN_GAP = 0;
+export const MAX_GAP = 128;
+
+/** Share of the desktop size used on small screens when none is set. */
+export const SMALL_SCREEN_RATIO = 0.8;
+
+/** Base size the logos are measured at. Stored sizes are multiples of it. */
+export const REFERENCE_SIZE = 1000;
+
+/**
+ * Clamp a number to a range, or return the fallback when it isn't a number.
+ *
+ * @param {unknown} value
+ * @param {number}  min
+ * @param {number}  max
+ * @param {number}  fallback
+ * @return {number} The clamped value.
+ */
+export function clampNumber( value, min, max, fallback ) {
+	if ( typeof value !== 'number' || Number.isNaN( value ) ) {
+		return fallback;
+	}
+	return Math.min( max, Math.max( min, value ) );
+}
+
+/**
+ * Round to a fixed number of decimals, dropping trailing zeros.
+ *
+ * @param {number} value
+ * @param {number} decimals
+ * @return {number} The rounded value.
+ */
+export function round( value, decimals = 4 ) {
+	const factor = 10 ** decimals;
+	return Math.round( value * factor ) / factor;
+}
+
+/**
+ * Whether a logo carries a usable measurement.
+ *
+ * @param {Object} logo
+ * @return {boolean} True when the logo has a width and height multiplier.
+ */
+export function isMeasured( logo ) {
+	return (
+		!! logo &&
+		typeof logo.w === 'number' &&
+		typeof logo.h === 'number' &&
+		logo.w > 0 &&
+		logo.h > 0
+	);
+}
+
+/**
+ * Size for an image when only its pixel dimensions are known: the same
+ * aspect-ratio rule logo-soup uses, without density or cropping.
+ *
+ * @param {number} width
+ * @param {number} height
+ * @return {{w: number, h: number}|null} Size multipliers, or null.
+ */
+export function metricsFromDimensions( width, height ) {
+	if ( ! ( width > 0 ) || ! ( height > 0 ) ) {
+		return null;
+	}
+	const ratio = width / height;
+	const w = Math.sqrt( ratio );
+	return { w: round( w ), h: round( w / ratio ) };
+}
+
+/**
+ * Turn a logo-soup result, measured at REFERENCE_SIZE, into the numbers the
+ * block stores: size multipliers, an optional crop box and an optional
+ * vertical nudge that lines logos up on their visual centre.
+ *
+ * @param {Object} normalized A NormalizedLogo from the logo-soup library.
+ * @return {Object|null} `{ w, h, crop?, dy? }`, or null when unusable.
+ */
+export function metricsFromNormalized( normalized ) {
+	if (
+		! normalized ||
+		! ( normalized.normalizedWidth > 0 ) ||
+		! ( normalized.normalizedHeight > 0 )
+	) {
+		return null;
+	}
+
+	const metrics = {
+		w: round( normalized.normalizedWidth / REFERENCE_SIZE ),
+		h: round( normalized.normalizedHeight / REFERENCE_SIZE ),
+	};
+
+	const { contentBox, originalWidth, originalHeight, visualCenter } =
+		normalized;
+
+	if ( contentBox && originalWidth > 0 && originalHeight > 0 ) {
+		const crop = [
+			contentBox.x / originalWidth,
+			contentBox.y / originalHeight,
+			contentBox.width / originalWidth,
+			contentBox.height / originalHeight,
+		].map( ( n ) => round( n ) );
+
+		// Only keep a crop that removes a visible amount of padding.
+		if (
+			crop[ 2 ] > 0 &&
+			crop[ 3 ] > 0 &&
+			( crop[ 2 ] < 0.99 || crop[ 3 ] < 0.99 )
+		) {
+			metrics.crop = crop;
+		}
+
+		if ( visualCenter && contentBox.height > 0 ) {
+			const dy = round( visualCenter.offsetY / contentBox.height, 3 );
+			if ( Math.abs( dy ) >= 0.01 ) {
+				metrics.dy = dy;
+			}
+		}
+	}
+
+	return metrics;
+}
+
+/**
+ * Inline style for a logo's list item.
+ *
+ * @param {Object} logo
+ * @return {Object} CSS custom properties.
+ */
+export function getItemStyle( logo ) {
+	if ( ! isMeasured( logo ) ) {
+		return {};
+	}
+	const style = { '--slg-w': logo.w, '--slg-h': logo.h };
+	if ( typeof logo.dy === 'number' && logo.dy !== 0 ) {
+		style[ '--slg-dy' ] = logo.dy;
+	}
+	return style;
+}
+
+/**
+ * Whether a logo has a valid crop box.
+ *
+ * @param {Object} logo
+ * @return {boolean} True when the crop can be applied.
+ */
+export function hasCrop( logo ) {
+	return (
+		isMeasured( logo ) &&
+		Array.isArray( logo.crop ) &&
+		logo.crop.length === 4 &&
+		logo.crop.every( ( n ) => typeof n === 'number' && n >= 0 && n <= 1 ) &&
+		logo.crop[ 2 ] > 0 &&
+		logo.crop[ 3 ] > 0
+	);
+}
+
+/**
+ * Inline style that positions an image so only its crop box shows.
+ *
+ * @param {Object} logo
+ * @return {Object} CSS declarations, empty when there is no crop.
+ */
+export function getImageStyle( logo ) {
+	if ( ! hasCrop( logo ) ) {
+		return {};
+	}
+	const [ x, y, w, h ] = logo.crop;
+	return {
+		width: `${ round( 100 / w, 3 ) }%`,
+		height: `${ round( 100 / h, 3 ) }%`,
+		left: `${ round( ( -100 * x ) / w, 3 ) }%`,
+		top: `${ round( ( -100 * y ) / h, 3 ) }%`,
+	};
+}
+
+/**
+ * Inline style for the block wrapper.
+ *
+ * @param {Object} attributes Block attributes.
+ * @return {Object} CSS custom properties.
+ */
+export function getWrapperStyle( attributes ) {
+	const size = clampNumber(
+		attributes.baseSize,
+		MIN_SIZE,
+		MAX_SIZE,
+		DEFAULT_SIZE
+	);
+	const gap = clampNumber( attributes.gap, MIN_GAP, MAX_GAP, DEFAULT_GAP );
+	const style = { '--slg-size': `${ size }px`, '--slg-gap': `${ gap }px` };
+
+	if ( typeof attributes.baseSizeMobile === 'number' ) {
+		const small = clampNumber(
+			attributes.baseSizeMobile,
+			MIN_SIZE,
+			MAX_SIZE,
+			size
+		);
+		style[ '--slg-size-sm' ] = `${ small }px`;
+		style[ '--slg-gap-sm' ] = `${ round(
+			Math.min( gap, ( gap * small ) / size ),
+			1
+		) }px`;
+	}
+
+	return style;
+}
+
+/**
+ * Build the logos attribute from a Media Library selection, keeping the link
+ * and measurement of logos that were already in the block.
+ *
+ * @param {Array|Object} media    Selected media item or items.
+ * @param {Array}        existing Current logos attribute.
+ * @return {Array} The new logos attribute.
+ */
+export function logosFromMedia( media, existing = [] ) {
+	const items = Array.isArray( media ) ? media : [ media ];
+	const known = new Map(
+		( existing || [] )
+			.filter( ( logo ) => logo && logo.url )
+			.map( ( logo ) => [ `${ logo.id || '' }|${ logo.url }`, logo ] )
+	);
+
+	return items
+		.map( ( item ) => {
+			if ( ! item ) {
+				return null;
+			}
+			const url = item.url || item.source_url || item.sizes?.full?.url;
+			if ( ! url ) {
+				return null;
+			}
+			const previous = known.get( `${ item.id || '' }|${ url }` ) || {};
+			return {
+				...previous,
+				id: item.id,
+				url,
+				alt: item.alt || item.alt_text || previous.alt || '',
+			};
+		} )
+		.filter( Boolean );
+}
+
+/**
+ * Move an item in an array, returning a new array.
+ *
+ * @param {Array}  list
+ * @param {number} from
+ * @param {number} to
+ * @return {Array} The reordered array.
+ */
+export function moveItem( list, from, to ) {
+	if ( to < 0 || to >= list.length || from === to ) {
+		return list;
+	}
+	const next = [ ...list ];
+	const [ item ] = next.splice( from, 1 );
+	next.splice( to, 0, item );
+	return next;
+}

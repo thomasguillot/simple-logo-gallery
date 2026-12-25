@@ -5,20 +5,15 @@
 	"version": "1.0.1",
 	"title": "Simple Logo Gallery",
 	"category": "media",
-	"description": "Display a row of logos normalized for consistent visual weight.",
-	"keywords": [ "logo", "gallery", "logos", "partners", "clients" ],
+	"description": "Show a row of logos sized to look balanced next to each other.",
+	"keywords": [ "logo", "logos", "partners", "clients", "sponsors" ],
 	"textdomain": "simple-logo-gallery",
 	"attributes": {
 		"logos": {
 			"type": "array",
 			"default": [],
 			"items": {
-				"type": "object",
-				"properties": {
-					"id": { "type": "number" },
-					"url": { "type": "string" },
-					"alt": { "type": "string", "default": "" }
-				}
+				"type": "object"
 			}
 		},
 		"gap": {
@@ -28,15 +23,70 @@
 		"baseSize": {
 			"type": "number",
 			"default": 48
+		},
+		"baseSizeMobile": {
+			"type": "number"
+		},
+		"justification": {
+			"type": "string",
+			"enum": [ "left", "center", "right" ],
+			"default": "center"
+		},
+		"singleRow": {
+			"type": "boolean",
+			"default": false
+		},
+		"linkTarget": {
+			"type": "string",
+			"default": ""
 		}
 	},
 	"supports": {
 		"html": false,
+		"anchor": true,
 		"align": [ "wide", "full" ],
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
 		"filter": {
 			"duotone": true
+		},
+		"interactivity": {
+			"clientNavigation": true
 		}
 	},
-	"editorScript": "file:./editor.js",
-	"viewScript": "file:./view.js"
+	"selectors": {
+		"filter": {
+			"duotone": ".wp-block-simple-logo-gallery-logo-gallery .wp-block-simple-logo-gallery__image"
+		}
+	},
+	"example": {
+		"attributes": {
+			"baseSize": 40,
+			"logos": [
+				{
+					"url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 40'%3E%3Crect width='120' height='40' rx='8'/%3E%3C/svg%3E",
+					"alt": "",
+					"w": 1.5,
+					"h": 0.5
+				},
+				{
+					"url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='20'/%3E%3C/svg%3E",
+					"alt": "",
+					"w": 0.9,
+					"h": 0.9
+				},
+				{
+					"url": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 40'%3E%3Cpath d='M0 40 45 0l45 40z'/%3E%3C/svg%3E",
+					"alt": "",
+					"w": 1.4,
+					"h": 0.62
+				}
+			]
+		}
+	},
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css"
 }
