@@ -1,0 +1,47 @@
+{
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"meta": {
+		"title": "Simple Logo Gallery demo",
+		"description": "The Simple Logo Gallery block on the Common Thread demo site.",
+		"author": "thomasguillot"
+	},
+	"preferredVersions": {
+		"php": "8.3",
+		"wp": "7.2"
+	},
+	"landingPage": "/layouts/",
+	"steps": [
+		{
+			"step": "installTheme",
+			"themeData": {
+				"resource": "wordpress.org/themes",
+				"slug": "ipsum"
+			},
+			"options": {
+				"activate": true
+			}
+		},
+		{
+			"step": "installPlugin",
+			"pluginData": {
+				"resource": "wordpress.org/plugins",
+				"slug": "simple-local-avatars"
+			},
+			"options": {
+				"activate": true
+			}
+		},
+		{
+			"step": "activatePlugin",
+			"pluginPath": "simple-logo-gallery/simple-logo-gallery.php"
+		},
+		{
+			"step": "wp-cli",
+			"command": "wp eval-file /wordpress/wp-content/plugins/simple-logo-gallery/demo/seed.php"
+		},
+		{
+			"step": "login",
+			"username": "admin"
+		}
+	]
+}
