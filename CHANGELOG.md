@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.2.0](https://github.com/thomasguillot/simple-logo-gallery/compare/1.1.0...1.2.0) (2026-12-25)
+
+### Features
+
+* add a marquee layout ([e9019a0](https://github.com/thomasguillot/simple-logo-gallery/commit/e9019a0b4621fafde0569b26ba6ef1338ccbae6f))
+* **site:** add the marquee to the try-it section ([88c26d2](https://github.com/thomasguillot/simple-logo-gallery/commit/88c26d27fc6ed1625edb910bae20c3e0bf9b4bfd))
+
+### Bug Fixes
+
+* keep the marquee's copies hidden in the other layouts ([9d67f93](https://github.com/thomasguillot/simple-logo-gallery/commit/9d67f93d7a686776bb70d20230e7fd722dcc7ef3))
+
 ## [1.1.0](https://github.com/thomasguillot/simple-logo-gallery/compare/1.0.1...1.1.0) (2026-12-25)
 
 ### Features

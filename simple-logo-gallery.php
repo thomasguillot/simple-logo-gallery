@@ -3,7 +3,7 @@
  * Plugin Name:       Simple Logo Gallery
  * Plugin URI:        https://github.com/thomasguillot/simple-logo-gallery
  * Description:       A block that shows a row of logos sized to look balanced next to each other.
- * Version:           1.1.0
+ * Version:           1.2.0
  * Requires at least: 6.6
  * Requires PHP:      7.4
  * Author:            Thomas Guillot
