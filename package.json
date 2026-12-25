@@ -11,18 +11,17 @@
 		"url": "git+https://github.com/thomasguillot/simple-logo-gallery.git"
 	},
 	"engines": {
-		"node": ">=22"
+		"node": ">=22.22"
 	},
 	"scripts": {
 		"build": "wp-scripts build",
 		"start": "wp-scripts start",
 		"test": "wp-scripts test-unit-js",
 		"lint": "npm run lint:js && npm run lint:css && npm run lint:php",
-		"lint:js": "wp-scripts lint-js src tests",
+		"lint:js": "wp-scripts lint-js src tests bin",
 		"lint:css": "wp-scripts lint-style 'src/**/*.scss'",
 		"lint:php": "composer lint",
-		"format": "wp-scripts format src tests",
-		"i18n": "wp i18n make-pot . languages/simple-logo-gallery.pot --exclude=node_modules,vendor,site,release,src",
+		"format": "wp-scripts format src tests bin",
 		"release:archive": "node bin/build-archive.js",
 		"semantic-release": "semantic-release"
 	},

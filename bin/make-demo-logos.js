@@ -9,7 +9,10 @@
  *
  * Usage: node bin/make-demo-logos.js
  */
+
+/* eslint-disable no-console -- command-line script. */
 const path = require( 'path' );
+// eslint-disable-next-line import/no-extraneous-dependencies -- provided by @wordpress/scripts.
 const { chromium } = require( 'playwright' );
 
 const out = path.join( __dirname, '..', 'site', 'logos' );
