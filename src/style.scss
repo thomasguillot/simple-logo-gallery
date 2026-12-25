@@ -150,7 +150,7 @@
 // Constant motion, so the timing is linear. Everything here sits behind the
 // reduced-motion query: a visitor who asks for less motion gets the first
 // list in the wrapping layout, and the copies stay hidden.
-.wp-block-simple-logo-gallery__list[aria-hidden="true"] {
+.wp-block-simple-logo-gallery-logo-gallery .wp-block-simple-logo-gallery__list[aria-hidden="true"] {
 	display: none;
 }
 
