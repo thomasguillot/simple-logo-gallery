@@ -3,7 +3,7 @@
 
 @font-face {
 	font-family: "Bricolage Grotesque";
-	src: url(fonts/bricolage-grotesque.woff2) format("woff2");
+	src: url(/fonts/bricolage-grotesque.woff2) format("woff2");
 	font-weight: 200 800;
 	font-display: swap;
 }
@@ -108,11 +108,58 @@ a {
 	will-change: transform;
 }
 
+/* "Same height" shows each whole file, so undo the block's crop. */
+.is-same-height .wp-block-simple-logo-gallery__logo {
+	overflow: visible;
+}
+
+.is-same-height .wp-block-simple-logo-gallery__image {
+	top: auto !important;
+	left: auto !important;
+	width: auto !important;
+	height: var(--slg-current-size) !important;
+}
+
 /* First screen: the row is the page. */
 .hero {
 	display: grid;
-	grid-template-rows: auto 1fr auto;
+	grid-template-rows: auto 1fr auto auto;
 	min-height: 100svh;
+}
+
+/* A chevron under the first screen: there is more below. */
+.more {
+	display: grid;
+	place-items: center;
+	justify-self: center;
+	width: 2.75rem;
+	height: 2.75rem;
+	margin-bottom: 0.75rem;
+	border-radius: 50%;
+	color: var(--muted);
+	transition: color var(--t-ui) ease;
+}
+
+.more svg {
+	animation: nudge 1.6s var(--ease-in-out) 2.4s infinite alternate;
+}
+
+.js .more {
+	animation: settle var(--t-settle) var(--ease-out) 1.4s backwards;
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+	.more:hover {
+		color: var(--fg);
+	}
+}
+
+@keyframes nudge {
+
+	to {
+		transform: translateY(5px);
+	}
 }
 
 .top {
@@ -149,7 +196,7 @@ a {
 	display: grid;
 	gap: 1.5rem 3rem;
 	align-items: end;
-	padding: 0 var(--pad) var(--pad);
+	padding: 0 var(--pad) 1.25rem;
 }
 
 h1 {
@@ -248,8 +295,62 @@ button {
 }
 
 /* Sections */
+
+/* One section per screen. Each settles in once, as it arrives. */
 main > section {
-	padding: var(--gap-section) var(--pad) 0;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	align-content: center;
+	min-height: 100svh;
+	padding: clamp(4rem, 10vh, 7rem) var(--pad);
+}
+
+.js main > section > :not(dl),
+.js main > section dl > div {
+	transition:
+		opacity var(--t-settle) var(--ease-out) calc(var(--r, 0) * 2 * var(--stagger)),
+		transform var(--t-settle) var(--ease-out) calc(var(--r, 0) * 2 * var(--stagger));
+}
+
+.js main > section:not(.is-in) > :not(dl),
+.js main > section:not(.is-in) dl > div {
+	opacity: 0;
+	transform: translateY(12px);
+}
+
+main > section > :nth-child(2),
+main > section dl > :nth-child(1) {
+	--r: 1;
+}
+
+main > section > :nth-child(3),
+main > section dl > :nth-child(2) {
+	--r: 2;
+}
+
+main > section > :nth-child(4),
+main > section dl > :nth-child(3) {
+	--r: 3;
+}
+
+main > section > :nth-child(5) {
+	--r: 4;
+}
+
+@media (min-width: 60rem) and (min-height: 44rem) {
+
+	html {
+		scroll-snap-type: y proximity;
+	}
+
+	.hero,
+	main > section {
+		scroll-snap-align: start;
+	}
+
+	.bottom {
+		scroll-snap-align: end;
+	}
 }
 
 h2 {
@@ -343,7 +444,7 @@ h2 {
 		opacity var(--t-ui) ease calc(var(--i) * var(--stagger));
 }
 
-.js .sheet:not(.is-in) .dim {
+.js .sheet:not(.is-drawn) .dim {
 	opacity: 0;
 	transform: scaleX(0);
 }
@@ -487,7 +588,6 @@ input[type="range"] {
 .bottom {
 	display: grid;
 	gap: 0.25rem 2rem;
-	margin-top: var(--gap-section);
 	padding: 1.5rem var(--pad) 2rem;
 	border-top: 1px solid var(--line);
 	color: var(--muted);
@@ -511,7 +611,7 @@ input[type="range"] {
 		transition: opacity var(--t-ui) ease;
 	}
 
-	.js .sheet:not(.is-in) .dim {
+	.js .sheet:not(.is-drawn) .dim {
 		transform: none;
 	}
 }

@@ -1,0 +1,22 @@
+---
+// One logo, with the same markup the plugin's PHP prints. data-crop is for
+// the demo's animation only; the plugin doesn't print it.
+const { logo, tag: Tag = 'li' } = Astro.props;
+const B = 'wp-block-simple-logo-gallery';
+const [ x, y, w, h ] = logo.crop;
+const pct = ( value ) => `${ Math.round( value * 1000 ) / 1000 }%`;
+const round = ( value ) => Math.round( value * 1000 ) / 1000;
+const item =
+	`--slg-w:${ logo.w };--slg-h:${ logo.h }` +
+	( logo.dy ? `;--slg-dy:${ logo.dy }` : '' );
+const image = `width:${ pct( 100 / w ) };height:${ pct( 100 / h ) };left:${ pct(
+	( -100 * x ) / w
+) };top:${ pct( ( -100 * y ) / h ) }`;
+const alt = logo.name[ 0 ].toUpperCase() + logo.name.slice( 1 );
+---
+
+<Tag class={`${ B }__item`} data-crop={[ x, y, w, h ].map( round ).join( ' ' )} style={item}>
+	<span class={`${ B }__logo is-cropped`}>
+		<img class={`${ B }__image`} src={`/${ logo.src }`} alt={alt} style={image} />
+	</span>
+</Tag>

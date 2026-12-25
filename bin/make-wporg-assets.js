@@ -29,18 +29,18 @@ const blockCss = fs.readFileSync(
 	'utf8'
 );
 const logos = JSON.parse(
-	fs.readFileSync( path.join( site, 'logos.json' ), 'utf8' )
+	fs.readFileSync( path.join( site, 'src', 'data', 'logos.json' ), 'utf8' )
 );
 
 const dataUri = ( file ) =>
 	`data:image/svg+xml;base64,${ fs
-		.readFileSync( path.join( site, file ) )
+		.readFileSync( path.join( site, 'public', file ) )
 		.toString( 'base64' ) }`;
 
 /**
  * The block's markup for a set of logos, as the plugin prints it.
  *
- * @param {Object[]} items Logos from site/logos.json.
+ * @param {Object[]} items Logos from site/src/data/logos.json.
  * @param {number}   size  Base size in pixels.
  * @param {number}   gap   Gap in pixels.
  * @return {string} HTML.
@@ -67,7 +67,7 @@ function gallery( items, size, gap ) {
 /**
  * The same logos the usual way: every image at one height.
  *
- * @param {Object[]} items  Logos from site/logos.json.
+ * @param {Object[]} items  Logos from site/src/data/logos.json.
  * @param {number}   height Image height in pixels.
  * @param {number}   gap    Gap in pixels.
  * @return {string} HTML.

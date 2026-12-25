@@ -1,3 +1,14 @@
+---
+import LogoRow from '../components/LogoRow.astro';
+import LogoItem from '../components/LogoItem.astro';
+import logos from '../data/logos.json';
+// The block's own stylesheet, straight from the plugin's source.
+import '../../../src/style.scss';
+import '../styles/site.css';
+
+const title = ( name ) => name[ 0 ].toUpperCase() + name.slice( 1 );
+---
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -6,10 +17,8 @@
 <title>Simple Logo Gallery: a logo row that looks even, for WordPress</title>
 <meta name="description" content="A WordPress block that sizes each logo by how heavy it looks, so a row of mismatched logos reads as one even line. No JavaScript on your site.">
 <meta name="color-scheme" content="dark">
-<link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="block.css">
-<link rel="stylesheet" href="site.css">
-<script>document.documentElement.classList.add('js')</script>
+<link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<script is:inline>document.documentElement.classList.add('js')</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -21,8 +30,8 @@
 		</nav>
 	</header>
 	<div class="stage" id="stage">
-<!-- gallery:hero -->
-		<script>(function(g){if(matchMedia('(prefers-reduced-motion: reduce)').matches){return}g.classList.add('is-same-height');g.querySelectorAll('li').forEach(function(l){l.classList.add('is-unmeasured')})})(document.getElementById('hero-row'))</script>
+		<LogoRow id="hero-row" logos={logos} style="--slg-size:clamp(22px,4.5vw,70px);--slg-gap:calc(var(--slg-size)*.55);--slg-size-sm:30px;--slg-gap-sm:18px" />
+		<script is:inline>(function(g){if(matchMedia('(prefers-reduced-motion: reduce)').matches){return}g.classList.add('is-same-height');g.querySelectorAll('li').forEach(function(l){l.classList.add('is-unmeasured')})})(document.getElementById('hero-row'))</script>
 	</div>
 	<div class="pitch">
 		<h1>A logo row that looks even.</h1>
@@ -37,6 +46,9 @@
 			</div>
 		</div>
 	</div>
+	<a class="more" href="#main" aria-label="Next: how the logos are measured">
+		<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>
+	</a>
 </div>
 
 <main id="main">
@@ -46,7 +58,26 @@
 			<p>Its shape, how dense the artwork is, and how much empty space surrounds it. A wide, thin wordmark gets shorter. A compact mark gets bigger. Padding baked into the file is cropped away.</p>
 		</div>
 		<ul class="sheet" id="sheet" role="list">
-<!-- sheet -->
+			{
+				logos.map( ( logo, i ) => (
+					<li class="cell">
+						<div class="plate">
+							<div class="wp-block-simple-logo-gallery-logo-gallery is-justified-center">
+								<div class="wp-block-simple-logo-gallery__list">
+									<LogoItem logo={logo} tag="div" />
+								</div>
+							</div>
+							<i class="dim" style={`--i:${ i };--w:${ logo.w }`} />
+						</div>
+						<p class="data">
+							<span>{title( logo.name )}</span>
+							<span>
+								w <b data-n={logo.w}>{logo.w.toFixed( 2 )}</b> · h <b data-n={logo.h}>{logo.h.toFixed( 2 )}</b>
+							</span>
+						</p>
+					</li>
+				) )
+			}
 		</ul>
 		<p class="note">Width and height as multiples of the row’s size. These eight logos are made up.</p>
 	</section>
@@ -72,7 +103,7 @@
 	<section class="try" aria-labelledby="try-title">
 		<h2 id="try-title">Set a size and a spacing. Resize the window.</h2>
 		<div class="bench">
-<!-- gallery:try -->
+			<LogoRow id="try-row" logos={logos} style="--slg-size:40px;--slg-gap:28px" />
 		</div>
 		<form class="controls" id="controls">
 			<div class="range">
@@ -103,6 +134,8 @@
 	<p>Made by <a href="https://thomasguillot.com">Thomas Guillot</a>. Free software under the GPL, version 2 or later.</p>
 	<p>The measuring is done by <a href="https://github.com/sanity-labs/logo-soup">Logo Soup</a> from Sanity, used under the MIT licence.</p>
 </footer>
-<script src="demo.js" defer></script>
+<script>
+	import '../scripts/demo.js';
+</script>
 </body>
 </html>
