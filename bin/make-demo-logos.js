@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * Draws the made-up logos used by the demo site and the WordPress.org images
- * as SVGs in site/logos/, then measures them the way the block's editor does
- * and writes the result to site/logos.json.
+ * as SVGs in site/public/logos/, then measures them the way the block's editor does
+ * and writes the result to site/src/data/logos.json.
  *
  * The logos are deliberately awkward as a set: different shapes, weights and
  * amounts of empty space around the artwork. Text is converted to outlines, so
@@ -24,7 +24,7 @@ const { chromium } = require( 'playwright' );
 const opentype = require( 'opentype.js' );
 
 const root = path.join( __dirname, '..' );
-const out = path.join( root, 'site', 'logos' );
+const out = path.join( root, 'site', 'public', 'logos' );
 const fontDir = process.env.FONT_DIR || '/usr/share/fonts';
 
 const font = ( file ) => {
@@ -226,7 +226,7 @@ const logos = {
  * Measure the logos in a browser with the same code the editor runs.
  *
  * @param {string[]} names Logo names.
- * @return {Promise<Object[]>} One entry per logo for site/logos.json.
+ * @return {Promise<Object[]>} One entry per logo for site/src/data/logos.json.
  */
 async function measure( names ) {
 	const browser = await chromium.launch( {
@@ -261,7 +261,9 @@ async function measure( names ) {
 		const utils = '/src/utils.js';
 		const { REFERENCE_SIZE, metricsFromNormalized } = await import( utils );
 
-		const urls = logoNames.map( ( name ) => `/site/logos/${ name }.svg` );
+		const urls = logoNames.map(
+			( name ) => `/site/public/logos/${ name }.svg`
+		);
 		const normalized = await new Promise( ( resolve, reject ) => {
 			const engine = createLogoSoup();
 			engine.subscribe( () => {
@@ -297,9 +299,9 @@ async function measure( names ) {
 
 	const measured = await measure( names );
 	fs.writeFileSync(
-		path.join( root, 'site', 'logos.json' ),
+		path.join( root, 'site', 'src', 'data', 'logos.json' ),
 		JSON.stringify( measured, null, '\t' ) + '\n'
 	);
 
-	console.log( `Wrote ${ names.length } logos and site/logos.json` );
+	console.log( `Wrote ${ names.length } logos and site/src/data/logos.json` );
 } )();

@@ -48,6 +48,25 @@ jobs:
           path: release/simple-logo-gallery
           if-no-files-found: error
 
+  site:
+    name: Build the demo site
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+          cache-dependency-path: site/package-lock.json
+
+      - run: npm ci
+
+      - run: npm run build
+
   php:
     name: Lint PHP
     runs-on: ubuntu-latest
