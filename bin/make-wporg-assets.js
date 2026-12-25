@@ -89,20 +89,25 @@ const pick = ( ...names ) =>
 const base = `
 	*{box-sizing:border-box}
 	html,body{margin:0}
-	body{font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+	@font-face{font-family:"Bricolage Grotesque";font-weight:200 800;src:url(data:font/woff2;base64,${ fs
+		.readFileSync(
+			path.join( site, 'public', 'fonts', 'bricolage-grotesque.woff2' )
+		)
+		.toString( 'base64' ) }) format("woff2")}
+	body{font-family:"Bricolage Grotesque",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 	.dark{background:${ DARK };color:${ LIGHT }}
 	.dark img{filter:invert(1)}
 	${ blockCss }
 `;
 
-// The mark: three shapes of different proportions that carry the same weight.
+// The mark: the block's own icon (src/icon.js), enlarged from its 24px grid.
 const mark = ( color ) => `
 	<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="100%" height="100%">
 		<rect width="256" height="256" fill="${ DARK }"/>
-		<g fill="${ color }">
-			<rect x="36" y="110" width="76" height="36" rx="18"/>
-			<circle cx="148" cy="128" r="26"/>
-			<path d="M204 84l22 44-22 44-22-44z"/>
+		<g transform="translate(20 20) scale(9)" fill="none" stroke="${ color }" stroke-width="1.5" stroke-linejoin="round">
+			<circle cx="10" cy="10" r="5.25"/>
+			<path d="M4.98 11.56 7.62 10l2.74.97 2.36-1.69s1.58.66 2.5 1.32"/>
+			<path fill="${ color }" stroke="none" d="M17.44 9.09A6 6 0 1 1 9.09 17.44A7.5 7.5 0 0 0 11.08 17.42A4.5 4.5 0 0 0 17.42 11.08A7.5 7.5 0 0 0 17.44 9.09Z"/>
 		</g>
 	</svg>`;
 
@@ -189,7 +194,9 @@ const shots = [
 		await page.setContent(
 			`<style>${ base }</style><body>${ shot.html }</body>`
 		);
-		await page.evaluate( () => document.fonts.ready );
+		await page.evaluate( () =>
+			document.fonts.load( '600 34px "Bricolage Grotesque"' )
+		);
 		await page.screenshot( { path: path.join( out, shot.file ) } );
 		await page.close();
 	}
