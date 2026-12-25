@@ -53,7 +53,7 @@ Sizes are measured when a logo is added. Select the block, open the Logos panel 
 
 One small stylesheet, and only on pages that use the block. There is no JavaScript.
 
-= I'm updating from 1.x. Do I need to do anything? =
+= I'm updating from 1.0. Do I need to do anything? =
 
 No. Existing blocks keep working. They get the full sizing, including trimming and visual centring, the next time you save the post in the editor.
 
