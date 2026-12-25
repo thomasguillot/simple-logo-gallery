@@ -10,26 +10,25 @@ import {
 	MediaUploadCheck,
 	store as blockEditorStore,
 	useBlockProps,
+	useInnerBlocksProps,
 } from '@wordpress/block-editor';
+import { createBlock } from '@wordpress/blocks';
 import {
 	Button,
 	PanelBody,
 	RangeControl,
-	TextControl,
 	ToggleControl,
 	ToolbarButton,
 	ToolbarGroup,
 } from '@wordpress/components';
-import { useDispatch } from '@wordpress/data';
-import { useEffect, useRef } from '@wordpress/element';
+import { useDispatch, useSelect } from '@wordpress/data';
+import { useEffect } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 
 /**
  * Internal dependencies
  */
-import Gallery from './gallery';
 import icon from './icon';
-import { measureLogos } from './measure';
 import {
 	DEFAULT_GAP,
 	DEFAULT_SIZE,
@@ -40,87 +39,18 @@ import {
 	SMALL_SCREEN_RATIO,
 	clampNumber,
 	getWrapperStyle,
-	isMeasured,
 	logosFromMedia,
-	moveItem,
 } from './utils';
 
-/**
- * Measure logos that have no stored size yet and save the result.
- *
- * Runs for newly added logos and for blocks made with version 1, which
- * measured on the front end and stored nothing. The change is not an undo
- * step: the author didn't make it.
- *
- * @param {Array}                        logos         Logos attribute.
- * @param {(attributes: Object) => void} setAttributes Block attribute setter.
- */
-function useLogoMeasurements( logos, setAttributes ) {
-	const { __unstableMarkNextChangeAsNotPersistent: markNotPersistent } =
-		useDispatch( blockEditorStore );
-	const latest = useRef( logos );
-	latest.current = logos;
+const LOGO_BLOCK = 'simple-logo-gallery/logo';
+const ALLOWED_BLOCKS = [ LOGO_BLOCK ];
 
-	// URLs already tried, so a logo that can't be loaded isn't retried forever.
-	const attempted = useRef( new Set() );
+const toBlocks = ( logos ) =>
+	logos.map( ( logo ) => createBlock( LOGO_BLOCK, logo ) );
 
-	const pending = logos
-		.filter(
-			( logo ) =>
-				logo?.url &&
-				! isMeasured( logo ) &&
-				! attempted.current.has( logo.url )
-		)
-		.map( ( logo ) => logo.url );
-	const pendingKey = pending.join( '\n' );
-
-	useEffect( () => {
-		if ( ! pendingKey ) {
-			return;
-		}
-		const urls = pendingKey.split( '\n' );
-		urls.forEach( ( url ) => attempted.current.add( url ) );
-
-		let cancelled = false;
-		measureLogos( urls ).then( ( results ) => {
-			if ( cancelled ) {
-				urls.forEach( ( url ) => attempted.current.delete( url ) );
-				return;
-			}
-			let changed = false;
-			const next = latest.current.map( ( logo ) => {
-				const metrics = logo?.url && results.get( logo.url );
-				if ( ! metrics || isMeasured( logo ) ) {
-					return logo;
-				}
-				changed = true;
-				return { ...logo, ...metrics };
-			} );
-			if ( changed ) {
-				markNotPersistent?.();
-				setAttributes( { logos: next } );
-			}
-		} );
-
-		return () => {
-			cancelled = true;
-		};
-	}, [ pendingKey, markNotPersistent, setAttributes ] );
-}
-
-/**
- * Drop the stored measurements so the logos are measured again.
- *
- * @param {Array} logos Logos attribute.
- * @return {Array} Logos without measurements.
- */
-function withoutMeasurements( logos ) {
-	return logos.map( ( { w, h, crop, dy, ...rest } ) => rest );
-}
-
-export default function Edit( { attributes, setAttributes } ) {
+export default function Edit( { attributes, setAttributes, clientId } ) {
 	const {
-		logos: logosAttr,
+		logos: legacyLogos,
 		gap: gapAttr,
 		baseSize: baseSizeAttr,
 		baseSizeMobile,
@@ -129,9 +59,40 @@ export default function Edit( { attributes, setAttributes } ) {
 		linkTarget = '',
 	} = attributes;
 
-	const logos = ( Array.isArray( logosAttr ) ? logosAttr : [] ).filter(
-		( logo ) => logo && logo.url
+	const logoBlocks = useSelect(
+		( select ) => select( blockEditorStore ).getBlocks( clientId ),
+		[ clientId ]
 	);
+	const {
+		replaceInnerBlocks,
+		updateBlockAttributes,
+		__unstableMarkNextChangeAsNotPersistent: markNotPersistent,
+	} = useDispatch( blockEditorStore );
+
+	// Version 1 kept the logos in an attribute. Turn them into inner blocks
+	// the first time such a block is opened.
+	const hasLegacyLogos =
+		Array.isArray( legacyLogos ) && legacyLogos.length > 0;
+	useEffect( () => {
+		if ( ! hasLegacyLogos ) {
+			return;
+		}
+		markNotPersistent?.();
+		replaceInnerBlocks(
+			clientId,
+			toBlocks(
+				legacyLogos
+					.filter( ( logo ) => logo && logo.url )
+					.map( ( { id, url, alt } ) => ( { id, url, alt } ) )
+			),
+			false
+		);
+		markNotPersistent?.();
+		setAttributes( { logos: [] } );
+		// Runs once per legacy block: clearing the attribute ends it.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [ hasLegacyLogos ] );
+
 	const gap = clampNumber( gapAttr, MIN_GAP, MAX_GAP, DEFAULT_GAP );
 	const baseSize = clampNumber(
 		baseSizeAttr,
@@ -140,9 +101,8 @@ export default function Edit( { attributes, setAttributes } ) {
 		DEFAULT_SIZE
 	);
 	const autoSmallSize = Math.round( baseSize * SMALL_SCREEN_RATIO );
-	const hasLinks = logos.some( ( logo ) => logo.href );
-
-	useLogoMeasurements( logos, setAttributes );
+	const hasLogos = logoBlocks.length > 0 || hasLegacyLogos;
+	const hasLinks = logoBlocks.some( ( block ) => block.attributes.href );
 
 	const classes = [ `is-justified-${ justification }` ];
 	if ( singleRow ) {
@@ -152,21 +112,40 @@ export default function Edit( { attributes, setAttributes } ) {
 		className: classes.join( ' ' ),
 		style: getWrapperStyle( attributes ),
 	} );
-
-	const setLogos = ( next ) => setAttributes( { logos: next } );
-	const onSelectMedia = ( media ) => {
-		if ( media ) {
-			setLogos( logosFromMedia( media, logos ) );
+	const innerBlocksProps = useInnerBlocksProps(
+		{ className: 'wp-block-simple-logo-gallery__list' },
+		{
+			allowedBlocks: ALLOWED_BLOCKS,
+			orientation: 'horizontal',
+			renderAppender: false,
 		}
+	);
+
+	// The Media Library returns the whole selection, in order. Logos that
+	// were already in the block keep their link and measurement.
+	const onSelectMedia = ( media ) => {
+		if ( ! media ) {
+			return;
+		}
+		replaceInnerBlocks(
+			clientId,
+			toBlocks(
+				logosFromMedia(
+					media,
+					logoBlocks.map( ( block ) => block.attributes )
+				)
+			),
+			false
+		);
 	};
-	const updateLogo = ( index, changes ) =>
-		setLogos(
-			logos.map( ( logo, i ) =>
-				i === index ? { ...logo, ...changes } : logo
-			)
+
+	const measureAgain = () =>
+		updateBlockAttributes(
+			logoBlocks.map( ( block ) => block.clientId ),
+			{ w: undefined, h: undefined, crop: undefined, dy: undefined }
 		);
 
-	if ( logos.length === 0 ) {
+	if ( ! hasLogos ) {
 		return (
 			<div { ...blockProps }>
 				<MediaPlaceholder
@@ -209,15 +188,12 @@ export default function Edit( { attributes, setAttributes } ) {
 							allowedTypes={ [ 'image' ] }
 							multiple
 							gallery
-							value={ logos
-								.map( ( logo ) => logo.id )
+							value={ logoBlocks
+								.map( ( block ) => block.attributes.id )
 								.filter( Boolean ) }
 							render={ ( { open } ) => (
 								<ToolbarButton onClick={ open }>
-									{ __(
-										'Edit logos',
-										'simple-logo-gallery'
-									) }
+									{ __( 'Add logos', 'simple-logo-gallery' ) }
 								</ToolbarButton>
 							) }
 						/>
@@ -334,131 +310,6 @@ export default function Edit( { attributes, setAttributes } ) {
 						}
 						__nextHasNoMarginBottom
 					/>
-				</PanelBody>
-				<PanelBody
-					title={ __( 'Logos', 'simple-logo-gallery' ) }
-					initialOpen={ false }
-				>
-					<ul className="simple-logo-gallery-logo-list">
-						{ logos.map( ( logo, index ) => {
-							const name =
-								logo.alt ||
-								sprintf(
-									/* translators: %d: position of the logo in the row. */
-									__( 'Logo %d', 'simple-logo-gallery' ),
-									index + 1
-								);
-							return (
-								<li
-									key={ `${ logo.id || logo.url }-${ index }` }
-									className="simple-logo-gallery-logo-list__item"
-								>
-									<div className="simple-logo-gallery-logo-list__header">
-										<span className="simple-logo-gallery-logo-list__thumb">
-											<img src={ logo.url } alt="" />
-										</span>
-										<span className="simple-logo-gallery-logo-list__name">
-											{ name }
-										</span>
-										<span className="simple-logo-gallery-logo-list__actions">
-											<Button
-												size="small"
-												icon="arrow-up-alt2"
-												label={ sprintf(
-													/* translators: %s: logo name. */
-													__(
-														'Move %s earlier',
-														'simple-logo-gallery'
-													),
-													name
-												) }
-												disabled={ index === 0 }
-												accessibleWhenDisabled
-												onClick={ () =>
-													setLogos(
-														moveItem(
-															logos,
-															index,
-															index - 1
-														)
-													)
-												}
-											/>
-											<Button
-												size="small"
-												icon="arrow-down-alt2"
-												label={ sprintf(
-													/* translators: %s: logo name. */
-													__(
-														'Move %s later',
-														'simple-logo-gallery'
-													),
-													name
-												) }
-												disabled={
-													index === logos.length - 1
-												}
-												accessibleWhenDisabled
-												onClick={ () =>
-													setLogos(
-														moveItem(
-															logos,
-															index,
-															index + 1
-														)
-													)
-												}
-											/>
-											<Button
-												size="small"
-												icon="no-alt"
-												label={ sprintf(
-													/* translators: %s: logo name. */
-													__(
-														'Remove %s',
-														'simple-logo-gallery'
-													),
-													name
-												) }
-												onClick={ () =>
-													setLogos(
-														logos.filter(
-															( _, i ) =>
-																i !== index
-														)
-													)
-												}
-											/>
-										</span>
-									</div>
-									<TextControl
-										label={ sprintf(
-											/* translators: %s: logo name. */
-											__(
-												'Link for %s',
-												'simple-logo-gallery'
-											),
-											name
-										) }
-										hideLabelFromVision
-										type="url"
-										placeholder={ __(
-											'Link (optional)',
-											'simple-logo-gallery'
-										) }
-										value={ logo.href || '' }
-										onChange={ ( value ) =>
-											updateLogo( index, {
-												href: value.trim() || undefined,
-											} )
-										}
-										__next40pxDefaultSize
-										__nextHasNoMarginBottom
-									/>
-								</li>
-							);
-						} ) }
-					</ul>
 					{ hasLinks && (
 						<ToggleControl
 							label={ __(
@@ -474,25 +325,28 @@ export default function Edit( { attributes, setAttributes } ) {
 							__nextHasNoMarginBottom
 						/>
 					) }
-					<p className="description">
+				</PanelBody>
+				<PanelBody
+					title={ __( 'Logos', 'simple-logo-gallery' ) }
+					initialOpen={ false }
+				>
+					<p>
 						{ __(
-							'Alternative text comes from each image in the Media Library.',
+							'Select a logo to move, link, replace or remove it. Alternative text comes from each image in the Media Library.',
 							'simple-logo-gallery'
 						) }
 					</p>
 					<Button
 						variant="secondary"
 						size="compact"
-						onClick={ () =>
-							setLogos( withoutMeasurements( logos ) )
-						}
+						onClick={ measureAgain }
 					>
 						{ __( 'Measure logos again', 'simple-logo-gallery' ) }
 					</Button>
 				</PanelBody>
 			</InspectorControls>
 			<div { ...blockProps }>
-				<Gallery logos={ logos } />
+				<ul { ...innerBlocksProps } />
 			</div>
 		</>
 	);
