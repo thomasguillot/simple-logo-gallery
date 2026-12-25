@@ -79,6 +79,8 @@ For the first submission, build the zip with `npm run build && npm run release:a
 
 `site/` is a one-page demo that shows the block's own stylesheet at work. `node bin/make-demo-logos.js` draws and measures the made-up logos, and `node bin/build-site.js` writes `site/index.html` and `site/block.css` from `site/template.html` and the built block. Run `npm run build` first.
 
+The page's typeface is Bricolage Grotesque, cut down to the characters the page uses and kept in `site/fonts/`. It is licensed under the SIL Open Font License 1.1.
+
 ## License
 
 GPL-2.0-or-later. See [LICENSE](LICENSE). Bundles [logo-soup](https://github.com/sanity-labs/logo-soup) (MIT) in the editor script.
