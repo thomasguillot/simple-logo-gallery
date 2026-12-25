@@ -603,8 +603,20 @@ input[type="range"] {
 
 @media (prefers-reduced-motion: reduce) {
 
-	.js .pitch > * {
+	.js .pitch > *,
+	.js .more,
+	.more svg {
 		animation: none;
+	}
+
+	.js main > section > :not(dl),
+	.js main > section dl > div {
+		transition: opacity var(--t-ui) ease;
+	}
+
+	.js main > section:not(.is-in) > :not(dl),
+	.js main > section:not(.is-in) dl > div {
+		transform: none;
 	}
 
 	.dim {
@@ -614,4 +626,8 @@ input[type="range"] {
 	.js .sheet:not(.is-drawn) .dim {
 		transform: none;
 	}
+}
+
+main:focus {
+	outline: 0;
 }
