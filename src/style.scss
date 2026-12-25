@@ -139,3 +139,87 @@
 		}
 	}
 }
+
+// Marquee: the logos scroll in a loop.
+
+// PHP prints the list several times inside a track that is two identical
+// halves wide. Moving the track left by one half lands it exactly where it
+// started, so the loop has no seam. Only the first list is announced; the
+// copies are hidden from assistive technology.
+
+// Constant motion, so the timing is linear. Everything here sits behind the
+// reduced-motion query: a visitor who asks for less motion gets the first
+// list in the wrapping layout, and the copies stay hidden.
+.wp-block-simple-logo-gallery__list[aria-hidden="true"] {
+	display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+	.wp-block-simple-logo-gallery-logo-gallery.is-layout-marquee {
+		--slg-fade: calc(var(--slg-current-size) * 1.5);
+
+		container-type: inline-size;
+
+		// Logos fade in and out at the edges instead of being cut off.
+		// `no-clip` keeps a logo nudged past the top or bottom edge visible.
+		mask-image: linear-gradient(to right, transparent, #000 var(--slg-fade), #000 calc(100% - var(--slg-fade)), transparent);
+		mask-clip: no-clip;
+
+		.wp-block-simple-logo-gallery__track {
+			display: flex;
+			width: max-content;
+
+			// The loop runs left to right in the markup whatever the page's
+			// direction.
+			direction: ltr;
+			animation: slg-marquee var(--slg-marquee-duration, 30s) linear infinite;
+		}
+
+		&.is-marquee-reverse .wp-block-simple-logo-gallery__track {
+			animation-direction: reverse;
+		}
+
+		// A logo a visitor is tabbing to should not move away from them.
+		&:focus-within .wp-block-simple-logo-gallery__track {
+			animation-play-state: paused;
+		}
+
+		@media (hover: hover) and (pointer: fine) {
+
+			&:hover .wp-block-simple-logo-gallery__track {
+				animation-play-state: paused;
+			}
+		}
+
+		.wp-block-simple-logo-gallery__list,
+		.wp-block-simple-logo-gallery__list[aria-hidden="true"] {
+			display: flex;
+			flex: none;
+			flex-wrap: nowrap;
+			gap: var(--slg-current-gap);
+			align-items: center;
+			justify-content: space-around;
+			box-sizing: border-box;
+
+			// Half the track is never narrower than the block, so a short
+			// list of logos still fills the row.
+			min-width: calc(100cqi / var(--slg-marquee-repeat, 1));
+			margin: 0;
+			padding-inline-end: var(--slg-current-gap);
+		}
+
+		.wp-block-simple-logo-gallery__item {
+			flex: none;
+			max-width: none;
+			margin: 0;
+		}
+	}
+}
+
+@keyframes slg-marquee {
+
+	to {
+		transform: translateX(-50%);
+	}
+}

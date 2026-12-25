@@ -20,6 +20,12 @@ import {
 	ToggleControl,
 	ToolbarButton,
 	ToolbarGroup,
+	// Core's own blocks use these two for a choice between a few layouts;
+	// there is no stable equivalent yet.
+	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
+	__experimentalToggleGroupControl as ToggleGroupControl,
+	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
+	__experimentalToggleGroupControlOption as ToggleGroupControlOption,
 } from '@wordpress/components';
 import { useDispatch, useSelect } from '@wordpress/data';
 import { useEffect } from '@wordpress/element';
@@ -31,19 +37,38 @@ import { __, sprintf } from '@wordpress/i18n';
 import icon from './icon';
 import {
 	DEFAULT_GAP,
+	DEFAULT_MARQUEE_SPEED,
 	DEFAULT_SIZE,
 	MAX_GAP,
+	MAX_MARQUEE_SPEED,
 	MAX_SIZE,
 	MIN_GAP,
+	MIN_MARQUEE_SPEED,
 	MIN_SIZE,
 	SMALL_SCREEN_RATIO,
 	clampNumber,
+	getLayout,
 	getWrapperStyle,
 	logosFromMedia,
 } from './utils';
 
 const LOGO_BLOCK = 'simple-logo-gallery/logo';
 const ALLOWED_BLOCKS = [ LOGO_BLOCK ];
+
+const LAYOUT_HELP = {
+	wrap: __(
+		'Logos wrap onto balanced rows when they run out of room.',
+		'simple-logo-gallery'
+	),
+	row: __(
+		'Logos shrink to fit instead of wrapping.',
+		'simple-logo-gallery'
+	),
+	marquee: __(
+		'Logos scroll in a loop on the site, and pause under the pointer. They stay still here so you can edit them, and for visitors who ask for reduced motion.',
+		'simple-logo-gallery'
+	),
+};
 
 const toBlocks = ( logos ) =>
 	logos.map( ( logo ) => createBlock( LOGO_BLOCK, logo ) );
@@ -55,9 +80,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		baseSize: baseSizeAttr,
 		baseSizeMobile,
 		justification = 'center',
-		singleRow = false,
+		marqueeSpeed: marqueeSpeedAttr,
+		marqueeReverse = false,
 		linkTarget = '',
 	} = attributes;
+	const layout = getLayout( attributes );
 
 	const logoBlocks = useSelect(
 		( select ) => select( blockEditorStore ).getBlocks( clientId ),
@@ -104,8 +131,10 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	const hasLogos = logoBlocks.length > 0 || hasLegacyLogos;
 	const hasLinks = logoBlocks.some( ( block ) => block.attributes.href );
 
+	// The marquee only runs on the site. Here its logos stay still, in the
+	// wrapping layout, so each one can be selected and edited.
 	const classes = [ `is-justified-${ justification }` ];
-	if ( singleRow ) {
+	if ( layout === 'row' ) {
 		classes.push( 'is-single-row' );
 	}
 	const blockProps = useBlockProps( {
@@ -171,15 +200,19 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 
 	return (
 		<>
-			<BlockControls group="block">
-				<JustifyContentControl
-					allowedControls={ [ 'left', 'center', 'right' ] }
-					value={ justification }
-					onChange={ ( value ) =>
-						setAttributes( { justification: value || 'center' } )
-					}
-				/>
-			</BlockControls>
+			{ layout !== 'marquee' && (
+				<BlockControls group="block">
+					<JustifyContentControl
+						allowedControls={ [ 'left', 'center', 'right' ] }
+						value={ justification }
+						onChange={ ( value ) =>
+							setAttributes( {
+								justification: value || 'center',
+							} )
+						}
+					/>
+				</BlockControls>
+			) }
 			<BlockControls group="other">
 				<ToolbarGroup>
 					<MediaUploadCheck>
@@ -202,6 +235,76 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			</BlockControls>
 			<InspectorControls>
 				<PanelBody title={ __( 'Layout', 'simple-logo-gallery' ) }>
+					<ToggleGroupControl
+						label={ __( 'Layout', 'simple-logo-gallery' ) }
+						help={ LAYOUT_HELP[ layout ] }
+						value={ layout }
+						onChange={ ( value ) =>
+							setAttributes( {
+								layout: value,
+								singleRow: value === 'row',
+							} )
+						}
+						isBlock
+						__next40pxDefaultSize
+						__nextHasNoMarginBottom
+					>
+						<ToggleGroupControlOption
+							value="wrap"
+							label={ __( 'Wrap', 'simple-logo-gallery' ) }
+						/>
+						<ToggleGroupControlOption
+							value="row"
+							label={ __( 'One row', 'simple-logo-gallery' ) }
+						/>
+						<ToggleGroupControlOption
+							value="marquee"
+							label={ __( 'Marquee', 'simple-logo-gallery' ) }
+						/>
+					</ToggleGroupControl>
+					{ layout === 'marquee' && (
+						<>
+							<RangeControl
+								label={ __( 'Speed', 'simple-logo-gallery' ) }
+								help={ __(
+									'Pixels per second.',
+									'simple-logo-gallery'
+								) }
+								value={ clampNumber(
+									marqueeSpeedAttr,
+									MIN_MARQUEE_SPEED,
+									MAX_MARQUEE_SPEED,
+									DEFAULT_MARQUEE_SPEED
+								) }
+								onChange={ ( value ) =>
+									setAttributes( {
+										marqueeSpeed: clampNumber(
+											value,
+											MIN_MARQUEE_SPEED,
+											MAX_MARQUEE_SPEED,
+											DEFAULT_MARQUEE_SPEED
+										),
+									} )
+								}
+								min={ MIN_MARQUEE_SPEED }
+								max={ MAX_MARQUEE_SPEED }
+								step={ 5 }
+								__next40pxDefaultSize
+								__nextHasNoMarginBottom
+							/>
+							<ToggleControl
+								label={ __(
+									'Scroll to the right',
+									'simple-logo-gallery'
+								) }
+								checked={ marqueeReverse }
+								onChange={ ( value ) =>
+									setAttributes( { marqueeReverse: value } )
+								}
+								__nextHasNoMarginBottom
+							/>
+						</>
+					) }
 					<RangeControl
 						label={ __( 'Size', 'simple-logo-gallery' ) }
 						value={ baseSize }
@@ -289,25 +392,6 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						max={ MAX_GAP }
 						step={ 1 }
 						__next40pxDefaultSize
-						__nextHasNoMarginBottom
-					/>
-					<ToggleControl
-						label={ __( 'Keep on one row', 'simple-logo-gallery' ) }
-						help={
-							singleRow
-								? __(
-										'Logos shrink to fit instead of wrapping.',
-										'simple-logo-gallery'
-									)
-								: __(
-										'Logos wrap onto balanced rows when they run out of room.',
-										'simple-logo-gallery'
-									)
-						}
-						checked={ singleRow }
-						onChange={ ( value ) =>
-							setAttributes( { singleRow: value } )
-						}
 						__nextHasNoMarginBottom
 					/>
 					{ hasLinks && (

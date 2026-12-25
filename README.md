@@ -10,6 +10,7 @@ Put a wide wordmark next to a square badge and one of them always looks wrong. T
 
 - **No front-end JavaScript.** Logos are measured once, in the editor, with [logo-soup](https://github.com/sanity-labs/logo-soup). Visitors get plain images and a small stylesheet.
 - **Responsive.** Logos wrap onto evenly filled rows, or shrink together to stay on one row. A separate size applies on screens up to 600px wide.
+- **Marquee.** A third layout scrolls the logos in a seamless loop with CSS only. It pauses on hover and keyboard focus, and falls back to the wrapping row under `prefers-reduced-motion`.
 - **Simple controls.** Size, spacing and alignment. Each logo is its own block: move, replace, link or remove it right in the editor, like images in the core Gallery block.
 - **Accessible.** Alt text comes from the Media Library and follows changes made there.
 - **Theme-friendly.** Wide and full alignment, margin, padding and duotone filters.

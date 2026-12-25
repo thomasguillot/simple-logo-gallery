@@ -10,6 +10,10 @@ export const MAX_SIZE = 256;
 export const MIN_GAP = 0;
 export const MAX_GAP = 128;
 
+export const DEFAULT_MARQUEE_SPEED = 40;
+export const MIN_MARQUEE_SPEED = 10;
+export const MAX_MARQUEE_SPEED = 200;
+
 /** Share of the desktop size used on small screens when none is set. */
 export const SMALL_SCREEN_RATIO = 0.8;
 
@@ -128,6 +132,21 @@ export function metricsFromNormalized( normalized ) {
 	}
 
 	return metrics;
+}
+
+/**
+ * The block's layout. Blocks saved before the layout setting existed only
+ * have the "Keep on one row" toggle.
+ *
+ * @param {Object} attributes Block attributes.
+ * @return {'wrap'|'row'|'marquee'} The layout.
+ */
+export function getLayout( attributes ) {
+	const { layout, singleRow } = attributes || {};
+	if ( layout === 'wrap' || layout === 'row' || layout === 'marquee' ) {
+		return layout;
+	}
+	return singleRow ? 'row' : 'wrap';
 }
 
 /**

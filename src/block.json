@@ -36,6 +36,18 @@
 			"type": "boolean",
 			"default": false
 		},
+		"layout": {
+			"type": "string",
+			"enum": [ "wrap", "row", "marquee" ]
+		},
+		"marqueeSpeed": {
+			"type": "number",
+			"default": 40
+		},
+		"marqueeReverse": {
+			"type": "boolean",
+			"default": false
+		},
 		"linkTarget": {
 			"type": "string",
 			"default": ""
