@@ -3,6 +3,7 @@
  */
 import { InnerBlocks } from '@wordpress/block-editor';
 import { registerBlockType } from '@wordpress/blocks';
+import { siteLogo } from '@wordpress/icons';
 
 /**
  * Internal dependencies
@@ -24,7 +25,7 @@ registerBlockType( metadata.name, {
 } );
 
 registerBlockType( logoMetadata.name, {
-	icon,
+	icon: siteLogo,
 	edit: LogoEdit,
 	save: () => null,
 } );

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simple Logo Gallery: a logo row that looks even, for WordPress</title>
+<meta name="description" content="A WordPress block that sizes each logo by how heavy it looks, so a row of mismatched logos reads as one even line. No JavaScript on your site.">
+<meta name="color-scheme" content="dark light">
+<link rel="stylesheet" href="block.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+	<p class="name">Simple Logo Gallery</p>
+	<nav aria-label="Project">
+		<a href="https://github.com/thomasguillot/simple-logo-gallery">Source on GitHub</a>
+	</nav>
+</header>
+
+<main id="main">
+	<section class="intro">
+		<h1>A logo row that looks even.</h1>
+		<p class="lede">Logos come in every shape. Set them all to one height and the wide ones shout while the square ones vanish. This WordPress block sizes each logo by how heavy it looks instead.</p>
+	</section>
+
+	<section class="demo" aria-labelledby="demo-title">
+		<h2 id="demo-title" class="visually-hidden">Try it</h2>
+		<div class="stage">
+<div class="wp-block-simple-logo-gallery-logo-gallery is-justified-center" style="--slg-size:40px;--slg-gap:28px"><ul class="wp-block-simple-logo-gallery__list" role="list"><li class="wp-block-simple-logo-gallery__item" style="--slg-w:2.123;--slg-h:0.445;--slg-dy:0.082"><span class="wp-block-simple-logo-gallery__logo is-cropped"><img class="wp-block-simple-logo-gallery__image" src="logos/pinewave.svg" alt="Pinewave" style="width:155.69%;height:342.818%;left:-27.837%;top:-121.426%"></span></li><li class="wp-block-simple-logo-gallery__item" style="--slg-w:4.543;--slg-h:0.393;--slg-dy:-0.015"><span class="wp-block-simple-logo-gallery__logo is-cropped"><img class="wp-block-simple-logo-gallery__image" src="logos/kettle.svg" alt="Kettle" style="width:153.846%;height:333.333%;left:-27.646%;top:-116.667%"></span></li><li class="wp-block-simple-logo-gallery__item" style="--slg-w:0.819;--slg-h:0.819"><span class="wp-block-simple-logo-gallery__logo is-cropped"><img class="wp-block-simple-logo-gallery__image" src="logos/quillby.svg" alt="Quillby" style="width:108.909%;height:108.909%;left:-4.454%;top:-4.454%"></span></li><li class="wp-block-simple-logo-gallery__item" style="--slg-w:2.599;--slg-h:0.489;--slg-dy:0.042"><span class="wp-block-simple-logo-gallery__logo is-cropped"><img class="wp-block-simple-logo-gallery__image" src="logos/halfmoon.svg" alt="Halfmoon" style="width:127.421%;height:294.118%;left:-18.285%;top:-97.059%"></span></li><li class="wp-block-simple-logo-gallery__item" style="--slg-w:1.453;--slg-h:0.655;--slg-dy:0.064"><span class="wp-block-simple-logo-gallery__logo is-cropped"><img class="wp-block-simple-logo-gallery__image" src="logos/oddfellow.svg" alt="Oddfellow" style="width:117.647%;height:188.395%;left:-8.824%;top:-44.197%"></span></li><li class="wp-block-simple-logo-gallery__item" style="--slg-w:2.693;--slg-h:0.584;--slg-dy:0.136"><span class="wp-block-simple-logo-gallery__logo is-cropped"><img class="wp-block-simple-logo-gallery__image" src="logos/nimbus.svg" alt="Nimbus" style="width:181.818%;height:483.793%;left:-9.091%;top:-70.972%"></span></li><li class="wp-block-simple-logo-gallery__item" style="--slg-w:0.753;--slg-h:1.354;--slg-dy:-0.065"><span class="wp-block-simple-logo-gallery__logo is-cropped"><img class="wp-block-simple-logo-gallery__image" src="logos/tessel.svg" alt="Tessel" style="width:140.627%;height:139.121%;left:-20.307%;top:-18.267%"></span></li><li class="wp-block-simple-logo-gallery__item" style="--slg-w:1.859;--slg-h:0.717"><span class="wp-block-simple-logo-gallery__logo is-cropped"><img class="wp-block-simple-logo-gallery__image" src="logos/marrow.svg" alt="Marrow" style="width:149.611%;height:153.069%;left:-24.806%;top:-26.527%"></span></li></ul></div>
+		</div>
+		<form class="controls" id="controls">
+			<fieldset class="switch">
+				<legend>Sizing</legend>
+				<label><input type="radio" name="mode" value="height"> <span>Same height</span></label>
+				<label><input type="radio" name="mode" value="balanced" checked> <span>Simple Logo Gallery</span></label>
+			</fieldset>
+			<div class="range">
+				<label for="size">Size</label>
+				<input id="size" name="size" type="range" min="16" max="96" value="40">
+				<output for="size" id="size-out">40px</output>
+			</div>
+			<div class="range">
+				<label for="gap">Spacing</label>
+				<input id="gap" name="gap" type="range" min="0" max="64" value="28">
+				<output for="gap" id="gap-out">28px</output>
+			</div>
+			<label class="check"><input type="checkbox" name="row"> <span>Keep on one row</span></label>
+		</form>
+		<p class="note">These eight logos are made up. The row above uses the stylesheet the plugin ships, and nothing else: resize the window and it wraps onto evenly filled rows.</p>
+	</section>
+
+	<section class="facts" aria-labelledby="facts-title">
+		<h2 id="facts-title">What it does</h2>
+		<dl>
+			<div>
+				<dt>Sizes by weight, not by file</dt>
+				<dd>Each logo is measured once in the editor: its shape, how dense its artwork is, and how much empty space surrounds it. A wide, thin wordmark gets shorter. A compact mark gets bigger. Padding baked into the file is cropped away.</dd>
+			</div>
+			<div>
+				<dt>Wraps onto even rows</dt>
+				<dd>When the row runs out of room, logos wrap so each row is about as full as the others, instead of leaving one logo stranded. Or keep them on a single row and let them shrink. Small screens get their own size.</dd>
+			</div>
+			<div>
+				<dt>No JavaScript on your site</dt>
+				<dd>The measurements are saved with the post and WordPress prints plain images and a 3&nbsp;KB stylesheet. Nothing loads late, so nothing jumps.</dd>
+			</div>
+			<div>
+				<dt>Each logo is a block</dt>
+				<dd>Move, replace, link or remove a logo in the editor, the same way you handle images in the core Gallery block. Alt text comes from the Media Library, and duotone filters work.</dd>
+			</div>
+		</dl>
+	</section>
+
+	<section class="get" aria-labelledby="get-title">
+		<h2 id="get-title">Get the plugin</h2>
+		<p>Download the zip from GitHub, then upload it under Plugins → Add New Plugin in WordPress. It needs WordPress 6.6 and PHP 7.4 or newer.</p>
+		<p><a class="button" href="https://github.com/thomasguillot/simple-logo-gallery/releases/latest">Download the latest release</a></p>
+	</section>
+</main>
+
+<footer class="bottom">
+	<p>Made by <a href="https://thomasguillot.com">Thomas Guillot</a>. Free software under the GPL, version 2 or later.</p>
+	<p>The measuring is done by <a href="https://github.com/sanity-labs/logo-soup">Logo Soup</a> from Sanity, used under the MIT licence.</p>
+</footer>
+<script src="demo.js" defer></script>
+</body>
+</html>
