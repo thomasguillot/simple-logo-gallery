@@ -87,7 +87,7 @@ const title = ( name ) => name[ 0 ].toUpperCase() + name.slice( 1 );
 		<dl>
 			<div>
 				<dt>No JavaScript</dt>
-				<dd>The measurements are saved with the post and WordPress prints plain images and a 3&nbsp;KB stylesheet. Nothing loads late, so nothing jumps.</dd>
+				<dd>The measurements are saved with the post and WordPress prints plain images and a 4&nbsp;KB stylesheet. Nothing loads late, so nothing jumps.</dd>
 			</div>
 			<div>
 				<dt>Even rows</dt>
@@ -101,9 +101,9 @@ const title = ( name ) => name[ 0 ].toUpperCase() + name.slice( 1 );
 	</section>
 
 	<section class="try" aria-labelledby="try-title">
-		<h2 id="try-title">Set a size and a spacing. Resize the window.</h2>
+		<h2 id="try-title">Set a size, a spacing and a layout. Resize the window.</h2>
 		<div class="bench">
-			<LogoRow id="try-row" logos={logos} style="--slg-size:40px;--slg-gap:28px" />
+			<LogoRow id="try-row" logos={logos} copies={3} style="--slg-size:40px;--slg-gap:28px;--slg-marquee-repeat:2" />
 		</div>
 		<form class="controls" id="controls">
 			<div class="range">
@@ -116,7 +116,11 @@ const title = ( name ) => name[ 0 ].toUpperCase() + name.slice( 1 );
 				<input id="gap" name="gap" type="range" min="0" max="64" value="28">
 				<output for="gap" id="gap-out">28px</output>
 			</div>
-			<label class="check"><input type="checkbox" name="row"> <span>Keep on one row</span></label>
+			<span class="seg" id="layout" role="group" aria-label="Layout">
+				<button type="button" value="wrap" aria-pressed="true">Wrap</button>
+				<button type="button" value="row" aria-pressed="false">One row</button>
+				<button type="button" value="marquee" aria-pressed="false">Marquee</button>
+			</span>
 		</form>
 		<p class="note">This row uses the stylesheet the plugin ships, and nothing else.</p>
 	</section>

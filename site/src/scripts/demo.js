@@ -179,20 +179,56 @@
 		} );
 	}
 
-	// The bench: size, spacing and single-row controls.
+	// The bench: size, spacing and layout controls.
 	const form = document.getElementById( 'controls' );
 	const bench = document.getElementById( 'try-row' );
-	if ( form && bench ) {
+	const layouts = document.getElementById( 'layout' );
+	if ( form && bench && layouts ) {
+		// The plugin works these two out in PHP: the width of one list of
+		// logos, and from it the time one loop takes at 40px a second.
+		const MARQUEE_SPEED = 40;
+		const MARQUEE_REPEAT = 2;
+		const widths = Array.from(
+			bench.querySelectorAll(
+				'.wp-block-simple-logo-gallery__list[role="list"] > li'
+			),
+			( item ) => parseFloat( item.style.getPropertyValue( '--slg-w' ) )
+		);
+		const units = widths.reduce( ( sum, w ) => sum + w, 0 );
+		let layout = 'wrap';
+
 		const update = () => {
 			const data = new FormData( form );
-			const size = data.get( 'size' );
-			const gap = data.get( 'gap' );
+			const size = Number( data.get( 'size' ) );
+			const gap = Number( data.get( 'gap' ) );
+			const listWidth = units * size + widths.length * gap;
 			bench.style.setProperty( '--slg-size', size + 'px' );
 			bench.style.setProperty( '--slg-gap', gap + 'px' );
-			bench.classList.toggle( 'is-single-row', data.has( 'row' ) );
+			bench.style.setProperty(
+				'--slg-marquee-duration',
+				( ( MARQUEE_REPEAT * listWidth ) / MARQUEE_SPEED ).toFixed(
+					2
+				) + 's'
+			);
+			bench.classList.toggle( 'is-single-row', layout === 'row' );
+			bench.classList.toggle( 'is-layout-marquee', layout === 'marquee' );
 			document.getElementById( 'size-out' ).textContent = size + 'px';
 			document.getElementById( 'gap-out' ).textContent = gap + 'px';
 		};
+		layouts.addEventListener( 'click', ( event ) => {
+			const button = event.target.closest( 'button' );
+			if ( ! button ) {
+				return;
+			}
+			layout = button.value;
+			layouts.querySelectorAll( 'button' ).forEach( ( other ) => {
+				other.setAttribute(
+					'aria-pressed',
+					String( other === button )
+				);
+			} );
+			update();
+		} );
 		form.addEventListener( 'input', update );
 		update();
 	}
