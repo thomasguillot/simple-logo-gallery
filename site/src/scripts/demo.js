@@ -135,6 +135,50 @@
 		sections.forEach( arrive );
 	}
 
+	// The chevron glides to the next screen instead of jumping. Snapping is
+	// off while it moves, so the browser doesn't fight the animation.
+	const more = document.querySelector( '.more' );
+	const next = document.getElementById( 'main' );
+	if ( more && next && ! reduce ) {
+		more.addEventListener( 'click', ( event ) => {
+			event.preventDefault();
+			const root = document.documentElement;
+			const from = window.scrollY;
+			const distance = next.getBoundingClientRect().top;
+			const start = performance.now();
+			const stop = () => {
+				root.style.scrollSnapType = '';
+				window.removeEventListener( 'wheel', cancel );
+				window.removeEventListener( 'touchstart', cancel );
+			};
+			let cancelled = false;
+			const cancel = () => {
+				cancelled = true;
+				stop();
+			};
+			// Ease in and out: the page is moving, not arriving.
+			const ease = ( p ) =>
+				p < 0.5 ? 4 * p ** 3 : 1 - ( -2 * p + 2 ) ** 3 / 2;
+			const step = ( now ) => {
+				if ( cancelled ) {
+					return;
+				}
+				const p = Math.min( 1, ( now - start ) / 1100 );
+				window.scrollTo( 0, from + distance * ease( p ) );
+				if ( p < 1 ) {
+					window.requestAnimationFrame( step );
+				} else {
+					stop();
+					next.focus( { preventScroll: true } );
+				}
+			};
+			root.style.scrollSnapType = 'none';
+			window.addEventListener( 'wheel', cancel, { passive: true } );
+			window.addEventListener( 'touchstart', cancel, { passive: true } );
+			window.requestAnimationFrame( step );
+		} );
+	}
+
 	// The bench: size, spacing and single-row controls.
 	const form = document.getElementById( 'controls' );
 	const bench = document.getElementById( 'try-row' );
