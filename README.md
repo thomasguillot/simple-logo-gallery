@@ -19,6 +19,14 @@ Put a wide wordmark next to a square badge and one of them always looks wrong. T
 
 Download `simple-logo-gallery.zip` from the [latest release](https://github.com/thomasguillot/simple-logo-gallery/releases/latest) and upload it under Plugins > Add Plugin > Upload Plugin.
 
+## Try it in Playground
+
+[Open the block in WordPress Playground](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/thomasguillot/simple-logo-gallery/main/blueprint.json). It runs in your browser with the demo content, and nothing is saved to a server.
+
+The link works once `demo/` and `blueprint.json` are on `main`. It installs the plugin from the latest GitHub release and takes the demo content from `main`.
+
+`.wordpress-org/blueprints/blueprint.json` is the copy behind the Live Preview button on WordPress.org. It installs the plugin from the WordPress.org directory, so it works once the plugin is listed there.
+
 ## How it works
 
 When a logo is added, the editor measures it and stores three things on the block: a width and height as multiples of the block's base size, the box that contains the artwork, and a small vertical offset that puts the logo's visual centre on the row's centre line.
@@ -48,6 +56,7 @@ npm run lint     # JavaScript, CSS and PHP
 | `bin/` | Release and asset scripts. |
 | `.wordpress-org/` | WordPress.org listing images. |
 | `site/` | The one-page demo site (Astro). Not shipped with the plugin. |
+| `demo/` | Demo content for a WordPress site. Not shipped with the plugin. |
 
 `src/gallery.js` (editor preview) and `simple_logo_gallery_render()` (front end) print the same markup. Change them together.
 
@@ -92,6 +101,10 @@ npm run build   # writes site/dist/
 The site is not part of the plugin: `bin/build-archive.js` copies only a fixed list of plugin files into the release, so nothing in `site/` reaches the zip or WordPress.org.
 
 The page's typeface is Bricolage Grotesque, cut down to the characters the page uses and kept in `site/public/fonts/`. It is licensed under the SIL Open Font License 1.1.
+
+## Demo content
+
+`demo/` seeds a WordPress site with pages that use the block in every layout, for checking changes and retaking screenshots. It is not shipped with the plugin. See [demo/README.md](demo/README.md).
 
 ## License
 
