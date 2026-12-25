@@ -4,7 +4,7 @@ Tags: logo, logos, block, gallery, clients
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -74,6 +74,12 @@ Yes. Select a logo and use the link button in its toolbar. The gallery's setting
 4. On a phone, logos wrap onto evenly filled rows.
 
 == Changelog ==
+
+= 1.2.0 =
+
+* Add a marquee layout
+* Add the marquee to the try-it section
+* Keep the marquee's copies hidden in the other layouts
 
 = 1.1.0 =
 
