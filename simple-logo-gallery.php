@@ -29,6 +29,10 @@ function simple_logo_gallery_register_block() {
 			'render_callback' => 'simple_logo_gallery_render',
 		)
 	);
+
+	// Each logo is an inner block. It prints nothing itself: the gallery
+	// renders its logos.
+	register_block_type( __DIR__ . '/build/logo' );
 }
 add_action( 'init', 'simple_logo_gallery_register_block' );
 
@@ -128,16 +132,47 @@ function simple_logo_gallery_get_metrics( $logo, $attachment_id ) {
 }
 
 /**
+ * Collect a gallery's logos.
+ *
+ * Logos are inner blocks. A block last saved with version 1 has none and
+ * keeps its logos in the `logos` attribute instead.
+ *
+ * @param array    $attributes Block attributes.
+ * @param WP_Block $block      Block instance.
+ * @return array[] Logo attributes.
+ */
+function simple_logo_gallery_get_logos( $attributes, $block ) {
+	$logos = array();
+
+	if ( $block instanceof WP_Block ) {
+		foreach ( $block->inner_blocks as $inner_block ) {
+			if ( 'simple-logo-gallery/logo' === $inner_block->name ) {
+				$logos[] = $inner_block->parsed_block['attrs'];
+			}
+		}
+	}
+
+	if ( ! $logos && isset( $attributes['logos'] ) && is_array( $attributes['logos'] ) ) {
+		$logos = $attributes['logos'];
+	}
+
+	return $logos;
+}
+
+/**
  * Render the block.
  *
  * Prints plain images sized with CSS custom properties, so the front end needs
- * no JavaScript. The markup mirrors src/gallery.js; keep them in step.
+ * no JavaScript. The markup mirrors the editor's, in src/edit.js and
+ * src/logo/edit.js; keep them in step.
  *
- * @param array $attributes Block attributes.
+ * @param array    $attributes Block attributes.
+ * @param string   $content    Saved content (unused).
+ * @param WP_Block $block      Block instance.
  * @return string Block markup, or an empty string when there are no logos.
  */
-function simple_logo_gallery_render( $attributes ) {
-	$logos = isset( $attributes['logos'] ) && is_array( $attributes['logos'] ) ? $attributes['logos'] : array();
+function simple_logo_gallery_render( $attributes, $content, $block ) {
+	$logos = simple_logo_gallery_get_logos( $attributes, $block );
 	$items = '';
 
 	$new_tab = isset( $attributes['linkTarget'] ) && '_blank' === $attributes['linkTarget'];

@@ -18,7 +18,7 @@ Simple Logo Gallery fixes that. Pick your logos from the Media Library and the b
 
 * **No front-end JavaScript.** The block measures your logos once, in the editor. Visitors get plain images and a small stylesheet.
 * **Works on every screen.** Logos wrap onto evenly filled rows, or shrink together to stay on one row. Set a separate size for small screens.
-* **Simple controls.** Size, spacing and alignment. Reorder, remove or link each logo from the sidebar.
+* **Simple controls.** Size, spacing and alignment. Each logo is its own block: move, replace, link or remove it right in the editor, like images in the core Gallery block.
 * **Accessible.** Alt text comes from the Media Library, and stays up to date when you change it there.
 * **Fits your theme.** Supports wide and full alignment, margin and padding, and duotone filters, so a set of mixed-colour logos can share one look.
 
@@ -47,7 +47,7 @@ The row is as wide as your content area. When the logos don't fit, they wrap, an
 
 = I replaced a logo's file and it looks the wrong size. =
 
-Sizes are measured when a logo is added. Open the block's Logos panel and choose "Measure logos again", then save.
+Sizes are measured when a logo is added. Select the block, open the Logos panel in its settings and choose "Measure logos again", then save.
 
 = Does it load anything on the front end? =
 
@@ -59,13 +59,13 @@ No. Existing blocks keep working. They get the full sizing, including trimming a
 
 = Can each logo link somewhere? =
 
-Yes. Open the Logos panel in the block settings and enter a link under any logo. You can also make links open in a new tab.
+Yes. Select a logo and use the link button in its toolbar. The gallery's settings can make links open in a new tab.
 
 == Screenshots ==
 
 1. The same eight logos at one height, and in a Simple Logo Gallery block.
 2. The block in the editor, with its size, spacing and layout controls.
-3. Reorder, remove and link each logo from the sidebar.
+3. Select a logo to move, link, replace or remove it.
 4. On a phone, logos wrap onto evenly filled rows.
 
 == Changelog ==

@@ -16,7 +16,6 @@ import {
 	logosFromMedia,
 	metricsFromDimensions,
 	metricsFromNormalized,
-	moveItem,
 } from '../src/utils';
 
 describe( 'clampNumber', () => {
@@ -195,19 +194,5 @@ describe( 'logosFromMedia', () => {
 			logosFromMedia( { id: 3, source_url: 'c.png', alt_text: 'C' } )
 		).toEqual( [ { id: 3, url: 'c.png', alt: 'C' } ] );
 		expect( logosFromMedia( [ null, { id: 4 } ] ) ).toEqual( [] );
-	} );
-} );
-
-describe( 'moveItem', () => {
-	it( 'moves an item without changing the original array', () => {
-		const list = [ 'a', 'b', 'c' ];
-		expect( moveItem( list, 0, 2 ) ).toEqual( [ 'b', 'c', 'a' ] );
-		expect( list ).toEqual( [ 'a', 'b', 'c' ] );
-	} );
-
-	it( 'returns the same array for a move out of range', () => {
-		const list = [ 'a', 'b' ];
-		expect( moveItem( list, 0, -1 ) ).toBe( list );
-		expect( moveItem( list, 1, 2 ) ).toBe( list );
 	} );
 } );
