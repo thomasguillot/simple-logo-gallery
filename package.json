@@ -39,6 +39,7 @@
 		"@wordpress/primitives": "^5.4.1",
 		"@wordpress/scripts": "^38.0.1",
 		"conventional-changelog-conventionalcommits": "^10.4.3",
+		"opentype.js": "^2.0.2",
 		"semantic-release": "^26.0.3",
 		"vite": "^8.4.6",
 		"vitest": "^5.1.2"

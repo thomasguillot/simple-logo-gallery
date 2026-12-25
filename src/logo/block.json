@@ -1,0 +1,46 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "simple-logo-gallery/logo",
+	"version": "1.0.1",
+	"title": "Logo",
+	"category": "media",
+	"description": "A logo in a Simple Logo Gallery.",
+	"parent": [ "simple-logo-gallery/logo-gallery" ],
+	"textdomain": "simple-logo-gallery",
+	"attributes": {
+		"id": {
+			"type": "number"
+		},
+		"url": {
+			"type": "string"
+		},
+		"alt": {
+			"type": "string",
+			"default": ""
+		},
+		"href": {
+			"type": "string"
+		},
+		"w": {
+			"type": "number"
+		},
+		"h": {
+			"type": "number"
+		},
+		"crop": {
+			"type": "array"
+		},
+		"dy": {
+			"type": "number"
+		}
+	},
+	"supports": {
+		"html": false,
+		"inserter": false,
+		"reusable": false,
+		"interactivity": {
+			"clientNavigation": true
+		}
+	}
+}

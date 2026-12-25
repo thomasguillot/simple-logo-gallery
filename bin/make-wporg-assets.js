@@ -33,7 +33,7 @@ const logos = JSON.parse(
 );
 
 const dataUri = ( file ) =>
-	`data:image/png;base64,${ fs
+	`data:image/svg+xml;base64,${ fs
 		.readFileSync( path.join( site, file ) )
 		.toString( 'base64' ) }`;
 
