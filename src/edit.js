@@ -17,6 +17,7 @@ import {
 	Button,
 	PanelBody,
 	RangeControl,
+	Spinner,
 	ToggleControl,
 	ToolbarButton,
 	ToolbarGroup,
@@ -28,8 +29,9 @@ import {
 	__experimentalToggleGroupControlOption as ToggleGroupControlOption,
 } from '@wordpress/components';
 import { useDispatch, useSelect } from '@wordpress/data';
-import { useEffect } from '@wordpress/element';
+import { useEffect, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
+import { store as noticesStore } from '@wordpress/notices';
 
 /**
  * Internal dependencies
@@ -46,6 +48,7 @@ import {
 	MIN_MARQUEE_SPEED,
 	MIN_SIZE,
 	SMALL_SCREEN_RATIO,
+	addUploadedLogos,
 	clampNumber,
 	getLayout,
 	getWrapperStyle,
@@ -90,6 +93,9 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		( select ) => select( blockEditorStore ).getBlocks( clientId ),
 		[ clientId ]
 	);
+	const { getBlocks } = useSelect( blockEditorStore );
+	const { createErrorNotice } = useDispatch( noticesStore );
+	const [ pendingUploads, setPendingUploads ] = useState( 0 );
 	const {
 		replaceInnerBlocks,
 		updateBlockAttributes,
@@ -166,6 +172,32 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		);
 	};
 
+	// Uploads go on after the first logo has replaced the placeholder, so read
+	// the current logos on each call.
+	const onSelectInPlaceholder = ( media ) => {
+		const blocks = getBlocks( clientId );
+		const current = blocks.map( ( block ) => block.attributes );
+		const next = addUploadedLogos( media, current );
+		if ( next === current ) {
+			return;
+		}
+		setPendingUploads( 0 );
+		replaceInnerBlocks(
+			clientId,
+			next.map(
+				( logo ) =>
+					blocks.find( ( block ) => block.attributes === logo ) ||
+					createBlock( LOGO_BLOCK, logo )
+			),
+			false
+		);
+	};
+
+	const onUploadError = ( error ) => {
+		setPendingUploads( ( count ) => Math.max( 0, count - 1 ) );
+		createErrorNotice( error?.message || error, { type: 'snackbar' } );
+	};
+
 	const measureAgain = () =>
 		updateBlockAttributes(
 			logoBlocks.map( ( block ) => block.clientId ),
@@ -187,11 +219,17 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							'simple-logo-gallery'
 						),
 					} }
-					onSelect={ onSelectMedia }
+					onSelect={ onSelectInPlaceholder }
+					onFilesPreUpload={ ( files ) =>
+						setPendingUploads( ( count ) => count + files.length )
+					}
+					onError={ onUploadError }
 					accept="image/*"
 					allowedTypes={ [ 'image' ] }
 					multiple
-				/>
+				>
+					{ pendingUploads > 0 && <Spinner /> }
+				</MediaPlaceholder>
 			</div>
 		);
 	}

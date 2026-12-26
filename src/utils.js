@@ -3,6 +3,11 @@
  * simple-logo-gallery.php mirrors the style functions here; keep them in step.
  */
 
+/**
+ * WordPress dependencies
+ */
+import { isBlobURL } from '@wordpress/blob';
+
 export const DEFAULT_GAP = 16;
 export const DEFAULT_SIZE = 48;
 export const MIN_SIZE = 8;
@@ -236,7 +241,8 @@ export function getWrapperStyle( attributes ) {
 }
 
 /**
- * Turn a Media Library item into a logo's attributes.
+ * Turn a Media Library item into a logo's attributes. A file that is still
+ * uploading only has a temporary address, so it gives no logo.
  *
  * @param {Object} item Media item, in the media modal's or the REST API's shape.
  * @return {{id: number, url: string, alt: string}|null} Attributes, or null.
@@ -246,7 +252,7 @@ export function logoFromMedia( item ) {
 		return null;
 	}
 	const url = item.url || item.source_url || item.sizes?.full?.url;
-	if ( ! url ) {
+	if ( ! url || isBlobURL( url ) ) {
 		return null;
 	}
 	return { id: item.id, url, alt: item.alt || item.alt_text || '' };
@@ -260,8 +266,27 @@ export function logoFromMedia( item ) {
  * @param {Object} b
  * @return {boolean} True when they are the same logo.
  */
-export function isSameLogo( a, b ) {
+function isSameLogo( a, b ) {
 	return a.id && b.id ? a.id === b.id : a.url === b.url;
+}
+
+/**
+ * Bring a logo in the block up to date with its Media Library item. It keeps
+ * its link, and its measurement when the file is the same.
+ *
+ * @param {Object|undefined} previous Attributes of the logo in the block.
+ * @param {Object}           logo     Attributes from the Media Library.
+ * @return {Object} Attributes for the logo.
+ */
+function updateLogo( previous, logo ) {
+	const kept = { ...previous };
+	if ( previous && previous.url !== logo.url ) {
+		delete kept.w;
+		delete kept.h;
+		delete kept.crop;
+		delete kept.dy;
+	}
+	return { ...kept, ...logo, alt: logo.alt || kept.alt || '' };
 }
 
 /**
@@ -284,18 +309,44 @@ export function logosFromMedia( media, existing = [] ) {
 
 	return [
 		...unattached,
-		...selected.map( ( logo ) => {
-			const previous = current.find( ( item ) =>
-				isSameLogo( item, logo )
-			);
-			const kept = { ...previous };
-			if ( previous && previous.url !== logo.url ) {
-				delete kept.w;
-				delete kept.h;
-				delete kept.crop;
-				delete kept.dy;
-			}
-			return { ...kept, ...logo, alt: logo.alt || kept.alt || '' };
-		} ),
+		...selected.map( ( logo ) =>
+			updateLogo(
+				current.find( ( item ) => isSameLogo( item, logo ) ),
+				logo
+			)
+		),
 	];
+}
+
+/**
+ * Add uploaded files to the logos already in the block. WordPress reports an
+ * upload several times, either one file per report or as a list that fills up
+ * in any order, so new logos go where the list has them and a logo that is
+ * already there only changes with its file.
+ *
+ * @param {Array|Object} media    Uploaded media item or items.
+ * @param {Array}        existing Attributes of the current logos.
+ * @return {Array} Attributes for the logos. Unchanged logos are the same objects.
+ */
+export function addUploadedLogos( media, existing ) {
+	const uploaded = logosFromMedia( media );
+
+	return uploaded.reduce( ( logos, logo, index ) => {
+		const previous = logos.find( ( item ) => isSameLogo( item, logo ) );
+		if ( previous ) {
+			return previous.url === logo.url
+				? logos
+				: logos.map( ( item ) =>
+						item === previous ? updateLogo( item, logo ) : item
+					);
+		}
+		const next = logos.findIndex( ( item ) =>
+			uploaded
+				.slice( index + 1 )
+				.some( ( later ) => isSameLogo( item, later ) )
+		);
+		return next === -1
+			? [ ...logos, logo ]
+			: [ ...logos.slice( 0, next ), logo, ...logos.slice( next ) ];
+	}, existing );
 }
