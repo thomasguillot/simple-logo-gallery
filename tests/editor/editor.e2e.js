@@ -184,7 +184,7 @@ test( 'a size that arrives after a save can be saved, and is not an undo step', 
 test( 'measuring again keeps the sizes of images that cannot load', async ( {
 	page,
 } ) => {
-	const old = { w: 1, h: 1 };
+	const old = { w: 1, h: 1, crop: [ 0.1, 0.1, 0.8, 0.8 ], dy: 0.05 };
 	const broken = await upload( page, wide );
 	const working = await upload( page, square );
 	const address = `**/${ path.basename( broken.url ) }*`;
