@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * Draws the made-up logos used by the demo site and the WordPress.org images
- * as SVGs in site/public/logos/, then measures them the way the block's editor does
- * and writes the result to site/src/data/logos.json.
+ * as SVGs in site/public/logos/ and demo/logos/, then measures them the way the
+ * block's editor does and writes the result to site/src/data/logos.json.
  *
  * The logos are deliberately awkward as a set: different shapes, weights and
  * amounts of empty space around the artwork. Text is converted to outlines, so
@@ -24,7 +24,10 @@ const { chromium } = require( 'playwright' );
 const opentype = require( 'opentype.js' );
 
 const root = path.join( __dirname, '..' );
-const out = path.join( root, 'site', 'public', 'logos' );
+const folders = [
+	path.join( root, 'site', 'public', 'logos' ),
+	path.join( root, 'demo', 'logos' ),
+];
 const fontDir = process.env.FONT_DIR || '/usr/share/fonts';
 
 const font = ( file ) => {
@@ -293,10 +296,15 @@ async function measure( names ) {
 }
 
 ( async () => {
-	fs.mkdirSync( out, { recursive: true } );
 	const names = Object.keys( logos );
-	for ( const name of names ) {
-		fs.writeFileSync( path.join( out, `${ name }.svg` ), logos[ name ]() );
+	for ( const folder of folders ) {
+		fs.mkdirSync( folder, { recursive: true } );
+		for ( const name of names ) {
+			fs.writeFileSync(
+				path.join( folder, `${ name }.svg` ),
+				logos[ name ]()
+			);
+		}
 	}
 
 	const measured = await measure( names );
@@ -305,5 +313,7 @@ async function measure( names ) {
 		JSON.stringify( measured, null, '\t' ) + '\n'
 	);
 
-	console.log( `Wrote ${ names.length } logos and site/src/data/logos.json` );
+	console.log(
+		`Wrote ${ names.length } logos and site/src/data/logos.json. Copy new measurements into the pages and posts in demo/content/ by hand.`
+	);
 } )();
