@@ -84,6 +84,18 @@ Yes. Select a logo and use the link button in its toolbar. The gallery's setting
 
 == Changelog ==
 
+= 1.4.0 =
+
+* Turn a core Gallery block or several Image blocks into a logo gallery, and back into a Gallery
+* Show a logo on a solid background whole instead of trimming it close to the artwork. To update logos you already have, use "Measure logos again"
+* Start new galleries with a spacing of 32. Existing galleries keep theirs
+* Show each logo's alt text in its settings, and its name in List View
+* Say when to measure logos again and that it worked
+* Keep uploaded logos in the order you selected them
+* Draw the outline of a selected logo around its artwork
+* Find the block when searching for "marquee" or "carousel"
+* Shorten the help texts
+
 = 1.3.0 =
 
 * Require WordPress 7.0 and PHP 8.3
