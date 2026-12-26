@@ -33,6 +33,8 @@ When a logo is added, the editor measures it and stores three things on the bloc
 
 PHP prints each logo as an `<img>` inside a box sized with CSS custom properties (`simple_logo_gallery_render()` in `simple-logo-gallery.php`). Because every size is a multiple of one base size, changing `--slg-size` resizes the whole row, which is all the small-screen media query does.
 
+Each logo stores its attachment ID, its URL and its alt text. PHP prefers the attachment, so a change in the Media Library shows without a new save, but only when the attachment matches the saved URL: the same address, or the same file name once the folder, host, format, size (`-300x75`), `-scaled`, `-rotated` and edit marks are left out. Files that were moved, offloaded, resized, converted or replaced under the same name match. Anything else, such as an ID that belongs to an unrelated image after content was copied from another site, falls back to the saved URL and alt text. A file replaced under a new name has to be chosen again in the editor.
+
 Blocks saved with version 1 have no stored measurements. They are sized from the attachment's pixel dimensions until the post is next saved in the editor.
 
 ## Development
