@@ -105,7 +105,7 @@ npm run dev     # local preview
 npm run build   # writes site/dist/
 ```
 
-`node bin/make-demo-logos.js` (run from the repository root) redraws and re-measures the made-up logos into `site/public/logos/` and `site/src/data/logos.json`.
+`node bin/make-demo-logos.js` (run from the repository root) redraws and re-measures the made-up logos into `site/public/logos/`, `demo/logos/` and `site/src/data/logos.json`. The pages and posts in `demo/content/` carry their own copy of the measurements, to update by hand.
 
 The site is not part of the plugin: `bin/build-archive.js` copies only a fixed list of plugin files into the release, so nothing in `site/` reaches the zip or WordPress.org.
 
