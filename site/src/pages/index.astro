@@ -22,37 +22,38 @@ const title = ( name ) => name[ 0 ].toUpperCase() + name.slice( 1 );
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="hero">
-	<header class="top">
-		<p class="name">Simple Logo Gallery</p>
-		<nav aria-label="Project">
-			<a href="https://github.com/thomasguillot/simple-logo-gallery">Source on GitHub</a>
-		</nav>
-	</header>
-	<div class="stage" id="stage">
-		<LogoRow id="hero-row" logos={logos} style="--slg-size:clamp(22px,4.5vw,70px);--slg-gap:calc(var(--slg-size)*.55);--slg-size-sm:30px;--slg-gap-sm:18px" />
-		<script is:inline>(function(g){if(matchMedia('(prefers-reduced-motion: reduce)').matches){return}g.classList.add('is-same-height');g.querySelectorAll('li').forEach(function(l){l.classList.add('is-unmeasured')})})(document.getElementById('hero-row'))</script>
-	</div>
-	<div class="pitch">
-		<h1>A logo row that looks even.</h1>
-		<div class="side">
-			<p>A WordPress block that sizes each logo by how heavy it looks, not by the height of its file.</p>
-			<div class="actions">
-				<a class="button" href="https://github.com/thomasguillot/simple-logo-gallery/releases/latest">Download the plugin</a>
-				<span class="seg" role="group" aria-label="Sizing of the row above">
-					<button type="button" id="mode-height" aria-pressed="false">Same height</button>
-					<button type="button" id="mode-balanced" aria-pressed="true">Balanced</button>
-				</span>
-			</div>
-		</div>
-	</div>
-	<a class="more" href="#main" aria-label="Next: how the logos are measured">
-		<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>
-	</a>
-</div>
+<header class="top">
+	<p class="name">Simple Logo Gallery</p>
+	<nav aria-label="Project">
+		<a href="https://github.com/thomasguillot/simple-logo-gallery">Source on GitHub</a>
+	</nav>
+</header>
 
 <main id="main" tabindex="-1">
-	<section class="measure" aria-labelledby="measure-title">
+	<div class="hero">
+		<div class="stage" id="stage">
+			<LogoRow id="hero-row" logos={logos} style="--slg-size:clamp(22px,4.5vw,70px);--slg-gap:calc(var(--slg-size)*.55);--slg-size-sm:30px;--slg-gap-sm:18px" />
+			<script is:inline>(function(g){if(matchMedia('(prefers-reduced-motion: reduce)').matches){return}g.classList.add('is-same-height');g.querySelectorAll('li').forEach(function(l){l.classList.add('is-unmeasured')})})(document.getElementById('hero-row'))</script>
+		</div>
+		<div class="pitch">
+			<h1>A logo row that looks even.</h1>
+			<div class="side">
+				<p>A WordPress block that sizes each logo by how heavy it looks, not by the height of its file.</p>
+				<div class="actions">
+					<a class="button" href="https://github.com/thomasguillot/simple-logo-gallery/releases/latest">Download the plugin</a>
+					<span class="seg" role="group" aria-label="Sizing of the row above">
+						<button type="button" id="mode-height" aria-pressed="false">Same height</button>
+						<button type="button" id="mode-balanced" aria-pressed="true">Balanced</button>
+					</span>
+				</div>
+			</div>
+		</div>
+		<a class="more" href="#measure" aria-label="Next: how the logos are measured">
+			<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>
+		</a>
+	</div>
+
+	<section class="measure" id="measure" tabindex="-1" aria-labelledby="measure-title">
 		<div class="lead">
 			<h2 id="measure-title">Each logo is measured once, in the editor.</h2>
 			<p>Its shape, how dense the artwork is, and how much empty space surrounds it. A wide, thin wordmark gets shorter. A compact mark gets bigger. Padding baked into the file is cropped away.</p>
