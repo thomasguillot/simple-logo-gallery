@@ -310,7 +310,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				</ToolbarGroup>
 			</BlockControls>
 			<InspectorControls>
-				<PanelBody title={ __( 'Layout', 'simple-logo-gallery' ) }>
+				<PanelBody title={ __( 'Settings', 'simple-logo-gallery' ) }>
 					<ToggleGroupControl
 						label={ __( 'Layout', 'simple-logo-gallery' ) }
 						help={ LAYOUT_HELP[ layout ] }
