@@ -217,8 +217,10 @@ function simple_logo_gallery_render( $attributes, $content, $block ) {
 			$src = $logo['url'];
 		}
 
-		$alt = $attachment_id ? trim( (string) get_post_meta( $attachment_id, '_wp_attachment_image_alt', true ) ) : '';
-		if ( '' === $alt && isset( $logo['alt'] ) && is_string( $logo['alt'] ) ) {
+		$alt = '';
+		if ( $attachment_id ) {
+			$alt = trim( (string) get_post_meta( $attachment_id, '_wp_attachment_image_alt', true ) );
+		} elseif ( isset( $logo['alt'] ) && is_string( $logo['alt'] ) ) {
 			$alt = trim( $logo['alt'] );
 		}
 
