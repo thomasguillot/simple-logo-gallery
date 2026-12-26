@@ -26,7 +26,8 @@ function simple_logo_gallery_register_block() {
 	register_block_type(
 		__DIR__ . '/build',
 		array(
-			'render_callback' => 'simple_logo_gallery_render',
+			'render_callback'   => 'simple_logo_gallery_render',
+			'skip_inner_blocks' => true,
 		)
 	);
 
