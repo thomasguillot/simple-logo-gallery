@@ -62,11 +62,11 @@ const LAYOUT_HELP = {
 		'simple-logo-gallery'
 	),
 	row: __(
-		'Logos shrink to fit instead of wrapping.',
+		'Logos shrink to fit instead of wrapping. Best with a few logos.',
 		'simple-logo-gallery'
 	),
 	marquee: __(
-		'Logos scroll in a loop on the site. Visitors can pause them with a control below the logos, or by pointing at them. They stay still here so you can edit them, and for visitors who ask for reduced motion.',
+		'Logos scroll in a loop on the site, with a pause control below them. They stay still here so you can edit them.',
 		'simple-logo-gallery'
 	),
 };
