@@ -599,7 +599,11 @@ test( 'the outline of a selected logo holds its artwork', async ( {
 	);
 	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
 	const item = canvas.locator( '.wp-block-simple-logo-gallery__item' );
-	await expect( item ).toBeVisible();
+	// Both stylesheets of the block can arrive after the logo itself.
+	await expect( item ).toHaveCSS( 'translate', '0px -20%' );
+	await expect(
+		item.locator( '.wp-block-simple-logo-gallery__logo' )
+	).toHaveCSS( 'position', 'relative' );
 	// Measured in one go, because the page can still move between two calls.
 	const { gallery, outline, artwork } = await item.evaluate( ( element ) => {
 		const box = ( { top, height } ) => ( { y: top, height } );
