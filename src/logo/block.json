@@ -36,6 +36,7 @@
 		}
 	},
 	"supports": {
+		"customCSS": false,
 		"html": false,
 		"inserter": false,
 		"reusable": false,
