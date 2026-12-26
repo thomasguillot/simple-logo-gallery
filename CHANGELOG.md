@@ -1,5 +1,29 @@
 # Changelog
 
+## [1.4.0](https://github.com/thomasguillot/simple-logo-gallery/compare/1.3.0...1.4.0) (2026-12-26)
+
+### Features
+
+* find the block when searching for marquee or carousel ([c51aa69](https://github.com/thomasguillot/simple-logo-gallery/commit/c51aa691740a9f4115c6748d2a2064d945b91d74))
+* name each logo in List View ([0f28369](https://github.com/thomasguillot/simple-logo-gallery/commit/0f283695aac855d5535473f6eb3008045a922ce9))
+* show the alt text of a logo in its settings ([49203a9](https://github.com/thomasguillot/simple-logo-gallery/commit/49203a9040f129af2899ffbbb852a50157ed1b1b))
+* **site:** say that visitors can pause the marquee ([d13e599](https://github.com/thomasguillot/simple-logo-gallery/commit/d13e599b06b6896763c6f021ca31ff0284ed2b7c))
+* start new galleries with more spacing ([f5a43c0](https://github.com/thomasguillot/simple-logo-gallery/commit/f5a43c072959d421055242d07d71468c706d6edd))
+* transform a core Gallery or images into a logo gallery and back ([8b10c3f](https://github.com/thomasguillot/simple-logo-gallery/commit/8b10c3f1bb1e1ca53c87b5efe220d45e201970f2))
+
+### Bug Fixes
+
+* **demo:** keep every client logo inside the outline of its gallery ([74da104](https://github.com/thomasguillot/simple-logo-gallery/commit/74da104be7bd2e2d613e4d9113154081068fa2e2))
+* describe the alt text of a logo truthfully in its settings ([1652a53](https://github.com/thomasguillot/simple-logo-gallery/commit/1652a53cb63541cca25462acd8e90503afa43423))
+* draw the outline of a logo around its artwork ([c3c96e6](https://github.com/thomasguillot/simple-logo-gallery/commit/c3c96e6d78f798ae740fb88b09463604c43705c4))
+* keep the alt texts of the Media Library in a new Gallery ([178c15f](https://github.com/thomasguillot/simple-logo-gallery/commit/178c15fc6a082698d61e2fbf2c07291cf6687b67))
+* keep uploaded logos in the order they were selected ([ed89740](https://github.com/thomasguillot/simple-logo-gallery/commit/ed897401d2c60413d33f19d2c237a9d8bb05c7ec))
+* measure the whole file of an image shown in a cropped size ([1d5c13b](https://github.com/thomasguillot/simple-logo-gallery/commit/1d5c13bb41bfd7d769e1e4031f1eabddc3dea98c))
+* name the settings panel after what it holds ([227cc97](https://github.com/thomasguillot/simple-logo-gallery/commit/227cc973d0615b0e715eb4d9c72834b4b9865111))
+* say when to measure logos again and that it worked ([3262880](https://github.com/thomasguillot/simple-logo-gallery/commit/326288063a4cb1a39c2372c51eea3fe5727e34bb))
+* shorten the marquee help and say when one row works ([7c3a7c6](https://github.com/thomasguillot/simple-logo-gallery/commit/7c3a7c6fd441e70b1310e6683b3613b98f8336bb))
+* show logos on a solid background whole ([1bfa414](https://github.com/thomasguillot/simple-logo-gallery/commit/1bfa4147fd0c7faa7e3b2c358ff02fdb2b123f92))
+
 ## [1.3.0](https://github.com/thomasguillot/simple-logo-gallery/compare/1.2.0...1.3.0) (2026-12-26)
 
 ### Features
