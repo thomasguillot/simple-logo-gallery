@@ -38,16 +38,10 @@ import { store as noticesStore } from '@wordpress/notices';
  */
 import icon from './icon';
 import {
-	DEFAULT_GAP,
-	DEFAULT_MARQUEE_SPEED,
-	DEFAULT_SIZE,
-	MAX_GAP,
-	MAX_MARQUEE_SPEED,
-	MAX_SIZE,
-	MIN_GAP,
-	MIN_MARQUEE_SPEED,
-	MIN_SIZE,
+	GAP,
+	SIZE,
 	SMALL_SCREEN_RATIO,
+	SPEED,
 	addUploadedLogos,
 	clampNumber,
 	getLayout,
@@ -126,13 +120,8 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [ hasLegacyLogos ] );
 
-	const gap = clampNumber( gapAttr, MIN_GAP, MAX_GAP, DEFAULT_GAP );
-	const baseSize = clampNumber(
-		baseSizeAttr,
-		MIN_SIZE,
-		MAX_SIZE,
-		DEFAULT_SIZE
-	);
+	const gap = clampNumber( gapAttr, GAP );
+	const baseSize = clampNumber( baseSizeAttr, SIZE );
 	const autoSmallSize = Math.round( baseSize * SMALL_SCREEN_RATIO );
 	const hasLogos = logoBlocks.length > 0 || hasLegacyLogos;
 	const hasLinks = logoBlocks.some( ( block ) => block.attributes.href );
@@ -309,24 +298,17 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 									'About this many pixels per second.',
 									'simple-logo-gallery'
 								) }
-								value={ clampNumber(
-									marqueeSpeedAttr,
-									MIN_MARQUEE_SPEED,
-									MAX_MARQUEE_SPEED,
-									DEFAULT_MARQUEE_SPEED
-								) }
+								value={ clampNumber( marqueeSpeedAttr, SPEED ) }
 								onChange={ ( value ) =>
 									setAttributes( {
 										marqueeSpeed: clampNumber(
 											value,
-											MIN_MARQUEE_SPEED,
-											MAX_MARQUEE_SPEED,
-											DEFAULT_MARQUEE_SPEED
+											SPEED
 										),
 									} )
 								}
-								min={ MIN_MARQUEE_SPEED }
-								max={ MAX_MARQUEE_SPEED }
+								min={ SPEED.min }
+								max={ SPEED.max }
 								step={ 5 }
 								__next40pxDefaultSize
 								__nextHasNoMarginBottom
@@ -349,16 +331,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						value={ baseSize }
 						onChange={ ( value ) =>
 							setAttributes( {
-								baseSize: clampNumber(
-									value,
-									MIN_SIZE,
-									MAX_SIZE,
-									DEFAULT_SIZE
-								),
+								baseSize: clampNumber( value, SIZE ),
 							} )
 						}
-						min={ MIN_SIZE }
-						max={ MAX_SIZE }
+						min={ SIZE.min }
+						max={ SIZE.max }
 						step={ 1 }
 						__next40pxDefaultSize
 						__nextHasNoMarginBottom
@@ -387,8 +364,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							typeof baseSizeMobile === 'number'
 								? clampNumber(
 										baseSizeMobile,
-										MIN_SIZE,
-										MAX_SIZE,
+										SIZE,
 										autoSmallSize
 									)
 								: undefined
@@ -398,17 +374,12 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							setAttributes( {
 								baseSizeMobile:
 									typeof value === 'number'
-										? clampNumber(
-												value,
-												MIN_SIZE,
-												MAX_SIZE,
-												autoSmallSize
-											)
+										? clampNumber( value, SIZE )
 										: undefined,
 							} )
 						}
-						min={ MIN_SIZE }
-						max={ MAX_SIZE }
+						min={ SIZE.min }
+						max={ SIZE.max }
 						step={ 1 }
 						allowReset
 						__next40pxDefaultSize
@@ -419,16 +390,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						value={ gap }
 						onChange={ ( value ) =>
 							setAttributes( {
-								gap: clampNumber(
-									value,
-									MIN_GAP,
-									MAX_GAP,
-									DEFAULT_GAP
-								),
+								gap: clampNumber( value, GAP ),
 							} )
 						}
-						min={ MIN_GAP }
-						max={ MAX_GAP }
+						min={ GAP.min }
+						max={ GAP.max }
 						step={ 1 }
 						__next40pxDefaultSize
 						__nextHasNoMarginBottom

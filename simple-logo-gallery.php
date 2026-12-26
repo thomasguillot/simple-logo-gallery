@@ -201,17 +201,23 @@ function simple_logo_gallery_get_settings( array $attributes ): array {
 		$layout = 'wrap';
 	}
 
+	// src/block.json holds the limits and defaults, for the editor as well.
+	$limits = WP_Block_Type_Registry::get_instance()->get_registered( 'simple-logo-gallery/logo-gallery' )->attributes;
+	$clamp  = static function ( string $name, string $limits_of ) use ( $attributes, $limits ): float {
+		$limit = $limits[ $limits_of ];
+		return simple_logo_gallery_clamp( $attributes[ $name ] ?? null, $limit['min'], $limit['max'], $limit['default'] );
+	};
+
 	$justification = $attributes['justification'] ?? '';
-	$size          = simple_logo_gallery_clamp( $attributes['baseSize'] ?? null, 8, 256, 48 );
-	$small_size    = $attributes['baseSizeMobile'] ?? null;
+	$size          = $clamp( 'baseSize', 'baseSize' );
 
 	return array(
 		'layout'        => $layout,
 		'justification' => in_array( $justification, array( 'left', 'right' ), true ) ? $justification : 'center',
 		'size'          => $size,
-		'small_size'    => is_numeric( $small_size ) ? simple_logo_gallery_clamp( $small_size, 8, 256, $size ) : null,
-		'gap'           => simple_logo_gallery_clamp( $attributes['gap'] ?? null, 0, 128, 16 ),
-		'speed'         => simple_logo_gallery_clamp( $attributes['marqueeSpeed'] ?? null, 10, 200, 40 ),
+		'small_size'    => is_numeric( $attributes['baseSizeMobile'] ?? null ) ? $clamp( 'baseSizeMobile', 'baseSize' ) : null,
+		'gap'           => $clamp( 'gap', 'gap' ),
+		'speed'         => $clamp( 'marqueeSpeed', 'marqueeSpeed' ),
 		'is_reverse'    => ! empty( $attributes['marqueeReverse'] ),
 		'new_tab'       => '_blank' === ( $attributes['linkTarget'] ?? '' ),
 	);

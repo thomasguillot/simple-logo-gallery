@@ -27,16 +27,19 @@ const toCSS = ( style ) =>
 		.join( '' );
 
 describe( 'clampNumber', () => {
-	it( 'clamps to the range instead of resetting to the fallback', () => {
-		expect( clampNumber( 500, 8, 256, 48 ) ).toBe( 256 );
-		expect( clampNumber( 2, 8, 256, 48 ) ).toBe( 8 );
-		expect( clampNumber( 64, 8, 256, 48 ) ).toBe( 64 );
+	const setting = { default: 48, min: 8, max: 256 };
+
+	it( 'clamps to the range instead of resetting to the default', () => {
+		expect( clampNumber( 500, setting ) ).toBe( 256 );
+		expect( clampNumber( 2, setting ) ).toBe( 8 );
+		expect( clampNumber( 64, setting ) ).toBe( 64 );
 	} );
 
-	it( 'uses the fallback for anything that is not a number', () => {
-		expect( clampNumber( undefined, 8, 256, 48 ) ).toBe( 48 );
-		expect( clampNumber( NaN, 8, 256, 48 ) ).toBe( 48 );
-		expect( clampNumber( '64', 8, 256, 48 ) ).toBe( 48 );
+	it( 'uses the default for anything that is not a number', () => {
+		expect( clampNumber( undefined, setting ) ).toBe( 48 );
+		expect( clampNumber( NaN, setting ) ).toBe( 48 );
+		expect( clampNumber( '64', setting ) ).toBe( 48 );
+		expect( clampNumber( '64', setting, 30 ) ).toBe( 30 );
 	} );
 } );
 

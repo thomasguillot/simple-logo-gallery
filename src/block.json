@@ -18,11 +18,15 @@
 		},
 		"gap": {
 			"type": "number",
-			"default": 16
+			"default": 16,
+			"min": 0,
+			"max": 128
 		},
 		"baseSize": {
 			"type": "number",
-			"default": 48
+			"default": 48,
+			"min": 8,
+			"max": 256
 		},
 		"baseSizeMobile": {
 			"type": "number"
@@ -42,7 +46,9 @@
 		},
 		"marqueeSpeed": {
 			"type": "number",
-			"default": 40
+			"default": 40,
+			"min": 10,
+			"max": 200
 		},
 		"marqueeReverse": {
 			"type": "boolean",
