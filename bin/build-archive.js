@@ -15,7 +15,13 @@ const path = require( 'path' );
 const { execFileSync } = require( 'child_process' );
 
 const SLUG = 'simple-logo-gallery';
-const FILES = [ `${ SLUG }.php`, 'readme.txt', 'LICENSE', 'build' ];
+const FILES = [
+	`${ SLUG }.php`,
+	'readme.txt',
+	'LICENSE',
+	'THIRD-PARTY-LICENSES.txt',
+	'build',
+];
 
 const root = path.join( __dirname, '..' );
 const releaseDir = path.join( root, 'release' );
