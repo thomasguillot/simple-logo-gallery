@@ -9,12 +9,14 @@ import { describe, expect, it } from 'vitest';
 import {
 	addUploadedLogos,
 	clampNumber,
+	getFileName,
 	getImageStyle,
 	getLayout,
 	getItemStyle,
 	getWrapperStyle,
 	hasCrop,
 	isMeasured,
+	isMediaOf,
 	logosFromMedia,
 } from '../src/utils';
 import {
@@ -166,6 +168,35 @@ describe( 'styles', () => {
 			expect( toCSS( getWrapperStyle( attributes ) ) ).toBe( style );
 		}
 	);
+} );
+
+describe( 'getFileName', () => {
+	it( 'leaves out what WordPress adds to a name', () => {
+		const names = [
+			'https://cdn.example/media/a.png?v=2',
+			'a-300x75.png',
+			'a-scaled.jpg',
+			'a-150x150-e1767225600123.webp',
+		].map( getFileName );
+		expect( names ).toEqual( [ 'a', 'a', 'a', 'a' ] );
+		expect( getFileName( 'logo%C3%A9.png' ) ).toBe( 'logoé' );
+		expect( getFileName( '100%.png' ) ).toBe( '100%' );
+		expect( getFileName( undefined ) ).toBe( '' );
+	} );
+} );
+
+describe( 'isMediaOf', () => {
+	const item = { source_url: 'https://example.org/2026/01/a-scaled.png' };
+
+	it( 'accepts another size of the file and refuses another file', () => {
+		expect( isMediaOf( item, 'https://example.org/a-150x150.png' ) ).toBe(
+			true
+		);
+		expect( isMediaOf( item, 'https://example.org/b.png' ) ).toBe( false );
+		expect( isMediaOf( undefined, 'https://example.org/a.png' ) ).toBe(
+			false
+		);
+	} );
 } );
 
 describe( 'logosFromMedia', () => {

@@ -303,6 +303,110 @@ test( 'a new gallery starts with more spacing, and an older one keeps its own', 
 	] );
 } );
 
+test( 'a core Gallery becomes a logo gallery and back', async ( { page } ) => {
+	const first = { ...( await upload( page, wide ) ), alt: 'Wide' };
+	const second = { ...( await upload( page, square ) ), alt: 'Square' };
+	const href = 'https://a.example/';
+	const image = ( { id, url, alt }, link = '' ) => {
+		const img = `<img src="${ url }" alt="${ alt }" class="wp-image-${ id }"/>`;
+		const attributes = link
+			? { id, linkDestination: 'custom' }
+			: { id, linkDestination: 'none' };
+		return block(
+			'image',
+			attributes,
+			`<figure class="wp-block-image">${
+				link
+					? `<a href="${ link }" target="_blank" rel="noreferrer noopener">${ img }</a>`
+					: img
+			}</figure>`
+		);
+	};
+	await openPost(
+		page,
+		block(
+			'gallery',
+			{ linkTo: 'none', align: 'wide' },
+			`<figure class="wp-block-gallery alignwide has-nested-images columns-default is-cropped">${ image(
+				{
+					...first,
+					url: first.url.replace( '.png', '-150x150.png' ),
+				},
+				href
+			) }${ image( second ) }</figure>`
+		) +
+			image( second ) +
+			image( first, href )
+	);
+	const toolbar = page.getByRole( 'toolbar', { name: 'Block tools' } );
+	const change = async ( from, to ) => {
+		await toolbar.getByRole( 'button', { name: from } ).first().click();
+		await page.getByRole( 'menuitem', { name: to, exact: true } ).click();
+	};
+	const getBlocks = () =>
+		page.evaluate( () =>
+			window.wp.data
+				.select( 'core/block-editor' )
+				.getBlocks()
+				.map( ( { name, attributes, innerBlocks } ) => ( {
+					name,
+					align: attributes.align,
+					gap: attributes.gap,
+					linkTarget: attributes.linkTarget,
+					images: innerBlocks.map( ( inner ) => [
+						inner.attributes.id,
+						inner.attributes.url,
+						inner.attributes.alt,
+						inner.attributes.href,
+					] ),
+				} ) )
+		);
+	const linked = [ first.id, first.url, first.alt, href ];
+	const plain = [ second.id, second.url, second.alt, undefined ];
+
+	await expect
+		.poll( () =>
+			page.evaluate(
+				( id ) =>
+					!! window.wp.data
+						.select( 'core' )
+						.getEntityRecord( 'postType', 'attachment', id ),
+				first.id
+			)
+		)
+		.toBe( true );
+	await selectFirst( page, 'core/gallery' );
+	await change( 'Gallery', 'Simple Logo Gallery' );
+	expect( ( await getBlocks() )[ 0 ] ).toEqual( {
+		name: GALLERY,
+		align: 'wide',
+		gap: 32,
+		linkTarget: '_blank',
+		images: [ linked, plain ],
+	} );
+	await waitForSizes( page );
+
+	await selectFirst( page, GALLERY );
+	await change( 'Simple Logo Gallery', 'Gallery' );
+	expect( ( await getBlocks() )[ 0 ] ).toMatchObject( {
+		name: 'core/gallery',
+		align: 'wide',
+		images: [ linked, plain ],
+	} );
+
+	await page.evaluate( () => {
+		const { getBlockOrder } = window.wp.data.select( 'core/block-editor' );
+		window.wp.data
+			.dispatch( 'core/block-editor' )
+			.multiSelect( getBlockOrder()[ 1 ], getBlockOrder()[ 2 ] );
+	} );
+	await change( /Image|Multiple blocks/, 'Simple Logo Gallery' );
+	expect( ( await getBlocks() )[ 1 ] ).toMatchObject( {
+		name: GALLERY,
+		images: [ plain, linked ],
+	} );
+} );
+
 test( 'measuring again keeps the sizes of images that cannot load', async ( {
 	page,
 } ) => {
