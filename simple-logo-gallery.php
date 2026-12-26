@@ -195,6 +195,16 @@ function simple_logo_gallery_render( $attributes, $content, $block ) {
 
 	$new_tab = isset( $attributes['linkTarget'] ) && '_blank' === $attributes['linkTarget'];
 
+	$attachment_ids = array();
+	foreach ( $logos as $parsed_logo ) {
+		if ( ! empty( $parsed_logo['attrs']['id'] ) ) {
+			$attachment_ids[] = absint( $parsed_logo['attrs']['id'] );
+		}
+	}
+	if ( $attachment_ids ) {
+		_prime_post_caches( $attachment_ids, false, true );
+	}
+
 	foreach ( $logos as $parsed_logo ) {
 		$logo = $parsed_logo['attrs'];
 		if ( ! is_array( $logo ) || empty( $logo['url'] ) || ! is_string( $logo['url'] ) ) {
