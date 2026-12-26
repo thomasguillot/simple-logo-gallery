@@ -138,7 +138,7 @@
 	// The chevron glides to the next screen instead of jumping. Snapping is
 	// off while it moves, so the browser doesn't fight the animation.
 	const more = document.querySelector( '.more' );
-	const next = document.getElementById( 'main' );
+	const next = document.getElementById( 'measure' );
 	if ( more && next && ! reduce ) {
 		more.addEventListener( 'click', ( event ) => {
 			event.preventDefault();

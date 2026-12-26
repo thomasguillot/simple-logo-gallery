@@ -13,6 +13,7 @@
 	--line: #2c2c2c;
 	--pad: clamp(1.25rem, 4vw, 3rem);
 	--gap-section: clamp(5rem, 12vw, 10rem);
+	--top-height: 3.875rem;
 
 	--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 	--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -115,8 +116,9 @@ a {
 
 .hero {
 	display: grid;
-	grid-template-rows: auto 1fr auto auto;
+	grid-template-rows: 1fr auto auto;
 	min-height: 100svh;
+	padding-top: var(--top-height);
 }
 
 .more {
@@ -154,10 +156,13 @@ a {
 }
 
 .top {
+	position: absolute;
+	inset: 0 0 auto;
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
 	gap: 1rem;
+	min-height: var(--top-height);
 	padding: 1.25rem var(--pad);
 	font-size: 0.875rem;
 }
@@ -597,6 +602,7 @@ input[type="range"] {
 	}
 }
 
-main:focus {
+main:focus,
+main > section:focus {
 	outline: 0;
 }
