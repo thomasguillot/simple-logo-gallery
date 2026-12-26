@@ -8,7 +8,7 @@ const { id, logos, style, copies = 0 } = Astro.props;
 const B = 'wp-block-simple-logo-gallery';
 ---
 
-<div id={id} class={`${ B }-logo-gallery is-justified-center`} style={style}>
+<div id={id} class={`${ B }-logo-gallery is-justified-center`} style={`--slg-count:${ logos.length };${ style }`}>
 	{copies > 0 ? (
 		<>
 			<div class={`${ B }__viewport`}>
