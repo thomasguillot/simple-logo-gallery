@@ -360,7 +360,8 @@ function simple_logo_gallery_render( $attributes, $content, $block ) {
 		// by one half. A half is the list repeated until it is about as wide
 		// as a content area, so the speed holds for any number of logos.
 		$list_width = $width_units * $size + $count * $gap;
-		$repeat     = (int) min( 6, max( 1, ceil( 1200 / max( 1, $list_width ) ) ) );
+		$min_width  = 1200;
+		$repeat     = (int) min( 6, max( 1, ceil( $min_width / max( 1, $list_width ) ) ) );
 		$speed      = simple_logo_gallery_clamp( isset( $attributes['marqueeSpeed'] ) ? $attributes['marqueeSpeed'] : null, 10, 200, 40 );
 
 		$classes[] = 'is-layout-marquee';
@@ -369,7 +370,7 @@ function simple_logo_gallery_render( $attributes, $content, $block ) {
 		}
 		$style .= sprintf(
 			'--slg-marquee-duration:%ss;--slg-marquee-repeat:%d;',
-			simple_logo_gallery_css_number( $repeat * $list_width / $speed, 2 ),
+			simple_logo_gallery_css_number( max( $min_width, $repeat * $list_width ) / $speed, 2 ),
 			$repeat
 		);
 

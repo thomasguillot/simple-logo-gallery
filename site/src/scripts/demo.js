@@ -206,9 +206,9 @@
 			bench.style.setProperty( '--slg-gap', gap + 'px' );
 			bench.style.setProperty(
 				'--slg-marquee-duration',
-				( ( MARQUEE_REPEAT * listWidth ) / MARQUEE_SPEED ).toFixed(
-					2
-				) + 's'
+				(
+					Math.max( 1200, MARQUEE_REPEAT * listWidth ) / MARQUEE_SPEED
+				).toFixed( 2 ) + 's'
 			);
 			bench.classList.toggle( 'is-single-row', layout === 'row' );
 			bench.classList.toggle( 'is-layout-marquee', layout === 'marquee' );
