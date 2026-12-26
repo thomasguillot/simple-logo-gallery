@@ -4,10 +4,11 @@ name: Deploy to WordPress.org
 # the built plugin to trunk and tags/<version>, and the listing images in
 # .wordpress-org/ to the SVN assets directory.
 #
-# Runs after every stable release (called from release.yml), and by hand from
-# the Actions tab when a release did not reach WordPress.org or the listing
-# images changed between releases. A manual run can be a dry run, which builds
-# everything and prints what would change without committing.
+# Runs after every successful release run on `release` (called from
+# release.yml), and by hand from the Actions tab when a release did not reach
+# WordPress.org or the listing images changed between releases. A manual run can
+# be a dry run, which builds everything and prints what would change without
+# committing.
 #
 # The plugin files always come from the latest stable tag, whichever branch a
 # manual run is started from. The deploy script and the listing images come
