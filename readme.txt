@@ -69,7 +69,7 @@ One small stylesheet, and it loads only on pages that use the block. There is no
 
 = Does the marquee need JavaScript? =
 
-No. It is a CSS animation. Visitors can stop it with the pause button below the logos, which works by touch, mouse and keyboard. It then becomes a play button, and the logos stay paused until it is used or the page is loaded again. They also pause while the pointer is over them, but not over the button. When someone tabs to a linked logo, the scrolling stops and that logo is brought into view. Visitors whose device asks for reduced motion get the normal wrapping row instead, without the button.
+No. It is a CSS animation. Visitors can stop it with the pause button below the logos, which works by touch, mouse and keyboard. It then becomes a play button that starts them again. They also pause while the pointer is over them, but not over the button. When someone tabs to a linked logo, the scrolling stops and that logo is brought into view. Visitors whose device asks for reduced motion get the normal wrapping row instead, without the button.
 
 = Can I hide the pause button? =
 
