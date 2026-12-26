@@ -2,7 +2,7 @@
 
 A WordPress block that shows a row of logos sized to look balanced next to each other.
 
-Put a wide wordmark next to a square badge and one of them always looks wrong. This block sizes each logo by its shape and how much ink it has, trims the empty space around the artwork, and lines the logos up on their visual centre.
+Put a wide wordmark next to a square badge and one of them always looks wrong. This block sizes each logo by its shape and how much ink it has, trims the empty space around the artwork, and lines the logos up on their visual center.
 
 ![The same eight logos at one height, and in a Simple Logo Gallery block](.wordpress-org/screenshot-1.png)
 
@@ -10,7 +10,7 @@ Put a wide wordmark next to a square badge and one of them always looks wrong. T
 
 - **No front-end JavaScript.** Logos are measured once, in the editor, with [logo-soup](https://github.com/sanity-labs/logo-soup). Visitors get plain images and a small stylesheet.
 - **Responsive.** Logos wrap onto evenly filled rows, or shrink together to stay on one row. A separate size applies on screens up to 600px wide.
-- **Marquee.** A third layout scrolls the logos in a seamless loop with CSS only. It pauses on hover and keyboard focus, and falls back to the wrapping row under `prefers-reduced-motion`.
+- **Marquee.** A third layout scrolls the logos in a seamless loop with CSS only. A "Pause logos" checkbox stops it; it also pauses on hover and stops while a logo link has keyboard focus. It falls back to the wrapping row under `prefers-reduced-motion`.
 - **Simple controls.** Size, spacing and alignment. Each logo is its own block: move, replace, link or remove it right in the editor, like images in the core Gallery block.
 - **Accessible.** Alt text comes from the Media Library and follows changes made there.
 - **Theme-friendly.** Wide and full alignment, margin, padding and duotone filters.
@@ -29,7 +29,7 @@ The link works once `demo/` and `blueprint.json` are on `main`. It installs the 
 
 ## How it works
 
-When a logo is added, the editor measures it and stores three things on the block: a width and height as multiples of the block's base size, the box that contains the artwork, and a small vertical offset that puts the logo's visual centre on the row's centre line.
+When a logo is added, the editor measures it and stores three things on the block: a width and height as multiples of the block's base size, the box that contains the artwork, and a small vertical offset that puts the logo's visual center on the row's center line.
 
 PHP prints each logo as an `<img>` inside a box sized with CSS custom properties (`simple_logo_gallery_render()` in `simple-logo-gallery.php`). Because every size is a multiple of one base size, changing `--slg-size` resizes the whole row, which is all the small-screen media query does.
 
@@ -58,17 +58,19 @@ npm run lint     # JavaScript, CSS and PHP
 | `site/` | The one-page demo site (Astro). Not shipped with the plugin. |
 | `demo/` | Demo content for a WordPress site. Not shipped with the plugin. |
 
-`src/gallery.js` (editor preview) and `simple_logo_gallery_render()` (front end) print the same markup. Change them together.
+`src/edit.js` and `src/logo/edit.js` (editor preview) and `simple_logo_gallery_render()` (front end) print the same markup. Change them together.
 
 ## Releasing
 
-Work lands on `main`. Merging `main` into `release` publishes a version:
+Work lands on `main`. Merging `main` into `release` runs the CI checks and, when they pass, publishes a version:
 
-1. [semantic-release](https://semantic-release.gitbook.io/) picks the version from the commit messages since the last tag: `fix:` is a patch, `feat:` a minor, and `feat!:` or a `BREAKING CHANGE:` footer a major. Commits follow [Conventional Commits](https://www.conventionalcommits.org/).
+1. [semantic-release](https://semantic-release.gitbook.io/) picks the version from the commit messages since the last tag: `fix:` is a patch, `feat:` a minor, and `feat!:` or a `BREAKING CHANGE:` footer a major. Commits scoped `site` or `demo` do not ship with the plugin, so they release nothing and stay out of the `readme.txt` changelog. Commits follow [Conventional Commits](https://www.conventionalcommits.org/).
 2. It writes the version into the plugin file, `block.json`, `package.json` and `readme.txt`, updates both changelogs, tags the commit and attaches the plugin zip to a GitHub release.
 3. The release is deployed to WordPress.org and merged back into `main`.
 
 Pushing to `alpha` publishes a pre-release on GitHub only.
+
+If a release fails, re-run the workflow: the deploy and the merge into `main` run after every successful run on `release`. If the tag was pushed but the GitHub release is missing, the re-run does not create it, so create it by hand and attach the zip.
 
 ### WordPress.org
 
