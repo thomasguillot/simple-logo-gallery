@@ -3,23 +3,31 @@
 import LogoItem from './LogoItem.astro';
 
 // `copies` adds the hidden repeats the marquee layout loops through, inside
-// the track the plugin prints for that layout.
+// the track the plugin prints for that layout, and its pause control.
 const { id, logos, style, copies = 0 } = Astro.props;
 const B = 'wp-block-simple-logo-gallery';
 ---
 
 <div id={id} class={`${ B }-logo-gallery is-justified-center`} style={style}>
 	{copies > 0 ? (
-		<div class={`${ B }__track`}>
-			<ul class={`${ B }__list`} role="list">
-				{logos.map( ( logo ) => <LogoItem logo={logo} /> )}
-			</ul>
-			{Array.from( { length: copies } ).map( () => (
-				<ul class={`${ B }__list`} aria-hidden="true">
-					{logos.map( ( logo ) => <LogoItem logo={logo} copy /> )}
-				</ul>
-			) )}
-		</div>
+		<>
+			<div class={`${ B }__viewport`}>
+				<div class={`${ B }__track`}>
+					<ul class={`${ B }__list`} role="list">
+						{logos.map( ( logo ) => <LogoItem logo={logo} /> )}
+					</ul>
+					{Array.from( { length: copies } ).map( () => (
+						<ul class={`${ B }__list`} aria-hidden="true">
+							{logos.map( ( logo ) => <LogoItem logo={logo} copy /> )}
+						</ul>
+					) )}
+				</div>
+			</div>
+			<label class={`${ B }__pause`}>
+				<input type="checkbox" />
+				<span>Pause logos</span>
+			</label>
+		</>
 	) : (
 		<ul class={`${ B }__list`} role="list">
 			{logos.map( ( logo ) => <LogoItem logo={logo} /> )}

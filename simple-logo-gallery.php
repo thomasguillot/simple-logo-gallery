@@ -349,9 +349,10 @@ function simple_logo_gallery_render( $attributes, $content, $block ) {
 
 		$copy  = sprintf( '<ul class="wp-block-simple-logo-gallery__list" aria-hidden="true">%s</ul>', $copies );
 		$lists = sprintf(
-			'<div class="wp-block-simple-logo-gallery__track">%s%s</div>',
+			'<div class="wp-block-simple-logo-gallery__viewport"><div class="wp-block-simple-logo-gallery__track">%1$s%2$s</div></div><label class="wp-block-simple-logo-gallery__pause"><input type="checkbox" /><span>%3$s</span></label>',
 			$lists,
-			str_repeat( $copy, 2 * $repeat - 1 )
+			str_repeat( $copy, 2 * $repeat - 1 ),
+			esc_html__( 'Pause logos', 'simple-logo-gallery' )
 		);
 	}
 
