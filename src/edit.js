@@ -335,19 +335,17 @@ export default function Edit( {
 
 	return (
 		<>
-			{ ( layout !== 'marquee' || hasPauseButton ) && (
-				<BlockControls group="block">
-					<JustifyContentControl
-						allowedControls={ [ 'left', 'center', 'right' ] }
-						value={ justification }
-						onChange={ ( value ) =>
-							setAttributes( {
-								justification: value || 'center',
-							} )
-						}
-					/>
-				</BlockControls>
-			) }
+			<BlockControls group="block">
+				<JustifyContentControl
+					allowedControls={ [ 'left', 'center', 'right' ] }
+					value={ justification }
+					onChange={ ( value ) =>
+						setAttributes( {
+							justification: value || 'center',
+						} )
+					}
+				/>
+			</BlockControls>
 			<BlockControls group="other">
 				<ToolbarGroup>
 					<MediaUploadCheck>

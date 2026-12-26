@@ -73,7 +73,7 @@ No. It is a CSS animation. Visitors can stop it with the pause button below the 
 
 = Can I hide the pause button? =
 
-Yes. Turn off "Show pause button" in the block's settings. Visitors need a way to stop moving content, so leave it on unless your page offers another. The button follows the alignment you choose in the block's toolbar.
+Yes. Turn off "Show pause button" in the block's settings. Visitors need a way to stop moving content, so leave it on unless your page offers another. The button follows the alignment you choose in the block's toolbar, and so do the logos for visitors who ask for reduced motion.
 
 = Can each logo link somewhere? =
 
@@ -92,7 +92,7 @@ Yes. Select a logo and use the link button in its toolbar. The gallery's setting
 
 * Replace the marquee's "Pause logos" checkbox with a pause button that becomes a play button
 * Add a setting to hide the pause button
-* Line the pause button up with the logos' alignment, which a marquee now has in its toolbar too
+* Choose the alignment of a marquee: the pause button follows it, and so do the logos for visitors who ask for reduced motion
 
 = 1.4.0 =
 

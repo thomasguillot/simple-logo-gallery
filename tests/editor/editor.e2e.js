@@ -672,6 +672,11 @@ test( 'a marquee has a pause button that can be turned off', async ( {
 	await expect( setting ).toBeChecked();
 	await setting.click();
 	await expect( galleries.nth( 0 ).locator( button ) ).toHaveCount( 0 );
+	await expect(
+		page
+			.getByRole( 'toolbar', { name: 'Block tools' } )
+			.getByRole( 'button', { name: 'Change items justification' } )
+	).toBeVisible();
 	expect( await save( page ) ).toContain( '"marqueePauseButton":false' );
 } );
 
@@ -690,14 +695,15 @@ test( 'the pause button stops the marquee and turns into a play button', async (
 	await openPost(
 		page,
 		block( GALLERY, { ...marquee, justification: 'left' }, logo ) +
-			block( GALLERY, { ...marquee, marqueePauseButton: false }, logo )
+			block( GALLERY, { ...marquee, marqueePauseButton: false }, logo ) +
+			block( GALLERY, { ...marquee, justification: 'right' }, logo )
 	);
 	await page.goto(
 		await page.evaluate( () =>
 			window.wp.data.select( 'core/editor' ).getPermalink()
 		)
 	);
-	const [ first, second ] = await page
+	const [ first, second, third ] = await page
 		.locator( '.wp-block-simple-logo-gallery-logo-gallery' )
 		.all();
 	const checkbox = first.getByRole( 'checkbox', { name: 'Pause logos' } );
@@ -722,6 +728,10 @@ test( 'the pause button stops the marquee and turns into a play button', async (
 	expect( before.width ).toBeGreaterThanOrEqual( 40 );
 	expect( before.height ).toBeGreaterThanOrEqual( 40 );
 	expect( before.x ).toBeCloseTo( ( await first.boundingBox() ).x, 0 );
+	const getEnd = async ( locator ) => {
+		const { x, width } = await locator.boundingBox();
+		return x + width;
+	};
 
 	await checkbox.focus();
 	await page.keyboard.press( 'Space' );
@@ -749,6 +759,13 @@ test( 'the pause button stops the marquee and turns into a play button', async (
 
 	await page.emulateMedia( { reducedMotion: 'reduce' } );
 	await expect( label ).toBeHidden();
+	const item = '.wp-block-simple-logo-gallery__item';
+	const left = await first.locator( item ).first().boundingBox();
+	expect( left.x ).toBeCloseTo( ( await first.boundingBox() ).x, 0 );
+	expect( await getEnd( third.locator( item ).first() ) ).toBeCloseTo(
+		await getEnd( third ),
+		0
+	);
 } );
 
 test( 'measuring again keeps the sizes of images that cannot load', async ( {

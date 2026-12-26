@@ -30,11 +30,11 @@
 	text-align: center;
 	text-wrap: balance;
 
-	.is-justified-left > & {
+	.wp-block-simple-logo-gallery-logo-gallery.is-justified-left & {
 		text-align: left;
 	}
 
-	.is-justified-right > & {
+	.wp-block-simple-logo-gallery-logo-gallery.is-justified-right & {
 		text-align: right;
 	}
 }
