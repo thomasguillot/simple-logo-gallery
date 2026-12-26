@@ -23,7 +23,7 @@ Download `simple-logo-gallery.zip` from the [latest release](https://github.com/
 
 [Open the block in WordPress Playground](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/thomasguillot/simple-logo-gallery/main/blueprint.json). It runs in your browser with the demo content, and nothing is saved to a server.
 
-The link works once `demo/` and `blueprint.json` are on `main`. It installs the plugin from the latest GitHub release and takes the demo content from `main`.
+It installs the plugin from the latest GitHub release and takes the demo content from `main`.
 
 `.wordpress-org/blueprints/blueprint.json` is the copy behind the Live Preview button on WordPress.org. It installs the plugin from the WordPress.org directory, so it works once the plugin is listed there.
 
@@ -65,7 +65,7 @@ npm run lint     # JavaScript, CSS and PHP
 
 The default and limits of the size, spacing and speed settings are in `src/block.json`, where the editor and the PHP read them. The keys are `min` and `max` because WordPress swaps a value outside `minimum` and `maximum` for the default, and the block uses the nearest limit instead. The automatic size on small screens, 80%, is in both `src/utils.js` and `src/style.scss`.
 
-`src/edit.js` and `src/logo/edit.js` (editor preview) and `simple_logo_gallery_render()` (front end) print the same markup. Change them together.
+`src/edit.js` and `src/logo/edit.js` (editor preview) and `simple_logo_gallery_render()` (front end) print the same markup. So do `LogoItem.astro` and `LogoRow.astro` in `site/src/components/`, and `gallery()` in `bin/make-wporg-assets.js`, which use the plugin's stylesheet. `site/src/scripts/demo.js` repeats the marquee's timing. Change them together: no test compares them.
 
 ## Releasing
 
