@@ -14,16 +14,16 @@ A block that shows a row of logos sized to look balanced next to each other.
 
 Put a wide wordmark next to a square badge and one of them always looks wrong. Give them the same height and the wordmark shouts; give them the same width and the badge does.
 
-Simple Logo Gallery fixes that. Pick your logos from the Media Library and the block sizes each one by its shape and how much ink it has, trims the empty space around the artwork, and lines them up on their visual centre. The result is a row where no logo looks bigger than its neighbours.
+Simple Logo Gallery fixes that. Pick your logos from the Media Library and the block sizes each one by its shape and how much ink it has, trims the empty space around the artwork, and lines them up on their visual center. The result is a row where no logo looks bigger than its neighbors.
 
 * **No front-end JavaScript.** The block measures your logos once, in the editor. Visitors get plain images and a small stylesheet.
 * **Works on every screen.** Logos wrap onto evenly filled rows, or shrink together to stay on one row. Set a separate size for small screens.
-* **Marquee.** Or let the logos scroll in a seamless loop, at the speed and in the direction you choose. It pauses under the pointer and on keyboard focus, and stays still for visitors who ask for reduced motion.
+* **Marquee.** Or let the logos scroll in a seamless loop, at the speed and in the direction you choose. A "Pause logos" checkbox stops it, it also pauses under the pointer and stops while a logo link has keyboard focus, and it stays still for visitors who ask for reduced motion.
 * **Simple controls.** Size, spacing and alignment. Each logo is its own block: move, replace, link or remove it right in the editor, like images in the core Gallery block.
 * **Accessible.** Alt text comes from the Media Library, and stays up to date when you change it there.
-* **Fits your theme.** Supports wide and full alignment, margin and padding, and duotone filters, so a set of mixed-colour logos can share one look.
+* **Fits your theme.** Supports wide and full alignment, margin and padding, and duotone filters, so a set of mixed-color logos can share one look.
 
-The sizing uses [logo-soup](https://github.com/sanity-labs/logo-soup) by Sanity, which is bundled with the plugin and runs in your browser while you edit. The plugin makes no requests to any outside service.
+The sizing uses [logo-soup](https://github.com/sanity-labs/logo-soup) by Sanity, which is bundled with the plugin under the MIT license and runs in your browser while you edit. The plugin makes no requests to any outside service.
 
 = Source code =
 
@@ -40,7 +40,7 @@ The block's JavaScript and CSS are built with `@wordpress/scripts`. The source, 
 
 = Which image formats work best? =
 
-SVG or PNG with a transparent background. Logos on a solid background work too: the block detects the background colour and measures the artwork inside it.
+A PNG with a transparent background. SVG looks sharp too, but WordPress blocks SVG uploads unless you add a plugin that allows them. Logos on a solid background work too: the block detects the background color and measures the artwork inside it.
 
 = Why do my logos wrap onto two rows? =
 
@@ -52,7 +52,7 @@ Sizes are measured when a logo is added. Select the block, open the Logos panel 
 
 = Does it load anything on the front end? =
 
-One small stylesheet, and only on pages that use the block. There is no JavaScript.
+One small stylesheet. On block themes, and on any theme from WordPress 6.9, it loads only on pages that use the block. There is no JavaScript.
 
 = I'm updating from 1.0. Do I need to do anything? =
 
@@ -60,7 +60,7 @@ No. Existing blocks keep working. They get the full sizing, including trimming a
 
 = Does the marquee need JavaScript? =
 
-No. It is a CSS animation. It pauses while the pointer is over it or a logo has keyboard focus. Visitors whose device asks for reduced motion get the normal wrapping row instead. There is no pause button, so if your logos must keep moving for touch-screen visitors with no way to stop them, prefer one of the still layouts.
+No. It is a CSS animation. Visitors can stop it with the "Pause logos" checkbox under the logos, which works by touch, mouse and keyboard, and it stays paused until they switch it off. It also pauses while the pointer is over it and stops while a logo link has keyboard focus. Visitors whose device asks for reduced motion get the normal wrapping row instead.
 
 = Can each logo link somewhere? =
 
