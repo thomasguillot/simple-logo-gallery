@@ -1,5 +1,10 @@
 .wp-block-simple-logo-gallery-logo-gallery .wp-block-simple-logo-gallery__item {
 	margin: calc(var(--slg-current-gap) / 2);
+	translate: 0 calc(var(--slg-dy, 0) * -100%);
+
+	.wp-block-simple-logo-gallery__logo {
+		transform: none;
+	}
 }
 
 .wp-block-simple-logo-gallery-logo-gallery.is-single-row .wp-block-simple-logo-gallery__item {
