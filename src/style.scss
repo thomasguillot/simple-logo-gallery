@@ -144,6 +144,17 @@
 			padding-block: calc(var(--slg-current-size) / 4);
 			mask-image: linear-gradient(to right, transparent, #000 var(--slg-fade), #000 calc(100% - var(--slg-fade)), transparent);
 			mask-clip: no-clip;
+
+			&:has(:focus-visible) {
+				overflow: auto hidden;
+				scrollbar-width: none;
+				scroll-padding-inline: var(--slg-fade);
+				mask-image: none;
+
+				.wp-block-simple-logo-gallery__track {
+					animation: none;
+				}
+			}
 		}
 
 		.wp-block-simple-logo-gallery__track {
