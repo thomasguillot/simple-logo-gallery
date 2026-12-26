@@ -133,7 +133,7 @@ function simple_logo_gallery_get_metrics( array $logo, int $attachment_id ): ?ar
 }
 
 /**
- * Collect a gallery's logos.
+ * Collect the logos a gallery prints.
  *
  * Logos are inner blocks. A block last saved with version 1 has none and
  * keeps its logos in the `logos` attribute instead.
@@ -162,7 +162,222 @@ function simple_logo_gallery_get_logos( array $attributes, ?WP_Block $block ): a
 		}
 	}
 
-	return $logos;
+	return array_filter(
+		$logos,
+		static function ( array $parsed_logo ): bool {
+			$logo      = $parsed_logo['attrs'];
+			$is_hidden = isset( $logo['metadata']['blockVisibility'] ) && false === $logo['metadata']['blockVisibility'];
+
+			return is_array( $logo ) && ! empty( $logo['url'] ) && is_string( $logo['url'] ) && ! $is_hidden;
+		}
+	);
+}
+
+/**
+ * Read the gallery's settings from its attributes.
+ *
+ * @param array $attributes Block attributes.
+ * @return array {
+ *     Checked settings.
+ *
+ *     @type string     $layout        Layout: wrap, row or marquee.
+ *     @type string     $justification Alignment: left, center or right.
+ *     @type float      $size          Base size in pixels.
+ *     @type float|null $small_size    Base size on small screens, or null when it is automatic.
+ *     @type float      $gap           Space between logos in pixels.
+ *     @type float      $speed         Marquee speed in pixels per second.
+ *     @type bool       $is_reverse    Whether the marquee runs the other way.
+ *     @type bool       $new_tab       Whether links open in a new tab.
+ * }
+ */
+function simple_logo_gallery_get_settings( array $attributes ): array {
+	$layout = $attributes['layout'] ?? '';
+	if ( ! in_array( $layout, array( 'wrap', 'row', 'marquee' ), true ) ) {
+		// Blocks saved before the layout setting only have this toggle.
+		$layout = ! empty( $attributes['singleRow'] ) ? 'row' : 'wrap';
+	}
+	// A feed has no stylesheet to run the marquee.
+	if ( 'marquee' === $layout && is_feed() ) {
+		$layout = 'wrap';
+	}
+
+	$justification = $attributes['justification'] ?? '';
+	$size          = simple_logo_gallery_clamp( $attributes['baseSize'] ?? null, 8, 256, 48 );
+	$small_size    = $attributes['baseSizeMobile'] ?? null;
+
+	return array(
+		'layout'        => $layout,
+		'justification' => in_array( $justification, array( 'left', 'right' ), true ) ? $justification : 'center',
+		'size'          => $size,
+		'small_size'    => is_numeric( $small_size ) ? simple_logo_gallery_clamp( $small_size, 8, 256, $size ) : null,
+		'gap'           => simple_logo_gallery_clamp( $attributes['gap'] ?? null, 0, 128, 16 ),
+		'speed'         => simple_logo_gallery_clamp( $attributes['marqueeSpeed'] ?? null, 10, 200, 40 ),
+		'is_reverse'    => ! empty( $attributes['marqueeReverse'] ),
+		'new_tab'       => '_blank' === ( $attributes['linkTarget'] ?? '' ),
+	);
+}
+
+/**
+ * Work out what a logo shows: its image, alt text, link and size.
+ *
+ * @param array $logo Logo attributes.
+ * @return array {
+ *     Values that still need escaping, except the link.
+ *
+ *     @type string     $src     Image URL.
+ *     @type string     $srcset  Image candidates, or an empty string.
+ *     @type string     $alt     Alt text.
+ *     @type string     $href    Escaped link URL, or an empty string.
+ *     @type array|null $metrics Size data, see simple_logo_gallery_get_metrics().
+ * }
+ */
+function simple_logo_gallery_get_logo_data( array $logo ): array {
+	$attachment_id = isset( $logo['id'] ) ? absint( $logo['id'] ) : 0;
+	if ( $attachment_id && ! wp_attachment_is_image( $attachment_id ) ) {
+		$attachment_id = 0;
+	}
+
+	$metrics = simple_logo_gallery_get_metrics( $logo, $attachment_id );
+	$href    = isset( $logo['href'] ) && is_string( $logo['href'] ) ? esc_url( trim( $logo['href'] ) ) : '';
+	$src     = $logo['url'];
+	$srcset  = '';
+	$alt     = isset( $logo['alt'] ) && is_string( $logo['alt'] ) ? trim( $logo['alt'] ) : '';
+
+	// Prefer the attachment's current URL and alt text: both can change
+	// after the block is saved.
+	if ( $attachment_id ) {
+		$url    = wp_get_attachment_image_url( $attachment_id, 'full' );
+		$src    = $url ? $url : $src;
+		$srcset = $metrics ? (string) wp_get_attachment_image_srcset( $attachment_id, 'full' ) : '';
+		$alt    = trim( (string) get_post_meta( $attachment_id, '_wp_attachment_image_alt', true ) );
+
+		// A linked image with no alt text gives the link no name.
+		if ( '' === $alt && $href ) {
+			$alt = get_the_title( $attachment_id );
+		}
+	}
+
+	return compact( 'src', 'srcset', 'alt', 'href', 'metrics' );
+}
+
+/**
+ * Print a logo's image.
+ *
+ * @param array $data     Logo data, see simple_logo_gallery_get_logo_data().
+ * @param array $settings Gallery settings, see simple_logo_gallery_get_settings().
+ * @return string
+ */
+function simple_logo_gallery_render_image( array $data, array $settings ): string {
+	$crop       = $data['metrics']['crop'] ?? null;
+	$logo_class = 'wp-block-simple-logo-gallery__logo';
+	$attributes = '';
+
+	if ( $crop ) {
+		list( $x, $y, $width, $height ) = $crop;
+
+		$logo_class .= ' is-cropped';
+		$attributes .= sprintf(
+			' style="width:%s%%;height:%s%%;left:%s%%;top:%s%%;"',
+			simple_logo_gallery_css_number( 100 / $width, 3 ),
+			simple_logo_gallery_css_number( 100 / $height, 3 ),
+			simple_logo_gallery_css_number( -100 * $x / $width, 3 ),
+			simple_logo_gallery_css_number( -100 * $y / $height, 3 )
+		);
+	}
+
+	if ( $data['srcset'] ) {
+		$largest_size = max( $settings['size'], (float) $settings['small_size'] );
+		$attributes  .= sprintf(
+			' srcset="%s" sizes="%dpx"',
+			esc_attr( $data['srcset'] ),
+			ceil( $data['metrics']['w'] * $largest_size / ( $crop ? $crop[2] : 1 ) )
+		);
+	}
+
+	return sprintf(
+		'<span class="%1$s"><img class="wp-block-simple-logo-gallery__image" src="%2$s" alt="%3$s" loading="%4$s" decoding="async"%5$s /></span>',
+		$logo_class,
+		esc_url( $data['src'] ),
+		esc_attr( $data['alt'] ),
+		// A marquee's logos start outside the block and slide in, so they are
+		// loaded up front instead of when they first come into view.
+		'marquee' === $settings['layout'] ? 'eager' : 'lazy',
+		$attributes
+	);
+}
+
+/**
+ * Print a logo's list item.
+ *
+ * @param array $parsed_logo Parsed logo block.
+ * @param array $data        Logo data, see simple_logo_gallery_get_logo_data().
+ * @param array $settings    Gallery settings, see simple_logo_gallery_get_settings().
+ * @param bool  $is_copy     Whether this is a copy that fills a marquee. It has no alt text and
+ *                           no tab stop, because the first list already carries both.
+ * @return string
+ */
+function simple_logo_gallery_render_logo( array $parsed_logo, array $data, array $settings, bool $is_copy = false ): string {
+	$class = 'wp-block-simple-logo-gallery__item';
+	$style = '';
+
+	if ( ! empty( $parsed_logo['attrs']['className'] ) && is_string( $parsed_logo['attrs']['className'] ) ) {
+		$class .= ' ' . $parsed_logo['attrs']['className'];
+	}
+
+	if ( $data['metrics'] ) {
+		$style = sprintf(
+			'--slg-w:%s;--slg-h:%s;',
+			simple_logo_gallery_css_number( $data['metrics']['w'] ),
+			simple_logo_gallery_css_number( $data['metrics']['h'] )
+		);
+		if ( 0.0 !== (float) $data['metrics']['dy'] ) {
+			$style .= sprintf( '--slg-dy:%s;', simple_logo_gallery_css_number( $data['metrics']['dy'], 3 ) );
+		}
+		$style = ' style="' . $style . '"';
+	} else {
+		$class .= ' is-unmeasured';
+	}
+
+	if ( $is_copy ) {
+		$data['alt'] = '';
+	}
+	$content = simple_logo_gallery_render_image( $data, $settings );
+
+	if ( $data['href'] ) {
+		$content = sprintf(
+			'<a class="wp-block-simple-logo-gallery__link" href="%1$s"%2$s%3$s>%4$s</a>',
+			$data['href'],
+			$is_copy ? ' tabindex="-1"' : '',
+			$settings['new_tab'] ? ' target="_blank" rel="noopener"' : '',
+			$content
+		);
+	}
+
+	return wp_render_block_visibility_support(
+		sprintf( '<li class="%1$s"%2$s>%3$s</li>', esc_attr( $class ), $style, $content ),
+		$parsed_logo
+	);
+}
+
+/**
+ * Work out a marquee's loop.
+ *
+ * The track is two identical halves, and the animation moves it left by one
+ * half. A half is the list repeated until it is about as wide as a content
+ * area, so the speed holds for any number of logos.
+ *
+ * @param float $list_width Width of one list in pixels.
+ * @param float $speed      Speed in pixels per second.
+ * @return array{repeat: int, duration: float} Lists in each half, and seconds for one loop.
+ */
+function simple_logo_gallery_get_marquee_loop( float $list_width, float $speed ): array {
+	$min_width = 1200;
+	$repeat    = (int) min( 6, max( 1, ceil( $min_width / max( 1, $list_width ) ) ) );
+
+	return array(
+		'repeat'   => $repeat,
+		'duration' => max( $min_width, $repeat * $list_width ) / $speed,
+	);
 }
 
 /**
@@ -178,228 +393,68 @@ function simple_logo_gallery_get_logos( array $attributes, ?WP_Block $block ): a
  * @return string Block markup, or an empty string when there are no logos.
  */
 function simple_logo_gallery_render( array $attributes, string $content = '', ?WP_Block $block = null ): string {
-	$logos  = simple_logo_gallery_get_logos( $attributes, $block );
-	$items  = '';
-	$copies = '';
-
-	$layout = isset( $attributes['layout'] ) && in_array( $attributes['layout'], array( 'wrap', 'row', 'marquee' ), true ) ? $attributes['layout'] : '';
-	if ( '' === $layout ) {
-		// Blocks saved before the layout setting only have this toggle.
-		$layout = ! empty( $attributes['singleRow'] ) ? 'row' : 'wrap';
-	}
-	$is_marquee = 'marquee' === $layout && ! is_feed();
-
-	$size  = simple_logo_gallery_clamp( isset( $attributes['baseSize'] ) ? $attributes['baseSize'] : null, 8, 256, 48 );
-	$gap   = simple_logo_gallery_clamp( isset( $attributes['gap'] ) ? $attributes['gap'] : null, 0, 128, 16 );
-	$small = isset( $attributes['baseSizeMobile'] ) && is_numeric( $attributes['baseSizeMobile'] ) ? simple_logo_gallery_clamp( $attributes['baseSizeMobile'], 8, 256, $size ) : null;
-
-	// Total width of the logos, as a multiple of the base size.
-	$width_units = 0;
-	$count       = 0;
-
-	$new_tab = isset( $attributes['linkTarget'] ) && '_blank' === $attributes['linkTarget'];
-
-	$attachment_ids = array();
-	foreach ( $logos as $parsed_logo ) {
-		if ( ! empty( $parsed_logo['attrs']['id'] ) ) {
-			$attachment_ids[] = absint( $parsed_logo['attrs']['id'] );
-		}
-	}
-	if ( $attachment_ids ) {
-		_prime_post_caches( $attachment_ids, false, true );
-	}
-
-	foreach ( $logos as $parsed_logo ) {
-		$logo = $parsed_logo['attrs'];
-		if ( ! is_array( $logo ) || empty( $logo['url'] ) || ! is_string( $logo['url'] ) ) {
-			continue;
-		}
-
-		if ( isset( $logo['metadata']['blockVisibility'] ) && false === $logo['metadata']['blockVisibility'] ) {
-			continue;
-		}
-
-		$attachment_id = isset( $logo['id'] ) ? absint( $logo['id'] ) : 0;
-		if ( $attachment_id && ! wp_attachment_is_image( $attachment_id ) ) {
-			$attachment_id = 0;
-		}
-
-		// Prefer the attachment's current URL and alt text: both can change
-		// after the block is saved.
-		$src = $attachment_id ? wp_get_attachment_image_url( $attachment_id, 'full' ) : '';
-		if ( ! $src ) {
-			$src = $logo['url'];
-		}
-
-		$alt = '';
-		if ( $attachment_id ) {
-			$alt = trim( (string) get_post_meta( $attachment_id, '_wp_attachment_image_alt', true ) );
-		} elseif ( isset( $logo['alt'] ) && is_string( $logo['alt'] ) ) {
-			$alt = trim( $logo['alt'] );
-		}
-
-		$href = isset( $logo['href'] ) && is_string( $logo['href'] ) ? esc_url( trim( $logo['href'] ) ) : '';
-
-		// A linked image with no alt text gives the link no name.
-		if ( '' === $alt && $href && $attachment_id ) {
-			$alt = get_the_title( $attachment_id );
-		}
-
-		$metrics     = simple_logo_gallery_get_metrics( $logo, $attachment_id );
-		$item_class  = 'wp-block-simple-logo-gallery__item';
-		$logo_class  = 'wp-block-simple-logo-gallery__logo';
-		$item_style  = '';
-		$image_style = '';
-		$srcset      = '';
-
-		if ( ! empty( $logo['className'] ) && is_string( $logo['className'] ) ) {
-			$item_class .= ' ' . $logo['className'];
-		}
-
-		if ( $metrics ) {
-			$item_style = sprintf(
-				'--slg-w:%s;--slg-h:%s;',
-				simple_logo_gallery_css_number( $metrics['w'] ),
-				simple_logo_gallery_css_number( $metrics['h'] )
-			);
-			if ( 0.0 !== (float) $metrics['dy'] ) {
-				$item_style .= sprintf( '--slg-dy:%s;', simple_logo_gallery_css_number( $metrics['dy'], 3 ) );
-			}
-			if ( $metrics['crop'] ) {
-				list( $x, $y, $crop_w, $crop_h ) = $metrics['crop'];
-
-				$logo_class .= ' is-cropped';
-				$image_style = sprintf(
-					'width:%s%%;height:%s%%;left:%s%%;top:%s%%;',
-					simple_logo_gallery_css_number( 100 / $crop_w, 3 ),
-					simple_logo_gallery_css_number( 100 / $crop_h, 3 ),
-					simple_logo_gallery_css_number( -100 * $x / $crop_w, 3 ),
-					simple_logo_gallery_css_number( -100 * $y / $crop_h, 3 )
-				);
-			}
-			if ( $attachment_id ) {
-				$srcset = (string) wp_get_attachment_image_srcset( $attachment_id, 'full' );
-			}
-		} else {
-			$item_class .= ' is-unmeasured';
-		}
-
-		$image_attributes = $image_style ? ' style="' . esc_attr( $image_style ) . '"' : '';
-		if ( $srcset ) {
-			$image_width       = $metrics['w'] * max( $size, (float) $small ) / ( $metrics['crop'] ? $metrics['crop'][2] : 1 );
-			$image_attributes .= sprintf( ' srcset="%s" sizes="%dpx"', esc_attr( $srcset ), ceil( $image_width ) );
-		}
-
-		// A marquee's logos start outside the block and slide in, so they are
-		// loaded up front instead of when they first come into view.
-		$image_format = '<span class="%1$s"><img class="wp-block-simple-logo-gallery__image" src="%2$s" alt="%3$s" loading="' . ( $is_marquee ? 'eager' : 'lazy' ) . '" decoding="async"%4$s /></span>';
-		$image        = sprintf(
-			$image_format,
-			esc_attr( $logo_class ),
-			esc_url( $src ),
-			esc_attr( $alt ),
-			$image_attributes
-		);
-		$item_format  = '<li class="%1$s"%2$s>%3$s</li>';
-		$item_style   = $item_style ? ' style="' . esc_attr( $item_style ) . '"' : '';
-
-		if ( $is_marquee ) {
-			// The copies that make the loop seamless: no alt text and no
-			// tab stop, because the first list already carries both.
-			$copy = sprintf(
-				$image_format,
-				esc_attr( $logo_class ),
-				esc_url( $src ),
-				'',
-				$image_attributes
-			);
-			if ( $href ) {
-				$copy = sprintf(
-					'<a class="wp-block-simple-logo-gallery__link" href="%1$s" tabindex="-1"%2$s>%3$s</a>',
-					$href,
-					$new_tab ? ' target="_blank" rel="noopener"' : '',
-					$copy
-				);
-			}
-			$copy = sprintf( $item_format, esc_attr( $item_class ), $item_style, $copy );
-			if ( function_exists( 'wp_render_block_visibility_support' ) ) {
-				$copy = wp_render_block_visibility_support( $copy, $parsed_logo );
-			}
-			$copies .= $copy;
-
-			$width_units += $metrics ? $metrics['w'] : 1.5;
-		}
-
-		if ( $href ) {
-			$image = sprintf(
-				'<a class="wp-block-simple-logo-gallery__link" href="%1$s"%2$s>%3$s</a>',
-				$href,
-				$new_tab ? ' target="_blank" rel="noopener"' : '',
-				$image
-			);
-		}
-
-		$item = sprintf( $item_format, esc_attr( $item_class ), $item_style, $image );
-		if ( function_exists( 'wp_render_block_visibility_support' ) ) {
-			$item = wp_render_block_visibility_support( $item, $parsed_logo );
-		}
-
-		// No whitespace between items: they are inline boxes.
-		$items .= $item;
-		++$count;
-	}
-
-	if ( '' === $items ) {
+	$logos = simple_logo_gallery_get_logos( $attributes, $block );
+	if ( ! $logos ) {
 		return '';
 	}
 
-	$style = sprintf(
+	_prime_post_caches( array_filter( array_map( 'absint', array_column( array_column( $logos, 'attrs' ), 'id' ) ) ), false, true );
+
+	$settings    = simple_logo_gallery_get_settings( $attributes );
+	$is_marquee  = 'marquee' === $settings['layout'];
+	$items       = '';
+	$copies      = '';
+	$width_units = 0;
+
+	// No whitespace between items: they are inline boxes.
+	foreach ( $logos as $parsed_logo ) {
+		$data   = simple_logo_gallery_get_logo_data( $parsed_logo['attrs'] );
+		$items .= simple_logo_gallery_render_logo( $parsed_logo, $data, $settings );
+		if ( $is_marquee ) {
+			$copies      .= simple_logo_gallery_render_logo( $parsed_logo, $data, $settings, true );
+			$width_units += $data['metrics']['w'] ?? 1.5;
+		}
+	}
+
+	$classes = array( 'is-justified-' . $settings['justification'] );
+	$lists   = sprintf( '<ul class="wp-block-simple-logo-gallery__list" role="list">%s</ul>', $items );
+	$style   = sprintf(
 		'--slg-size:%spx;--slg-gap:%spx;--slg-count:%d;',
-		simple_logo_gallery_css_number( $size, 1 ),
-		simple_logo_gallery_css_number( $gap, 1 ),
-		$count
+		simple_logo_gallery_css_number( $settings['size'], 1 ),
+		simple_logo_gallery_css_number( $settings['gap'], 1 ),
+		count( $logos )
 	);
 
-	if ( null !== $small ) {
+	if ( null !== $settings['small_size'] ) {
 		$style .= sprintf(
 			'--slg-size-sm:%spx;--slg-gap-sm:%spx;',
-			simple_logo_gallery_css_number( $small, 1 ),
-			simple_logo_gallery_css_number( min( $gap, $gap * $small / $size ), 1 )
+			simple_logo_gallery_css_number( $settings['small_size'], 1 ),
+			simple_logo_gallery_css_number( min( $settings['gap'], $settings['gap'] * $settings['small_size'] / $settings['size'] ), 1 )
 		);
 	}
 
-	$justification = isset( $attributes['justification'] ) && in_array( $attributes['justification'], array( 'left', 'right' ), true ) ? $attributes['justification'] : 'center';
-	$classes       = array( 'is-justified-' . $justification );
-	if ( 'row' === $layout ) {
+	if ( 'row' === $settings['layout'] ) {
 		$classes[] = 'is-single-row';
 	}
 
-	$lists = sprintf( '<ul class="wp-block-simple-logo-gallery__list" role="list">%s</ul>', $items );
-
 	if ( $is_marquee ) {
-		// The track is two identical halves, and the animation moves it left
-		// by one half. A half is the list repeated until it is about as wide
-		// as a content area, so the speed holds for any number of logos.
-		$list_width = $width_units * $size + $count * $gap;
-		$min_width  = 1200;
-		$repeat     = (int) min( 6, max( 1, ceil( $min_width / max( 1, $list_width ) ) ) );
-		$speed      = simple_logo_gallery_clamp( isset( $attributes['marqueeSpeed'] ) ? $attributes['marqueeSpeed'] : null, 10, 200, 40 );
-
-		$classes[] = 'is-layout-marquee';
-		if ( ! empty( $attributes['marqueeReverse'] ) ) {
-			$classes[] = 'is-marquee-reverse';
-		}
+		$loop   = simple_logo_gallery_get_marquee_loop( $width_units * $settings['size'] + count( $logos ) * $settings['gap'], $settings['speed'] );
 		$style .= sprintf(
 			'--slg-marquee-duration:%ss;--slg-marquee-repeat:%d;',
-			simple_logo_gallery_css_number( max( $min_width, $repeat * $list_width ) / $speed, 2 ),
-			$repeat
+			simple_logo_gallery_css_number( $loop['duration'], 2 ),
+			$loop['repeat']
 		);
+
+		$classes[] = 'is-layout-marquee';
+		if ( $settings['is_reverse'] ) {
+			$classes[] = 'is-marquee-reverse';
+		}
 
 		$copy  = sprintf( '<ul class="wp-block-simple-logo-gallery__list" aria-hidden="true">%s</ul>', $copies );
 		$lists = sprintf(
 			'<div class="wp-block-simple-logo-gallery__viewport"><div class="wp-block-simple-logo-gallery__track">%1$s%2$s</div></div><label class="wp-block-simple-logo-gallery__pause"><input type="checkbox" /><span>%3$s</span></label>',
 			$lists,
-			str_repeat( $copy, 2 * $repeat - 1 ),
+			str_repeat( $copy, 2 * $loop['repeat'] - 1 ),
 			esc_html__( 'Pause logos', 'simple-logo-gallery' )
 		);
 	}
