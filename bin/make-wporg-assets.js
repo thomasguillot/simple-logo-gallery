@@ -139,17 +139,17 @@ const banner = ( scale ) => `
 
 const comparison = () => {
 	const label = ( text ) =>
-		`<div style="font-weight:500;font-size:17px;opacity:.5;margin-bottom:48px">${ text }</div>`;
+		`<div style="font-weight:500;font-size:17px;opacity:.6;margin-bottom:36px">${ text }</div>`;
 	return `
-	<div class="dark" style="width:1280px;height:800px;padding:0 80px;display:grid;align-content:center;gap:88px">
+	<div style="width:1280px;height:480px;padding:0 32px;display:grid;align-content:center;gap:48px;background:#fcfcfc;color:${ DARK }">
 		<div>${ label( 'Every logo at the same height' ) }${ sameHeight(
 			logos,
 			56,
 			24
 		) }</div>
-		<div style="border-top:1px solid #ffffff1a;padding-top:88px">${ label(
+		<div style="border-top:1px solid #0000001a;padding-top:48px">${ label(
 			'Simple Logo Gallery'
-		) }${ gallery( logos, 58, 32 ) }</div>
+		) }${ gallery( logos, 56, 32 ) }</div>
 	</div>`;
 };
 
@@ -166,7 +166,7 @@ const shots = [
 	{
 		file: 'screenshot-1.png',
 		width: 1280,
-		height: 800,
+		height: 480,
 		html: comparison(),
 	},
 ];

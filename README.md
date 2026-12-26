@@ -98,7 +98,7 @@ For the first submission, build the zip with `npm run build && npm run release:a
 
 ### Listing images
 
-`node bin/make-wporg-assets.js` redraws the icon, banners and first screenshot. `node bin/make-demo-logos.js` redraws the made-up demo logos. Both need Playwright with Chromium.
+`node bin/make-wporg-assets.js` redraws the icon, banners and first screenshot. Screenshots 2 and 3 show the Clients page of the [demo site](demo/README.md) in the editor, in a window of 1400 by 900 pixels. `node bin/make-demo-logos.js` redraws the made-up demo logos. Both need Playwright with Chromium.
 
 ## Demo site
 
