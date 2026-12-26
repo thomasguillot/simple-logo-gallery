@@ -22,6 +22,10 @@ vi.mock( '@wordpress/block-editor', () => ( { store: {} } ) );
 vi.mock( '@wordpress/data', () => ( {
 	useDispatch: () => ( { updateBlockAttributes } ),
 } ) );
+vi.mock( '../src/use-automatic-change', () => {
+	const changeAutomatically = ( change ) => change();
+	return { useAutomaticChange: () => changeAutomatically };
+} );
 vi.mock( '../src/measure', () => ( { measureLogos: vi.fn() } ) );
 
 const METRICS = { w: 2, h: 0.5 };

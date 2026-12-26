@@ -1,5 +1,6 @@
 .DS_Store
 Thumbs.db
+artifacts/
 build/
 node_modules/
 release/

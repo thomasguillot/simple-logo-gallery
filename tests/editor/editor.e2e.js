@@ -1,0 +1,182 @@
+/**
+ * External dependencies
+ */
+const fs = require( 'fs' );
+const path = require( 'path' );
+// eslint-disable-next-line import/no-extraneous-dependencies -- provided by @wordpress/scripts.
+const { expect, test } = require( '@playwright/test' );
+
+const GALLERY = 'simple-logo-gallery/logo-gallery';
+const LOGO = 'simple-logo-gallery/logo';
+const images = path.join( __dirname, '..', '..', '.wordpress-org' );
+const wide = 'banner-772x250.png';
+const square = 'icon-128x128.png';
+
+/**
+ * Upload an image from the listing images.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string}                          file
+ * @return {Promise<{id: number, url: string, alt: string}>} Logo attributes.
+ */
+async function upload( page, file ) {
+	const data = fs.readFileSync( path.join( images, file ), 'base64' );
+	return page.evaluate(
+		async ( [ name, base64 ] ) => {
+			const bytes = Uint8Array.from( window.atob( base64 ), ( char ) =>
+				char.charCodeAt( 0 )
+			);
+			const body = new window.FormData();
+			body.append(
+				'file',
+				new window.File( [ bytes ], name, { type: 'image/png' } )
+			);
+			const media = await window.wp.apiFetch( {
+				path: '/wp/v2/media',
+				method: 'POST',
+				body,
+			} );
+			return { id: media.id, url: media.source_url, alt: '' };
+		},
+		[ file, data ]
+	);
+}
+
+/**
+ * Publish a post and open it in the editor.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string}                          content Block markup.
+ */
+async function openPost( page, content ) {
+	const id = await page.evaluate(
+		( markup ) =>
+			window.wp
+				.apiFetch( {
+					path: '/wp/v2/posts',
+					method: 'POST',
+					data: {
+						title: 'Logos',
+						status: 'publish',
+						content: markup,
+					},
+				} )
+				.then( ( post ) => post.id ),
+		content
+	);
+	await page.goto( `/wp-admin/post.php?post=${ id }&action=edit` );
+	await page.waitForFunction( () =>
+		window.wp?.data?.select( 'core/editor' ).getCurrentPostId()
+	);
+	await page.evaluate( () =>
+		window.wp.data
+			.dispatch( 'core/preferences' )
+			.set( 'core/edit-post', 'welcomeGuide', false )
+	);
+}
+
+const block = ( name, attributes, inner = '' ) =>
+	`<!-- wp:${ name } ${ JSON.stringify( attributes ) } -->${ inner }<!-- /wp:${ name } -->`;
+
+const getLogos = ( page ) =>
+	page.evaluate( ( name ) => {
+		const { getBlocksByName, getBlockAttributes } =
+			window.wp.data.select( 'core/block-editor' );
+		return getBlocksByName( name ).map( getBlockAttributes );
+	}, LOGO );
+
+const isDirty = ( page ) =>
+	page.evaluate( () =>
+		window.wp.data.select( 'core/editor' ).isEditedPostDirty()
+	);
+
+const hasUndo = ( page ) =>
+	page.evaluate( () =>
+		window.wp.data.select( 'core/editor' ).hasEditorUndo()
+	);
+
+const waitForSizes = ( page ) =>
+	expect
+		.poll( async () => {
+			const logos = await getLogos( page );
+			return logos.length > 0 && logos.every( ( logo ) => logo.w > 0 );
+		} )
+		.toBe( true );
+
+/**
+ * Save with the button an author uses, and return the stored content.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @return {Promise<string>} Block markup.
+ */
+async function save( page ) {
+	await page
+		.getByRole( 'region', { name: 'Editor top bar' } )
+		.getByRole( 'button', { name: 'Save', exact: true } )
+		.click();
+	await expect.poll( () => isDirty( page ) ).toBe( false );
+	return page.evaluate( () =>
+		window.wp.data
+			.select( 'core/editor' )
+			.getCurrentPostAttribute( 'content' )
+	);
+}
+
+test.beforeEach( async ( { page } ) => {
+	await page.goto( '/wp-admin/post-new.php' );
+	await page.waitForFunction( () => window.wp?.apiFetch );
+} );
+
+test( 'a version 1 block can be saved as soon as it is converted', async ( {
+	page,
+} ) => {
+	const logos = [ await upload( page, wide ), await upload( page, square ) ];
+	await openPost( page, block( GALLERY, { logos } ) );
+	await waitForSizes( page );
+
+	expect( await isDirty( page ) ).toBe( true );
+	expect( await hasUndo( page ) ).toBe( false );
+
+	const content = await save( page );
+	expect( content ).not.toContain( '"logos"' );
+	expect(
+		content.match( /wp:simple-logo-gallery\/logo {.*?"w":/g )
+	).toHaveLength( 2 );
+} );
+
+test( 'a size that arrives after a save can be saved, and is not an undo step', async ( {
+	page,
+} ) => {
+	const logo = await upload( page, wide );
+	let release;
+	const held = new Promise( ( resolve ) => ( release = resolve ) );
+	await page.route( `**/${ path.basename( logo.url ) }*`, async ( route ) => {
+		await held;
+		await route.continue();
+	} );
+
+	await openPost( page, '' );
+	await page.evaluate(
+		( [ gallery, name, attributes ] ) => {
+			const { createBlock } = window.wp.blocks;
+			window.wp.data
+				.dispatch( 'core/block-editor' )
+				.insertBlock(
+					createBlock( gallery, {}, [
+						createBlock( name, attributes ),
+					] )
+				);
+		},
+		[ GALLERY, LOGO, logo ]
+	);
+	expect( await save( page ) ).not.toContain( '"w":' );
+
+	release();
+	await waitForSizes( page );
+	expect( await save( page ) ).toContain( '"w":' );
+
+	await page.evaluate( () =>
+		window.wp.data.dispatch( 'core/editor' ).undo()
+	);
+	expect( await getLogos( page ) ).toEqual( [] );
+} );
