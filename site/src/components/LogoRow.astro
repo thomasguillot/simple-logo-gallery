@@ -24,8 +24,9 @@ const B = 'wp-block-simple-logo-gallery';
 				</div>
 			</div>
 			<label class={`${ B }__pause`}>
-				<input type="checkbox" />
-				<span>Pause logos</span>
+				<input type="checkbox" aria-label="Pause logos" />
+				<svg class={`${ B }__pause-icon`} viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7.75 7.25V16.75H9.25V7.25H7.75Z" /><path d="M14.75 7.25V16.75H16.25V7.25H14.75Z" /></svg>
+				<svg class={`${ B }__play-icon`} viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8.25 16.75L15.25 12L8.25 7.25L8.25 16.75Z" fill="currentColor" /></svg>
 			</label>
 		</>
 	) : (
