@@ -1,3 +1,9 @@
+@mixin single-row-gap($cap) {
+	$full-gap-while-sizing: max(0px, var(--slg-current-gap) - #{$cap * 100});
+
+	gap: min(var(--slg-current-gap), calc(#{$cap} / var(--slg-count, 1) + #{$full-gap-while-sizing}));
+}
+
 .wp-block-simple-logo-gallery-logo-gallery {
 	--slg-size: 48px;
 	--slg-gap: 16px;
@@ -99,13 +105,13 @@
 	.wp-block-simple-logo-gallery__list {
 		display: flex;
 		flex-wrap: nowrap;
-		gap: min(var(--slg-current-gap), calc(50% / var(--slg-count, 1)));
+		@include single-row-gap(50%);
 		align-items: center;
 		justify-content: center;
 		margin: 0;
 
 		@media (max-width: 600px) {
-			gap: min(var(--slg-current-gap), calc(25% / var(--slg-count, 1)));
+			@include single-row-gap(25%);
 		}
 	}
 
@@ -119,12 +125,20 @@
 
 	.wp-block-simple-logo-gallery__item {
 		flex: 0 1 auto;
-		min-width: 0;
+		min-width: min(8px, calc(50% / var(--slg-count, 1)), calc(var(--slg-current-size) * var(--slg-w, 1)));
 		max-width: none;
 		margin: 0;
 
 		&.is-unmeasured {
 			flex-shrink: 0;
+		}
+	}
+
+	.is-layout-flex > & {
+		max-width: 100%;
+
+		.wp-block-simple-logo-gallery__item {
+			min-width: 0;
 		}
 	}
 }
