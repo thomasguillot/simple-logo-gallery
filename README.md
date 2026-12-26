@@ -10,7 +10,7 @@ Put a wide wordmark next to a square badge and one of them always looks wrong. T
 
 - **No front-end JavaScript.** Logos are measured once, in the editor, with [logo-soup](https://github.com/sanity-labs/logo-soup). Visitors get plain images and a small stylesheet.
 - **Responsive.** Logos wrap onto evenly filled rows, or shrink together to stay on one row. A separate size applies on screens up to 600px wide.
-- **Marquee.** A third layout scrolls the logos in a seamless loop with CSS only. A "Pause logos" checkbox stops it; it also pauses on hover and stops while a logo link has keyboard focus. It falls back to the wrapping row under `prefers-reduced-motion`.
+- **Marquee.** A third layout scrolls the logos in a seamless loop with CSS only. A "Pause logos" checkbox below the logos stops it by touch, mouse or keyboard. It also pauses while the pointer is over the logos, and a logo link that gets keyboard focus is brought into view. It falls back to the wrapping row under `prefers-reduced-motion`.
 - **Simple controls.** Size, spacing and alignment. Each logo is its own block: move, replace, link or remove it right in the editor, like images in the core Gallery block.
 - **Accessible.** Alt text comes from the Media Library and follows changes made there.
 - **Theme-friendly.** Wide and full alignment, margin, padding and duotone filters.
@@ -65,7 +65,7 @@ npm run lint     # JavaScript, CSS and PHP
 Work lands on `main`. Merging `main` into `release` runs the CI checks and, when they pass, publishes a version:
 
 1. [semantic-release](https://semantic-release.gitbook.io/) picks the version from the commit messages since the last tag: `fix:` is a patch, `feat:` a minor, and `feat!:` or a `BREAKING CHANGE:` footer a major. Commits scoped `site` or `demo` do not ship with the plugin, so they release nothing and stay out of the `readme.txt` changelog. Commits follow [Conventional Commits](https://www.conventionalcommits.org/).
-2. It writes the version into the plugin file, `block.json`, `package.json` and `readme.txt`, updates both changelogs, tags the commit and attaches the plugin zip to a GitHub release.
+2. It writes the version into the plugin file, both `block.json` files, `package.json` and `readme.txt`, updates both changelogs, tags the commit and attaches the plugin zip to a GitHub release.
 3. The release is deployed to WordPress.org and merged back into `main`.
 
 Pushing to `alpha` publishes a pre-release on GitHub only.

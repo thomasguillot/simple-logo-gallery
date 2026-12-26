@@ -18,7 +18,7 @@ Simple Logo Gallery fixes that. Pick your logos from the Media Library and the b
 
 * **No front-end JavaScript.** The block measures your logos once, in the editor. Visitors get plain images and a small stylesheet.
 * **Works on every screen.** Logos wrap onto evenly filled rows, or shrink together to stay on one row. Set a separate size for small screens.
-* **Marquee.** Or let the logos scroll in a seamless loop, at the speed and in the direction you choose. A "Pause logos" checkbox stops it, it also pauses under the pointer and stops while a logo link has keyboard focus, and it stays still for visitors who ask for reduced motion.
+* **Marquee.** Or let the logos scroll in a seamless loop, at the speed and in the direction you choose. Visitors can stop it with a "Pause logos" checkbox below the logos, and it pauses while the pointer is over the logos. Visitors who ask for reduced motion get the wrapping row instead.
 * **Simple controls.** Size, spacing and alignment. Each logo is its own block: move, replace, link or remove it right in the editor, like images in the core Gallery block.
 * **Accessible.** Alt text comes from the Media Library, and stays up to date when you change it there.
 * **Fits your theme.** Supports wide and full alignment, margin and padding, and duotone filters, so a set of mixed-color logos can share one look.
@@ -56,11 +56,11 @@ One small stylesheet. On block themes, and on any theme from WordPress 6.9, it l
 
 = I'm updating from 1.0. Do I need to do anything? =
 
-No. Existing blocks keep working. They get the full sizing, including trimming and visual centring, the next time you save the post in the editor.
+No. Existing blocks keep working. They get the full sizing, including trimming and visual centering, the next time you save the post in the editor.
 
 = Does the marquee need JavaScript? =
 
-No. It is a CSS animation. Visitors can stop it with the "Pause logos" checkbox under the logos, which works by touch, mouse and keyboard, and it stays paused until they switch it off. It also pauses while the pointer is over it and stops while a logo link has keyboard focus. Visitors whose device asks for reduced motion get the normal wrapping row instead.
+No. It is a CSS animation. Visitors can stop it with the "Pause logos" checkbox below the logos, which works by touch, mouse and keyboard. The logos stay paused until the checkbox is cleared or the page is loaded again. They also pause while the pointer is over them, but not over the checkbox. When someone tabs to a linked logo, the scrolling stops and that logo is brought into view. Visitors whose device asks for reduced motion get the normal wrapping row instead, without the checkbox.
 
 = Can each logo link somewhere? =
 
