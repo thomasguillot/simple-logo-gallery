@@ -732,6 +732,9 @@ test( 'the pause button stops the marquee and turns into a play button', async (
 		const { x, width } = await locator.boundingBox();
 		return x + width;
 	};
+	expect(
+		await getEnd( third.locator( '.wp-block-simple-logo-gallery__pause' ) )
+	).toBeCloseTo( await getEnd( third ), 0 );
 
 	await checkbox.focus();
 	await page.keyboard.press( 'Space' );
@@ -758,6 +761,11 @@ test( 'the pause button stops the marquee and turns into a play button', async (
 		'animation-name',
 		'none'
 	);
+
+	await page.emulateMedia( { media: 'print' } );
+	await expect( label ).toBeHidden();
+	await page.emulateMedia( { media: 'screen' } );
+	await expect( label ).toBeVisible();
 
 	await page.emulateMedia( { reducedMotion: 'reduce' } );
 	await expect( label ).toBeHidden();
