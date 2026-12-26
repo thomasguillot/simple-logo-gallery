@@ -626,6 +626,131 @@ test( 'the outline of a selected logo holds its artwork', async ( {
 	expect( gallery.y - artwork.y ).toBeCloseTo( artwork.height / 5, 0 );
 } );
 
+test( 'a marquee has a pause button that can be turned off', async ( {
+	page,
+} ) => {
+	const url = '/wp-content/plugins/simple-logo-gallery/logo.png';
+	const logo = block( LOGO, { url, alt: 'A', w: 2, h: 1 } );
+	// Version 1 kept its logos in an attribute. Later ones saved these.
+	await openPost(
+		page,
+		block( GALLERY, { layout: 'marquee', justification: 'left' }, logo ) +
+			block( GALLERY, { layout: 'wrap' }, logo ) +
+			block( GALLERY, { singleRow: true }, logo ) +
+			block( GALLERY, {
+				logos: [ { url, alt: 'A' } ],
+				layout: 'marquee',
+			} )
+	);
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const galleries = canvas.locator(
+		'.wp-block-simple-logo-gallery-logo-gallery'
+	);
+	const button = '.wp-block-simple-logo-gallery__pause';
+	await expect( galleries ).toHaveCount( 4 );
+	expect(
+		await page.evaluate( () =>
+			window.wp.data
+				.select( 'core/block-editor' )
+				.getBlocks()
+				.map( ( { isValid } ) => isValid )
+		)
+	).toEqual( [ true, true, true, true ] );
+	await expect( galleries.nth( 0 ).locator( button ) ).toBeVisible();
+	await expect( galleries.nth( 1 ).locator( button ) ).toHaveCount( 0 );
+	await expect( galleries.nth( 2 ).locator( button ) ).toHaveCount( 0 );
+	await expect( galleries.nth( 3 ).locator( button ) ).toBeVisible();
+
+	await openBlockSettings( page );
+	const setting = page.getByRole( 'checkbox', { name: 'Show pause button' } );
+	await selectNth( page, GALLERY, 1 );
+	await expect(
+		page.getByLabel( 'Size', { exact: true } ).first()
+	).toBeVisible();
+	await expect( setting ).toHaveCount( 0 );
+	await selectFirst( page, GALLERY );
+	await expect( setting ).toBeChecked();
+	await setting.click();
+	await expect( galleries.nth( 0 ).locator( button ) ).toHaveCount( 0 );
+	expect( await save( page ) ).toContain( '"marqueePauseButton":false' );
+} );
+
+test( 'the pause button stops the marquee and turns into a play button', async ( {
+	page,
+} ) => {
+	const url = '/wp-content/plugins/simple-logo-gallery/logo.png';
+	const logo = block( LOGO, {
+		url,
+		alt: 'A',
+		href: 'https://a.example/',
+		w: 2,
+		h: 1,
+	} );
+	const marquee = { layout: 'marquee' };
+	await openPost(
+		page,
+		block( GALLERY, { ...marquee, justification: 'left' }, logo ) +
+			block( GALLERY, { ...marquee, marqueePauseButton: false }, logo )
+	);
+	await page.goto(
+		await page.evaluate( () =>
+			window.wp.data.select( 'core/editor' ).getPermalink()
+		)
+	);
+	const [ first, second ] = await page
+		.locator( '.wp-block-simple-logo-gallery-logo-gallery' )
+		.all();
+	const checkbox = first.getByRole( 'checkbox', { name: 'Pause logos' } );
+	const label = first.locator( '.wp-block-simple-logo-gallery__pause' );
+	const pauseIcon = first.locator(
+		'.wp-block-simple-logo-gallery__pause-icon'
+	);
+	const playIcon = first.locator(
+		'.wp-block-simple-logo-gallery__play-icon'
+	);
+	const track = '.wp-block-simple-logo-gallery__track';
+	const expectState = ( gallery, state ) =>
+		expect( gallery.locator( track ) ).toHaveCSS(
+			'animation-play-state',
+			state
+		);
+
+	await expect( pauseIcon ).toBeVisible();
+	await expect( playIcon ).toBeHidden();
+	await expectState( first, 'running' );
+	const before = await label.boundingBox();
+	expect( before.width ).toBeGreaterThanOrEqual( 40 );
+	expect( before.height ).toBeGreaterThanOrEqual( 40 );
+	expect( before.x ).toBeCloseTo( ( await first.boundingBox() ).x, 0 );
+
+	await checkbox.focus();
+	await page.keyboard.press( 'Space' );
+	await expect( checkbox ).toBeChecked();
+	await expect( label ).toHaveCSS( 'outline-style', 'solid' );
+	await expect( pauseIcon ).toBeHidden();
+	await expect( playIcon ).toBeVisible();
+	await expectState( first, 'paused' );
+	expect( await label.boundingBox() ).toEqual( before );
+
+	await label.click();
+	await expect( checkbox ).not.toBeChecked();
+	await expectState( first, 'running' );
+
+	await expect( second.getByRole( 'checkbox' ) ).toHaveCount( 0 );
+	await expectState( second, 'running' );
+	await second.locator( '.wp-block-simple-logo-gallery__viewport' ).hover();
+	await expectState( second, 'paused' );
+	await page.mouse.move( 0, 0 );
+	await second.getByRole( 'link' ).first().focus();
+	await expect( second.locator( track ) ).toHaveCSS(
+		'animation-name',
+		'none'
+	);
+
+	await page.emulateMedia( { reducedMotion: 'reduce' } );
+	await expect( label ).toBeHidden();
+} );
+
 test( 'measuring again keeps the sizes of images that cannot load', async ( {
 	page,
 } ) => {

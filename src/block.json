@@ -62,6 +62,10 @@
 			"type": "boolean",
 			"default": false
 		},
+		"marqueePauseButton": {
+			"type": "boolean",
+			"default": true
+		},
 		"linkTarget": {
 			"type": "string",
 			"default": ""

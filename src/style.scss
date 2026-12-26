@@ -148,6 +148,66 @@
 	display: none;
 }
 
+.wp-block-simple-logo-gallery-logo-gallery .wp-block-simple-logo-gallery__pause {
+	position: relative;
+	place-items: center;
+	box-sizing: border-box;
+	width: 44px;
+	height: 44px;
+	margin: 12px auto 0;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: none;
+	color: inherit;
+	line-height: 0;
+	cursor: pointer;
+
+	@media (hover: hover) and (pointer: fine) {
+
+		&:hover {
+			background-color: color-mix(in oklab, currentcolor 10%, transparent);
+		}
+	}
+
+	&:has(:focus-visible) {
+		outline: 2px solid currentcolor;
+		outline-offset: 2px;
+	}
+
+	input {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		margin: 0;
+		opacity: 0;
+		cursor: inherit;
+	}
+
+	svg {
+		display: block;
+		grid-area: 1 / 1;
+		width: 24px;
+		height: 24px;
+		fill: none;
+		pointer-events: none;
+	}
+
+	input:checked ~ .wp-block-simple-logo-gallery__pause-icon,
+	input:not(:checked) ~ .wp-block-simple-logo-gallery__play-icon {
+		display: none;
+	}
+}
+
+.wp-block-simple-logo-gallery-logo-gallery.is-justified-left .wp-block-simple-logo-gallery__pause {
+	margin-left: 0;
+}
+
+.wp-block-simple-logo-gallery-logo-gallery.is-justified-right .wp-block-simple-logo-gallery__pause {
+	margin-right: 0;
+}
+
 @media (prefers-reduced-motion: no-preference) {
 
 	.is-layout-flex > .wp-block-simple-logo-gallery-logo-gallery.is-layout-marquee {
@@ -222,29 +282,10 @@
 		}
 
 		.wp-block-simple-logo-gallery__pause {
-			position: relative;
-			display: flex;
-			gap: 0.5em;
-			align-items: center;
-			width: fit-content;
-			min-height: 44px;
-			margin: 8px auto 0;
-			font-size: 0.875rem;
-			line-height: 1.4;
-			cursor: pointer;
+			display: grid;
 
-			input {
-				flex: none;
-				width: 1.25em;
-				height: 1.25em;
-				margin: 0;
-				accent-color: currentcolor;
-				cursor: inherit;
-			}
-
-			:focus-visible {
-				outline: 2px solid currentcolor;
-				outline-offset: 2px;
+			@media print {
+				display: none;
 			}
 		}
 	}

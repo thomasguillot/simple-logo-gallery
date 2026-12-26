@@ -16,6 +16,7 @@ import { createBlock } from '@wordpress/blocks';
 import {
 	BaseControl,
 	Button,
+	Icon,
 	PanelBody,
 	RangeControl,
 	Spinner,
@@ -33,6 +34,7 @@ import {
 import { useDispatch, useRegistry, useSelect } from '@wordpress/data';
 import { useEffect, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
+import { pause } from '@wordpress/icons';
 import { store as noticesStore } from '@wordpress/notices';
 
 /**
@@ -67,7 +69,7 @@ const LAYOUT_HELP = {
 		'simple-logo-gallery'
 	),
 	marquee: __(
-		'Logos scroll in a loop on the site, with a pause control below them. They stay still here so you can edit them.',
+		'Logos scroll in a loop on the site. They stay still here so you can edit them.',
 		'simple-logo-gallery'
 	),
 };
@@ -89,9 +91,11 @@ export default function Edit( {
 		justification = 'center',
 		marqueeSpeed: marqueeSpeedAttr,
 		marqueeReverse = false,
+		marqueePauseButton = true,
 		linkTarget = '',
 	} = attributes;
 	const layout = getLayout( attributes );
+	const hasPauseButton = layout === 'marquee' && marqueePauseButton;
 
 	const logoBlocks = useSelect(
 		( select ) => select( blockEditorStore ).getBlocks( clientId ),
@@ -331,7 +335,7 @@ export default function Edit( {
 
 	return (
 		<>
-			{ layout !== 'marquee' && (
+			{ ( layout !== 'marquee' || hasPauseButton ) && (
 				<BlockControls group="block">
 					<JustifyContentControl
 						allowedControls={ [ 'left', 'center', 'right' ] }
@@ -425,6 +429,23 @@ export default function Edit( {
 								checked={ marqueeReverse }
 								onChange={ ( value ) =>
 									setAttributes( { marqueeReverse: value } )
+								}
+								__nextHasNoMarginBottom
+							/>
+							<ToggleControl
+								label={ __(
+									'Show pause button',
+									'simple-logo-gallery'
+								) }
+								help={ __(
+									'Visitors need a way to stop moving content, so leave this on unless the page offers another.',
+									'simple-logo-gallery'
+								) }
+								checked={ marqueePauseButton }
+								onChange={ ( value ) =>
+									setAttributes( {
+										marqueePauseButton: value,
+									} )
 								}
 								__nextHasNoMarginBottom
 							/>
@@ -549,6 +570,14 @@ export default function Edit( {
 			</InspectorControls>
 			<div { ...blockProps }>
 				<ul { ...innerBlocksProps } />
+				{ hasPauseButton && (
+					<div
+						className="wp-block-simple-logo-gallery__pause"
+						aria-hidden="true"
+					>
+						<Icon icon={ pause } />
+					</div>
+				) }
 			</div>
 		</>
 	);

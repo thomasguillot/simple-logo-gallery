@@ -187,6 +187,7 @@ function simple_logo_gallery_get_logos( array $attributes, ?WP_Block $block ): a
  *     @type float      $gap           Space between logos in pixels.
  *     @type float      $speed         Marquee speed in pixels per second.
  *     @type bool       $is_reverse    Whether the marquee runs the other way.
+ *     @type bool       $has_pause     Whether the marquee has a pause button.
  *     @type bool       $new_tab       Whether links open in a new tab.
  * }
  */
@@ -219,6 +220,7 @@ function simple_logo_gallery_get_settings( array $attributes ): array {
 		'gap'           => $clamp( 'gap', 'gap' ),
 		'speed'         => $clamp( 'marqueeSpeed', 'marqueeSpeed' ),
 		'is_reverse'    => ! empty( $attributes['marqueeReverse'] ),
+		'has_pause'     => (bool) ( $attributes['marqueePauseButton'] ?? true ),
 		'new_tab'       => '_blank' === ( $attributes['linkTarget'] ?? '' ),
 	);
 }
@@ -428,6 +430,27 @@ function simple_logo_gallery_get_marquee_loop( float $list_width, float $speed )
 }
 
 /**
+ * Print the marquee's pause button.
+ *
+ * It is a checkbox that looks like a button, so it works without JavaScript.
+ * Checked means paused, and the stylesheet then shows the play icon. The name
+ * stays the same, because the checkbox itself says whether it is on. The icons
+ * are `pause` and `play` from @wordpress/icons.
+ *
+ * @return string
+ */
+function simple_logo_gallery_render_pause_button(): string {
+	$icon = '<svg class="wp-block-simple-logo-gallery__%1$s-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false">%2$s</svg>';
+
+	return sprintf(
+		'<label class="wp-block-simple-logo-gallery__pause"><input type="checkbox" aria-label="%1$s" />%2$s%3$s</label>',
+		esc_attr__( 'Pause logos', 'simple-logo-gallery' ),
+		sprintf( $icon, 'pause', '<path d="M7.75 7.25V16.75H9.25V7.25H7.75Z" /><path d="M14.75 7.25V16.75H16.25V7.25H14.75Z" />' ),
+		sprintf( $icon, 'play', '<path d="M8.25 16.75L15.25 12L8.25 7.25L8.25 16.75Z" fill="currentColor" />' )
+	);
+}
+
+/**
  * Render the block.
  *
  * Prints plain images sized with CSS custom properties, so the front end needs
@@ -499,10 +522,10 @@ function simple_logo_gallery_render( array $attributes, string $content = '', ?W
 
 		$copy  = sprintf( '<ul class="wp-block-simple-logo-gallery__list" aria-hidden="true">%s</ul>', $copies );
 		$lists = sprintf(
-			'<div class="wp-block-simple-logo-gallery__viewport"><div class="wp-block-simple-logo-gallery__track">%1$s%2$s</div></div><label class="wp-block-simple-logo-gallery__pause"><input type="checkbox" /><span>%3$s</span></label>',
+			'<div class="wp-block-simple-logo-gallery__viewport"><div class="wp-block-simple-logo-gallery__track">%1$s%2$s</div></div>%3$s',
 			$lists,
 			str_repeat( $copy, 2 * $loop['repeat'] - 1 ),
-			esc_html__( 'Pause logos', 'simple-logo-gallery' )
+			$settings['has_pause'] ? simple_logo_gallery_render_pause_button() : ''
 		);
 	}
 

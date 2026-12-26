@@ -389,7 +389,29 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 		$this->assertSame( array( null, 'true', 'true', 'true', 'true', 'true' ), $lists );
 		$this->assertStringContainsString( '--slg-marquee-duration:33.6s;--slg-marquee-repeat:3', $this->gallery_style( $html ) );
 		$this->assertCount( 1, $this->attributes_of( $html, 'is-marquee-reverse', 'class' ) );
-		$this->assertStringContainsString( '<input type="checkbox" /><span>Pause logos</span>', $html );
+	}
+
+	/**
+	 * Galleries saved before the setting existed have the pause button as well.
+	 */
+	public function test_marquee_has_a_pause_button_unless_it_is_turned_off() {
+		$logos = array( array( 'url' => 'https://example.org/a.png' ) );
+		$old   = $this->render( $logos, array( 'layout' => 'marquee' ) );
+		$off   = $this->render(
+			$logos,
+			array(
+				'layout'             => 'marquee',
+				'marqueePauseButton' => false,
+			)
+		);
+
+		$this->assertStringContainsString( '<label class="wp-block-simple-logo-gallery__pause"><input type="checkbox" aria-label="Pause logos" />', $old );
+		$this->assertCount( 1, $this->attributes_of( $old, 'wp-block-simple-logo-gallery__pause-icon', 'class' ) );
+		$this->assertCount( 1, $this->attributes_of( $old, 'wp-block-simple-logo-gallery__play-icon', 'class' ) );
+		$this->assertCount( 1, $this->attributes_of( $off, 'is-layout-marquee', 'class' ) );
+		$this->assertStringNotContainsString( 'checkbox', $off );
+		$this->assertStringNotContainsString( '__pause', $off );
+		$this->assertStringNotContainsString( 'checkbox', $this->render( $logos, array( 'layout' => 'wrap' ) ) );
 	}
 
 	/**
