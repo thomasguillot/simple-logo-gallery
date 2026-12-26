@@ -44,7 +44,8 @@ npm install
 composer install
 npm start        # build and watch
 npm run build    # production build into build/
-npm test         # unit tests
+npm test         # JavaScript unit tests
+composer test    # PHP tests of the rendered block
 npm run lint     # JavaScript, CSS and PHP
 ```
 
@@ -52,11 +53,13 @@ npm run lint     # JavaScript, CSS and PHP
 | --- | --- |
 | `simple-logo-gallery.php` | Plugin file: registers the block and renders it. |
 | `src/` | Block source: editor UI, measurement, shared markup, styles. |
-| `tests/` | Unit tests. |
+| `tests/` | JavaScript and PHP tests. `fixtures/sizing.json` is read by both, so the editor and the site size logos alike. |
 | `bin/` | Release and asset scripts. |
 | `.wordpress-org/` | WordPress.org listing images. |
 | `site/` | The one-page demo site (Astro). Not shipped with the plugin. |
 | `demo/` | Demo content for a WordPress site. Not shipped with the plugin. |
+
+`composer test` needs a WordPress test library. Set `WP_TESTS_DIR` to a `tests/phpunit` folder of [wordpress-develop](https://github.com/WordPress/wordpress-develop) with a `wp-tests-config.php`; the `phpunit` job in `.github/workflows/ci.yml` shows the steps. Build the block first.
 
 `src/edit.js` and `src/logo/edit.js` (editor preview) and `simple_logo_gallery_render()` (front end) print the same markup. Change them together.
 
