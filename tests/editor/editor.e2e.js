@@ -600,11 +600,21 @@ test( 'the outline of a selected logo holds its artwork', async ( {
 	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
 	const item = canvas.locator( '.wp-block-simple-logo-gallery__item' );
 	await expect( item ).toBeVisible();
-	const gallery = await canvas
-		.locator( '.wp-block-simple-logo-gallery-logo-gallery' )
-		.boundingBox();
-	const outline = await item.boundingBox();
-	const artwork = await item.locator( 'img' ).boundingBox();
+	// Measured in one go, because the page can still move between two calls.
+	const { gallery, outline, artwork } = await item.evaluate( ( element ) => {
+		const box = ( { top, height } ) => ( { y: top, height } );
+		return {
+			gallery: box(
+				element
+					.closest( '.wp-block-simple-logo-gallery-logo-gallery' )
+					.getBoundingClientRect()
+			),
+			outline: box( element.getBoundingClientRect() ),
+			artwork: box(
+				element.querySelector( 'img' ).getBoundingClientRect()
+			),
+		};
+	} );
 
 	expect( artwork.y ).toBeCloseTo( outline.y, 0 );
 	expect( artwork.height ).toBeCloseTo( outline.height, 0 );
