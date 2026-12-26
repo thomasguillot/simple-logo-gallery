@@ -1,10 +1,3 @@
-/**
- * Front-end and editor styles for the Simple Logo Gallery block.
- *
- * Every logo's size is a multiple of one base size, set as a custom property
- * on the block, so one media query resizes the whole row.
- */
-
 .wp-block-simple-logo-gallery-logo-gallery {
 	--slg-size: 48px;
 	--slg-gap: 16px;
@@ -12,9 +5,6 @@
 	--slg-current-gap: var(--slg-gap);
 
 	box-sizing: border-box;
-
-	// Contain the list's negative margin: flow-root stops it collapsing into
-	// the block's own margin, and the clip keeps it from widening the page.
 	display: flow-root;
 	overflow-x: clip;
 
@@ -25,8 +15,6 @@
 }
 
 .wp-block-simple-logo-gallery__list {
-	// The logos are inline boxes so that `text-wrap: balance` can even out the
-	// rows when they wrap, instead of leaving one logo alone on the last row.
 	display: block;
 	margin: calc(var(--slg-current-gap) / -2);
 	padding: 0;
@@ -89,7 +77,6 @@
 	border-radius: 0;
 }
 
-// A logo that hasn't been measured yet: same height as its neighbours.
 .wp-block-simple-logo-gallery__item.is-unmeasured {
 	width: auto;
 
@@ -107,7 +94,6 @@
 	}
 }
 
-// "Keep on one row": the logos shrink together instead of wrapping.
 .wp-block-simple-logo-gallery-logo-gallery.is-single-row {
 	overflow-x: visible;
 
@@ -140,16 +126,6 @@
 	}
 }
 
-// Marquee: the logos scroll in a loop.
-
-// PHP prints the list several times inside a track that is two identical
-// halves wide. Moving the track left by one half lands it exactly where it
-// started, so the loop has no seam. Only the first list is announced; the
-// copies are hidden from assistive technology.
-
-// Constant motion, so the timing is linear. Everything here sits behind the
-// reduced-motion query: a visitor who asks for less motion gets the first
-// list in the wrapping layout, and the copies stay hidden.
 .wp-block-simple-logo-gallery-logo-gallery .wp-block-simple-logo-gallery__list[aria-hidden="true"] {
 	display: none;
 }
@@ -160,18 +136,12 @@
 		--slg-fade: calc(var(--slg-current-size) * 1.5);
 
 		container-type: inline-size;
-
-		// Logos fade in and out at the edges instead of being cut off.
-		// `no-clip` keeps a logo nudged past the top or bottom edge visible.
 		mask-image: linear-gradient(to right, transparent, #000 var(--slg-fade), #000 calc(100% - var(--slg-fade)), transparent);
 		mask-clip: no-clip;
 
 		.wp-block-simple-logo-gallery__track {
 			display: flex;
 			width: max-content;
-
-			// The loop runs left to right in the markup whatever the page's
-			// direction.
 			direction: ltr;
 			animation: slg-marquee var(--slg-marquee-duration, 30s) linear infinite;
 		}
@@ -180,7 +150,6 @@
 			animation-direction: reverse;
 		}
 
-		// A logo a visitor is tabbing to should not move away from them.
 		&:focus-within .wp-block-simple-logo-gallery__track {
 			animation-play-state: paused;
 		}
@@ -201,9 +170,6 @@
 			align-items: center;
 			justify-content: space-around;
 			box-sizing: border-box;
-
-			// Half the track is never narrower than the block, so a short
-			// list of logos still fills the row.
 			min-width: calc(100cqi / var(--slg-marquee-repeat, 1));
 			margin: 0;
 			padding-inline-end: var(--slg-current-gap);

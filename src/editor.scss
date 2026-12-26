@@ -1,6 +1,3 @@
-// Editor-only styles for the Simple Logo Gallery block.
-
-// Themes space blocks out with margins; the logos set their own.
 .wp-block-simple-logo-gallery-logo-gallery .wp-block-simple-logo-gallery__item {
 	margin: calc(var(--slg-current-gap) / 2);
 }
@@ -9,7 +6,6 @@
 	margin: 0;
 }
 
-// The editor outlines the selected logo, which the clip would cut off.
 .wp-block-simple-logo-gallery-logo-gallery {
 	overflow-x: visible;
 }
