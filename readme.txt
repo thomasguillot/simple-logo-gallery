@@ -18,7 +18,7 @@ Simple Logo Gallery fixes that. Pick your logos from the Media Library and the b
 
 * **No front-end JavaScript.** The block measures your logos once, in the editor. Visitors get plain images and a small stylesheet.
 * **Works on every screen.** Logos wrap onto evenly filled rows, or shrink together to stay on one row. Set a separate size for small screens.
-* **Marquee.** Logos scroll in a seamless loop, at the speed and in the direction you choose. Visitors can stop it with a "Pause logos" checkbox below the logos, and it pauses while the pointer is over the logos. Visitors who ask for reduced motion get the wrapping row instead.
+* **Marquee.** Logos scroll in a seamless loop, at the speed and in the direction you choose. Visitors can stop and start it with a pause button below the logos, which you can hide, and it pauses while the pointer is over the logos. Visitors who ask for reduced motion get the wrapping row instead.
 * **Simple controls.** Size, spacing and alignment. Each logo is its own block: move, replace, link or remove it right in the editor, like images in the core Gallery block.
 * **Alt text from the Media Library.** It stays up to date when you change it there.
 * **Coming from a Gallery?** Turn a core Gallery block, or several Image blocks, into a logo gallery from the block's toolbar, and back into a Gallery.
@@ -69,7 +69,11 @@ One small stylesheet, and it loads only on pages that use the block. There is no
 
 = Does the marquee need JavaScript? =
 
-No. It is a CSS animation. Visitors can stop it with the "Pause logos" checkbox below the logos, which works by touch, mouse and keyboard. The logos stay paused until the checkbox is cleared or the page is loaded again. They also pause while the pointer is over them, but not over the checkbox. When someone tabs to a linked logo, the scrolling stops and that logo is brought into view. Visitors whose device asks for reduced motion get the normal wrapping row instead, without the checkbox.
+No. It is a CSS animation. Visitors can stop it with the pause button below the logos, which works by touch, mouse and keyboard. It then becomes a play button, and the logos stay paused until it is used or the page is loaded again. They also pause while the pointer is over them, but not over the button. When someone tabs to a linked logo, the scrolling stops and that logo is brought into view. Visitors whose device asks for reduced motion get the normal wrapping row instead, without the button.
+
+= Can I hide the pause button? =
+
+Yes. Turn off "Show pause button" in the block's settings. Visitors need a way to stop moving content, so leave it on unless your page offers another. The button follows the alignment you choose in the block's toolbar.
 
 = Can each logo link somewhere? =
 
@@ -83,6 +87,12 @@ Yes. Select a logo and use the link button in its toolbar. The gallery's setting
 4. On a phone, logos wrap onto evenly filled rows.
 
 == Changelog ==
+
+= 1.5.0 =
+
+* Replace the marquee's "Pause logos" checkbox with a pause button that becomes a play button
+* Add a setting to hide the pause button
+* Line the pause button up with the logos' alignment, which a marquee now has in its toolbar too
 
 = 1.4.0 =
 
