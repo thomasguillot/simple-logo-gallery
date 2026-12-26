@@ -99,7 +99,7 @@
 	.wp-block-simple-logo-gallery__list {
 		display: flex;
 		flex-wrap: nowrap;
-		gap: var(--slg-current-gap);
+		gap: min(var(--slg-current-gap), calc(50% / var(--slg-count, 1)));
 		align-items: center;
 		justify-content: center;
 		margin: 0;
