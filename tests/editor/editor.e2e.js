@@ -401,6 +401,65 @@ test( 'a core Gallery becomes a logo gallery and back', async ( { page } ) => {
 	} );
 } );
 
+test( 'a Gallery made from logos has the alt texts of the Media Library', async ( {
+	page,
+} ) => {
+	const size = { w: 1, h: 1 };
+	const added = await upload( page, wide );
+	const changed = { ...( await upload( page, square ) ), alt: 'Old' };
+	const own = { ...( await upload( page, square ) ), alt: 'Own' };
+	const setAlt = ( id, text ) =>
+		page.evaluate(
+			( [ item, altText ] ) =>
+				window.wp.apiFetch( {
+					path: `/wp/v2/media/${ item }`,
+					method: 'POST',
+					data: { alt_text: altText },
+				} ),
+			[ id, text ]
+		);
+	const getItem = ( id ) =>
+		page.evaluate(
+			( item ) =>
+				window.wp.data
+					.select( 'core' )
+					.getEntityRecord( 'postType', 'attachment', item, {
+						context: 'view',
+					} )?.alt_text,
+			id
+		);
+	await setAlt( added.id, 'Before' );
+	await openPost(
+		page,
+		block(
+			GALLERY,
+			{},
+			[ added, changed, own ]
+				.map( ( logo ) => block( LOGO, { ...logo, ...size } ) )
+				.join( '' )
+		)
+	);
+	await expect.poll( () => getItem( added.id ) ).toBe( 'Before' );
+
+	// The media window saves an alt text without telling the editor.
+	await setAlt( added.id, 'Added' );
+	await setAlt( changed.id, 'Changed' );
+	await selectFirst( page, GALLERY );
+	await expect.poll( () => getItem( added.id ) ).toBe( 'Added' );
+	expect(
+		await page.evaluate( ( name ) => {
+			const { getBlock, getBlocksByName } =
+				window.wp.data.select( 'core/block-editor' );
+			return window.wp.blocks
+				.switchToBlockType(
+					getBlock( getBlocksByName( name )[ 0 ] ),
+					'core/gallery'
+				)[ 0 ]
+				.innerBlocks.map( ( { attributes } ) => attributes.alt );
+		}, GALLERY )
+	).toEqual( [ 'Added', 'Changed', 'Own' ] );
+} );
+
 test( 'a logo says which alt text it has', async ( { page } ) => {
 	const logo = { ...( await upload( page, wide ) ), w: 3, h: 1 };
 	const outside = {
