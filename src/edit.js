@@ -68,7 +68,7 @@ const LAYOUT_HELP = {
 		'simple-logo-gallery'
 	),
 	marquee: __(
-		'Logos scroll in a loop on the site, and pause under the pointer. They stay still here so you can edit them, and for visitors who ask for reduced motion.',
+		'Logos scroll in a loop on the site. Visitors can pause them with a control below the logos, or by pointing at them. They stay still here so you can edit them, and for visitors who ask for reduced motion.',
 		'simple-logo-gallery'
 	),
 };
@@ -303,7 +303,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							<RangeControl
 								label={ __( 'Speed', 'simple-logo-gallery' ) }
 								help={ __(
-									'Pixels per second.',
+									'About this many pixels per second.',
 									'simple-logo-gallery'
 								) }
 								value={ clampNumber(
