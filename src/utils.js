@@ -253,8 +253,21 @@ export function logoFromMedia( item ) {
 }
 
 /**
- * Build the list of logos from a Media Library selection, keeping the link
- * and measurement of logos that were already in the block.
+ * Whether two sets of attributes stand for the same logo. The file behind an
+ * attachment can change, so its URL only counts when an ID is missing.
+ *
+ * @param {Object} a
+ * @param {Object} b
+ * @return {boolean} True when they are the same logo.
+ */
+export function isSameLogo( a, b ) {
+	return a.id && b.id ? a.id === b.id : a.url === b.url;
+}
+
+/**
+ * Build the list of logos from a Media Library selection. Logos already in the
+ * block keep their link, and their measurement when the file is the same. The
+ * Media Library can't return logos without an attachment, so those stay, first.
  *
  * @param {Array|Object} media    Selected media item or items.
  * @param {Array}        existing Attributes of the current logos.
@@ -262,24 +275,27 @@ export function logoFromMedia( item ) {
  */
 export function logosFromMedia( media, existing = [] ) {
 	const items = Array.isArray( media ) ? media : [ media ];
-	const known = new Map(
-		( existing || [] )
-			.filter( ( logo ) => logo && logo.url )
-			.map( ( logo ) => [ `${ logo.id || '' }|${ logo.url }`, logo ] )
+	const selected = items.map( logoFromMedia ).filter( Boolean );
+	const current = ( existing || [] ).filter( ( logo ) => logo?.url );
+	const unattached = current.filter(
+		( logo ) =>
+			! logo.id && ! selected.some( ( item ) => isSameLogo( item, logo ) )
 	);
 
-	return items
-		.map( ( item ) => {
-			const logo = logoFromMedia( item );
-			if ( ! logo ) {
-				return null;
+	return [
+		...unattached,
+		...selected.map( ( logo ) => {
+			const previous = current.find( ( item ) =>
+				isSameLogo( item, logo )
+			);
+			const kept = { ...previous };
+			if ( previous && previous.url !== logo.url ) {
+				delete kept.w;
+				delete kept.h;
+				delete kept.crop;
+				delete kept.dy;
 			}
-			const previous = known.get( `${ logo.id || '' }|${ logo.url }` );
-			return {
-				...previous,
-				...logo,
-				alt: logo.alt || previous?.alt || '',
-			};
-		} )
-		.filter( Boolean );
+			return { ...kept, ...logo, alt: logo.alt || kept.alt || '' };
+		} ),
+	];
 }

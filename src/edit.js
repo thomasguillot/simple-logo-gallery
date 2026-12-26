@@ -150,8 +150,6 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		}
 	);
 
-	// The Media Library returns the whole selection, in order. Logos that
-	// were already in the block keep their link and measurement.
 	const onSelectMedia = ( media ) => {
 		if ( ! media ) {
 			return;
