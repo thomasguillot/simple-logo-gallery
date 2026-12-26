@@ -28,15 +28,16 @@ import {
 	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
 	__experimentalToggleGroupControlOption as ToggleGroupControlOption,
 } from '@wordpress/components';
-import { useDispatch, useSelect } from '@wordpress/data';
+import { useDispatch, useRegistry, useSelect } from '@wordpress/data';
 import { useEffect, useState } from '@wordpress/element';
-import { __, sprintf } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import { store as noticesStore } from '@wordpress/notices';
 
 /**
  * Internal dependencies
  */
 import icon from './icon';
+import { measureLogos } from './measure';
 import { useAutomaticChange } from './use-automatic-change';
 import {
 	GAP,
@@ -93,6 +94,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	const [ pendingUploads, setPendingUploads ] = useState( 0 );
 	const { replaceInnerBlocks, updateBlockAttributes } =
 		useDispatch( blockEditorStore );
+	const registry = useRegistry();
 	const changeAutomatically = useAutomaticChange( clientId );
 
 	// Version 1 kept the logos in an attribute. Turn them into inner blocks
@@ -186,11 +188,47 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		createErrorNotice( error?.message || error, { type: 'snackbar' } );
 	};
 
-	const measureAgain = () =>
-		updateBlockAttributes(
-			logoBlocks.map( ( block ) => block.clientId ),
-			{ w: undefined, h: undefined, crop: undefined, dy: undefined }
+	const measureAgain = async () => {
+		const results = await measureLogos(
+			logoBlocks.map( ( block ) => block.attributes.url )
 		);
+		// Logos can be replaced or removed while they are measured.
+		const blocks = getBlocks( clientId ).filter( ( block ) =>
+			results.has( block.attributes.url )
+		);
+
+		registry.batch( () => {
+			blocks.forEach( ( block ) => {
+				const metrics = results.get( block.attributes.url );
+				if ( metrics ) {
+					updateBlockAttributes( block.clientId, {
+						crop: undefined,
+						dy: undefined,
+						...metrics,
+					} );
+				}
+			} );
+		} );
+
+		const failures = blocks.filter(
+			( block ) => ! results.get( block.attributes.url )
+		).length;
+		if ( failures ) {
+			createErrorNotice(
+				sprintf(
+					/* translators: %d: number of logos. */
+					_n(
+						'%d logo could not be measured. Its size has not changed.',
+						'%d logos could not be measured. Their sizes have not changed.',
+						failures,
+						'simple-logo-gallery'
+					),
+					failures
+				),
+				{ type: 'snackbar' }
+			);
+		}
+	};
 
 	if ( ! hasLogos ) {
 		return (
