@@ -1,6 +1,6 @@
 === Simple Logo Gallery ===
 Contributors: thomasguillot
-Tags: logo, logos, block, gallery, clients
+Tags: logo, gallery, clients, marquee, block
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.3
@@ -14,13 +14,14 @@ A block that shows a row of logos sized to look balanced next to each other.
 
 Put a wide wordmark next to a square badge and one of them always looks wrong. Give them the same height and the wordmark shouts; give them the same width and the badge does.
 
-Simple Logo Gallery fixes that. Pick your logos from the Media Library and the block sizes each one by its shape and how much ink it has, trims the empty space around the artwork, and lines them up on their visual center. The result is a row where no logo looks bigger than its neighbors.
+Simple Logo Gallery fixes that. Pick your logos from the Media Library and the block sizes each one by its shape and how much ink it has, trims the transparent space around the artwork, and lines them up on their visual center. The result is a row that reads as even.
 
 * **No front-end JavaScript.** The block measures your logos once, in the editor. Visitors get plain images and a small stylesheet.
 * **Works on every screen.** Logos wrap onto evenly filled rows, or shrink together to stay on one row. Set a separate size for small screens.
-* **Marquee.** Or let the logos scroll in a seamless loop, at the speed and in the direction you choose. Visitors can stop it with a "Pause logos" checkbox below the logos, and it pauses while the pointer is over the logos. Visitors who ask for reduced motion get the wrapping row instead.
+* **Marquee.** Logos scroll in a seamless loop, at the speed and in the direction you choose. Visitors can stop it with a "Pause logos" checkbox below the logos, and it pauses while the pointer is over the logos. Visitors who ask for reduced motion get the wrapping row instead.
 * **Simple controls.** Size, spacing and alignment. Each logo is its own block: move, replace, link or remove it right in the editor, like images in the core Gallery block.
-* **Accessible.** Alt text comes from the Media Library, and stays up to date when you change it there.
+* **Alt text from the Media Library.** It stays up to date when you change it there.
+* **Coming from a Gallery?** Turn a core Gallery block, or several Image blocks, into a logo gallery from the block's toolbar, and back into a Gallery.
 * **Fits your theme.** Supports wide and full alignment, margin and padding, and duotone filters, so a set of mixed-color logos can share one look.
 
 The sizing uses [logo-soup](https://github.com/sanity-labs/logo-soup) by Sanity, which is bundled with the plugin under the MIT license and runs in your browser while you edit. The plugin makes no requests to any outside service.
@@ -40,11 +41,23 @@ The block's JavaScript and CSS are built with `@wordpress/scripts`. The source, 
 
 = Which image formats work best? =
 
-A PNG with a transparent background. SVG looks sharp too, but WordPress blocks SVG uploads unless you add a plugin that allows them. Logos on a solid background work too: the block detects the background color and measures the artwork inside it.
+A PNG with a transparent background. SVG looks sharp too, but WordPress blocks SVG uploads unless you add a plugin that allows them.
+
+= What happens to a logo on a solid background, such as a JPG? =
+
+The block shows the whole picture, background included, and sizes it by the artwork inside. On a page of the same color you only see the logo. On any other color you see a box around it, so use a transparent PNG there.
+
+= My logos are dark and so is my section. =
+
+Open Styles, choose Duotone and set both colors to white. It works on single-color logos with a transparent background.
+
+= I already have a Gallery of logos. Do I need to start again? =
+
+No. Select the Gallery, or several Image blocks, click the block's icon in the toolbar and choose Simple Logo Gallery. The order, links and alt text stay. Where an image has another alt text in the Media Library, your site shows that one. Captions do not move along. The same menu turns the logos back into a Gallery.
 
 = Why do my logos wrap onto two rows? =
 
-The row is as wide as your content area. When the logos don't fit, they wrap, and the rows are filled evenly so one logo is never left on its own. To give them more room, set the block to wide or full width, reduce the size or spacing, or set the layout to "One row" to make the logos shrink instead of wrapping, or to "Marquee" to scroll them.
+The row is as wide as your content area. When the logos don't fit, they wrap, and the rows are filled evenly so one logo is never left on its own. To give them more room, set the block to wide or full width, reduce the size or spacing, or set the layout to "One row" to make the logos shrink instead of wrapping, or to "Marquee" to scroll them. "One row" is best with a few logos: many logos in a narrow column get very small.
 
 = I replaced a logo's file and it looks the wrong size. =
 
@@ -53,10 +66,6 @@ Sizes are measured when a logo is added. Select the block, open the Logos panel 
 = Does it load anything on the front end? =
 
 One small stylesheet, and it loads only on pages that use the block. There is no JavaScript.
-
-= I'm updating from 1.0. Do I need to do anything? =
-
-No. Existing blocks keep working. They get the full sizing, including trimming and visual centering, the next time you save the post in the editor.
 
 = Does the marquee need JavaScript? =
 
