@@ -6,7 +6,15 @@
 	"title": "Simple Logo Gallery",
 	"category": "media",
 	"description": "Show a row of logos sized to look balanced next to each other.",
-	"keywords": [ "logo", "logos", "partners", "clients", "sponsors" ],
+	"keywords": [
+		"logo",
+		"logos",
+		"partners",
+		"clients",
+		"sponsors",
+		"marquee",
+		"carousel"
+	],
 	"textdomain": "simple-logo-gallery",
 	"attributes": {
 		"logos": {
