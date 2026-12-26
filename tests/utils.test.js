@@ -182,12 +182,34 @@ describe( 'logosFromMedia', () => {
 		] );
 	} );
 
-	it( 'drops the measurement when the file behind an ID changed', () => {
+	it( 'keeps the link but not the measurement when the file behind an ID changed', () => {
+		const href = 'https://a.test';
 		const next = logosFromMedia(
 			[ { id: 1, url: 'a-v2.png', alt: 'A' } ],
-			[ { id: 1, url: 'a.png', alt: 'A', w: 2, h: 0.5 } ]
+			[ { id: 1, url: 'a.png', alt: 'A', href, w: 2, h: 0.5 } ]
 		);
-		expect( next ).toEqual( [ { id: 1, url: 'a-v2.png', alt: 'A' } ] );
+		expect( next ).toEqual( [
+			{ id: 1, url: 'a-v2.png', alt: 'A', href },
+		] );
+	} );
+
+	it( 'keeps logos the Media Library cannot return, ahead of the selection', () => {
+		const next = logosFromMedia(
+			[
+				{ id: 1, url: 'a.png', alt: 'A' },
+				{ id: 2, url: 'b.png', alt: 'B' },
+			],
+			[
+				{ url: 'c.png', alt: 'C', href: 'https://c.test' },
+				{ id: 3, url: 'd.png', alt: 'D' },
+				{ url: 'b.png', alt: 'B', href: 'https://b.test' },
+			]
+		);
+		expect( next ).toEqual( [
+			{ url: 'c.png', alt: 'C', href: 'https://c.test' },
+			{ id: 1, url: 'a.png', alt: 'A' },
+			{ id: 2, url: 'b.png', alt: 'B', href: 'https://b.test' },
+		] );
 	} );
 
 	it( 'accepts a single item and REST-shaped media, and skips empties', () => {
