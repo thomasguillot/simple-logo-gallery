@@ -40,6 +40,7 @@ import { store as noticesStore } from '@wordpress/notices';
  */
 import icon from './icon';
 import { measureLogos } from './measure';
+import { loadMedia } from './media';
 import { useAutomaticChange } from './use-automatic-change';
 import {
 	GAP,
@@ -74,7 +75,12 @@ const LAYOUT_HELP = {
 const toBlocks = ( logos ) =>
 	logos.map( ( logo ) => createBlock( LOGO_BLOCK, logo ) );
 
-export default function Edit( { attributes, setAttributes, clientId } ) {
+export default function Edit( {
+	attributes,
+	setAttributes,
+	clientId,
+	isSelected,
+} ) {
 	const {
 		logos: legacyLogos,
 		gap: gapAttr,
@@ -126,6 +132,21 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		// Runs once per legacy block: clearing the attribute ends it.
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [ hasLegacyLogos ] );
+
+	// A Gallery made from the logos takes their alt texts from the Media
+	// Library, as the site does, and a transform cannot wait for them to load.
+	const refreshMedia = () =>
+		loadMedia(
+			registry,
+			logoBlocks.map( ( { attributes: { id } } ) => id ).filter( Boolean )
+		);
+	const mediaKey = JSON.stringify(
+		logoBlocks.map( ( { attributes: { id, alt } } ) => [ id, alt ] )
+	);
+	useEffect( () => {
+		refreshMedia();
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [ isSelected, mediaKey ] );
 
 	const gap = clampNumber( gapAttr, GAP );
 	const baseSize = clampNumber( baseSizeAttr, SIZE );
@@ -328,6 +349,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					<MediaUploadCheck>
 						<MediaUpload
 							onSelect={ onSelectMedia }
+							onClose={ refreshMedia }
 							allowedTypes={ [ 'image' ] }
 							multiple
 							gallery
