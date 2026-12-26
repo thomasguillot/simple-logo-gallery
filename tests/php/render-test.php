@@ -210,6 +210,31 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Browsers pick a file for the largest size the whole image has, which counts
+	 * the part a crop hides and a gallery that is larger on small screens.
+	 */
+	public function test_image_sizes_cover_the_crop_and_small_screens() {
+		$id   = $this->create_image( '2026/01/a.png' );
+		$html = $this->render(
+			array(
+				array(
+					'id'   => $id,
+					'url'  => 'https://example.org/wp-content/uploads/2026/01/a.png',
+					'w'    => 2,
+					'h'    => 0.5,
+					'crop' => array( 0.1, 0.1, 0.8, 0.8 ),
+				),
+			),
+			array(
+				'baseSize'       => 48,
+				'baseSizeMobile' => 80,
+			)
+		);
+
+		$this->assertSame( array( '200px' ), $this->attributes_of( $html, 'wp-block-simple-logo-gallery__image', 'sizes' ) );
+	}
+
+	/**
 	 * An attachment stands in for the saved image when both files have the same
 	 * name, whatever its folder, host, size or format.
 	 *
