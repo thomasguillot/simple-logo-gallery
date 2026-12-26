@@ -737,6 +737,8 @@ test( 'the pause button stops the marquee and turns into a play button', async (
 	await page.keyboard.press( 'Space' );
 	await expect( checkbox ).toBeChecked();
 	await expect( label ).toHaveCSS( 'outline-style', 'solid' );
+	// Outside the button, the edge of the screen can cut the ring off.
+	await expect( label ).toHaveCSS( 'outline-offset', '-2px' );
 	await expect( pauseIcon ).toBeHidden();
 	await expect( playIcon ).toBeVisible();
 	await expectState( first, 'paused' );
