@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Register the block.
  */
-function simple_logo_gallery_register_block() {
+function simple_logo_gallery_register_block(): void {
 	register_block_type(
 		__DIR__ . '/build',
 		array(
@@ -46,7 +46,7 @@ add_action( 'init', 'simple_logo_gallery_register_block' );
  * @param float $fallback Value used when the attribute is not a number.
  * @return float
  */
-function simple_logo_gallery_clamp( $value, $min, $max, $fallback ) {
+function simple_logo_gallery_clamp( $value, float $min, float $max, float $fallback ): float {
 	if ( ! is_numeric( $value ) ) {
 		return $fallback;
 	}
@@ -61,8 +61,8 @@ function simple_logo_gallery_clamp( $value, $min, $max, $fallback ) {
  * @param int   $decimals Decimals to keep.
  * @return string
  */
-function simple_logo_gallery_css_number( $value, $decimals = 4 ) {
-	$number = number_format( (float) $value, $decimals, '.', '' );
+function simple_logo_gallery_css_number( float $value, int $decimals = 4 ): string {
+	$number = number_format( $value, $decimals, '.', '' );
 	if ( false !== strpos( $number, '.' ) ) {
 		$number = rtrim( rtrim( $number, '0' ), '.' );
 	}
@@ -87,7 +87,7 @@ function simple_logo_gallery_css_number( $value, $decimals = 4 ) {
  *     @type float      $dy   Vertical nudge as a fraction of the height.
  * }
  */
-function simple_logo_gallery_get_metrics( $logo, $attachment_id ) {
+function simple_logo_gallery_get_metrics( array $logo, int $attachment_id ): ?array {
 	$w = isset( $logo['w'] ) && is_numeric( $logo['w'] ) ? (float) $logo['w'] : 0;
 	$h = isset( $logo['h'] ) && is_numeric( $logo['h'] ) ? (float) $logo['h'] : 0;
 
@@ -138,11 +138,11 @@ function simple_logo_gallery_get_metrics( $logo, $attachment_id ) {
  * Logos are inner blocks. A block last saved with version 1 has none and
  * keeps its logos in the `logos` attribute instead.
  *
- * @param array    $attributes Block attributes.
- * @param WP_Block $block      Block instance.
+ * @param array         $attributes Block attributes.
+ * @param WP_Block|null $block      Block instance.
  * @return array[] Parsed logo blocks.
  */
-function simple_logo_gallery_get_logos( $attributes, $block ) {
+function simple_logo_gallery_get_logos( array $attributes, ?WP_Block $block ): array {
 	$logos = array();
 
 	if ( $block instanceof WP_Block ) {
@@ -172,12 +172,12 @@ function simple_logo_gallery_get_logos( $attributes, $block ) {
  * no JavaScript. The markup mirrors the editor's, in src/edit.js and
  * src/logo/edit.js; keep them in step.
  *
- * @param array    $attributes Block attributes.
- * @param string   $content    Saved content (unused).
- * @param WP_Block $block      Block instance.
+ * @param array         $attributes Block attributes.
+ * @param string        $content    Saved content (unused).
+ * @param WP_Block|null $block      Block instance.
  * @return string Block markup, or an empty string when there are no logos.
  */
-function simple_logo_gallery_render( $attributes, $content, $block ) {
+function simple_logo_gallery_render( array $attributes, string $content = '', ?WP_Block $block = null ): string {
 	$logos  = simple_logo_gallery_get_logos( $attributes, $block );
 	$items  = '';
 	$copies = '';
