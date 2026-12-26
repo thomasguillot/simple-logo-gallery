@@ -283,7 +283,6 @@ function simple_logo_gallery_render( $attributes, $content, $block ) {
 			$copies .= sprintf( $item_format, esc_attr( $item_class ), $item_style, $copy );
 
 			$width_units += $metrics ? $metrics['w'] : 1.5;
-			++$count;
 		}
 
 		if ( $href ) {
@@ -297,6 +296,7 @@ function simple_logo_gallery_render( $attributes, $content, $block ) {
 
 		// No whitespace between items: they are inline boxes.
 		$items .= sprintf( $item_format, esc_attr( $item_class ), $item_style, $image );
+		++$count;
 	}
 
 	if ( '' === $items ) {
@@ -306,9 +306,10 @@ function simple_logo_gallery_render( $attributes, $content, $block ) {
 	$size  = simple_logo_gallery_clamp( isset( $attributes['baseSize'] ) ? $attributes['baseSize'] : null, 8, 256, 48 );
 	$gap   = simple_logo_gallery_clamp( isset( $attributes['gap'] ) ? $attributes['gap'] : null, 0, 128, 16 );
 	$style = sprintf(
-		'--slg-size:%spx;--slg-gap:%spx;',
+		'--slg-size:%spx;--slg-gap:%spx;--slg-count:%d;',
 		simple_logo_gallery_css_number( $size, 1 ),
-		simple_logo_gallery_css_number( $gap, 1 )
+		simple_logo_gallery_css_number( $gap, 1 ),
+		$count
 	);
 
 	if ( isset( $attributes['baseSizeMobile'] ) && is_numeric( $attributes['baseSizeMobile'] ) ) {
