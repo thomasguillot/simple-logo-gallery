@@ -7,6 +7,12 @@
 export const REFERENCE_SIZE = 1000;
 
 /**
+ * Largest size of a logo shown with its solid background. A file with wide
+ * margins around a small logo would push the other logos away.
+ */
+const MAX_PICTURE = { w: 6, h: 3 };
+
+/**
  * Round to a fixed number of decimals, dropping trailing zeros.
  *
  * @param {number} value
@@ -36,14 +42,45 @@ export function metricsFromDimensions( width, height ) {
 }
 
 /**
+ * Whether an image has a solid background: at most a tenth of the pixels along
+ * its edges are transparent. logo-soup decides the same way, but doesn't report
+ * it.
+ *
+ * @param {Uint8ClampedArray} data   Pixels as red, green, blue and alpha.
+ * @param {number}            width
+ * @param {number}            height
+ * @return {boolean} True when the background is part of the picture.
+ */
+export function hasSolidEdges( data, width, height ) {
+	let edge = 0;
+	let transparent = 0;
+	for ( let y = 0; y < height; y++ ) {
+		for ( let x = 0; x < width; x++ ) {
+			if ( x && y && x < width - 1 && y < height - 1 ) {
+				continue;
+			}
+			edge++;
+			if ( data[ ( y * width + x ) * 4 + 3 ] < 128 ) {
+				transparent++;
+			}
+		}
+	}
+	return edge > 0 && transparent <= edge * 0.1;
+}
+
+/**
  * Turn a logo-soup result, measured at REFERENCE_SIZE, into the numbers the
  * block stores: size multipliers, an optional crop box and an optional
  * vertical nudge that lines logos up on their visual center.
  *
- * @param {Object} normalized A NormalizedLogo from the logo-soup library.
+ * A logo on a solid background is shown whole, because a crop would cut the
+ * background off right at the artwork. Its size still comes from the artwork.
+ *
+ * @param {Object}  normalized A NormalizedLogo from the logo-soup library.
+ * @param {boolean} isSolid    Whether the logo has a solid background.
  * @return {Object|null} `{ w, h, crop?, dy? }`, or null when unusable.
  */
-export function metricsFromNormalized( normalized ) {
+export function metricsFromNormalized( normalized, isSolid = false ) {
 	if (
 		! normalized ||
 		! ( normalized.normalizedWidth > 0 ) ||
@@ -61,6 +98,17 @@ export function metricsFromNormalized( normalized ) {
 		normalized;
 
 	if ( contentBox && originalWidth > 0 && originalHeight > 0 ) {
+		if ( isSolid && contentBox.width > 0 && contentBox.height > 0 ) {
+			const w = ( metrics.w * originalWidth ) / contentBox.width;
+			const h = ( metrics.h * originalHeight ) / contentBox.height;
+			const scale = Math.min(
+				1,
+				Math.max( MAX_PICTURE.w, metrics.w ) / w,
+				Math.max( MAX_PICTURE.h, metrics.h ) / h
+			);
+			return { w: round( w * scale ), h: round( h * scale ) };
+		}
+
 		const crop = [
 			contentBox.x / originalWidth,
 			contentBox.y / originalHeight,

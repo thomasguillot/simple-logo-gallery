@@ -8,6 +8,7 @@ import { createLogoSoup } from '@sanity-labs/logo-soup';
  */
 import {
 	REFERENCE_SIZE,
+	hasSolidEdges,
 	metricsFromDimensions,
 	metricsFromNormalized,
 } from './metrics';
@@ -32,6 +33,43 @@ function measureDimensionsOnly( url ) {
 }
 
 /**
+ * Look for a solid background. logo-soup has already read the pixels of the
+ * image, so the canvas can read them too.
+ *
+ * @param {string} url
+ * @return {Promise<boolean>} True when the image has a solid background.
+ */
+function hasSolidBackground( url ) {
+	return new Promise( ( resolve ) => {
+		const img = new window.Image();
+		img.crossOrigin = 'anonymous';
+		img.onload = () => {
+			const { naturalWidth, naturalHeight } = img;
+			const scale = Math.min(
+				1,
+				Math.sqrt( 2048 / ( naturalWidth * naturalHeight ) )
+			);
+			const canvas = document.createElement( 'canvas' );
+			canvas.width = Math.max( 1, Math.round( naturalWidth * scale ) );
+			canvas.height = Math.max( 1, Math.round( naturalHeight * scale ) );
+			const { width, height } = canvas;
+			const context = canvas.getContext( '2d' );
+			context.imageSmoothingQuality = 'high';
+			context.drawImage( img, 0, 0, width, height );
+			resolve(
+				hasSolidEdges(
+					context.getImageData( 0, 0, width, height ).data,
+					width,
+					height
+				)
+			);
+		};
+		img.onerror = () => resolve( false );
+		img.src = url;
+	} );
+}
+
+/**
  * Measure logos with logo-soup.
  *
  * @param {string[]} urls Image URLs.
@@ -48,17 +86,24 @@ export function measureLogos( urls ) {
 	return new Promise( ( resolve ) => {
 		const engine = createLogoSoup();
 
-		engine.subscribe( () => {
+		engine.subscribe( async () => {
 			const state = engine.getSnapshot();
 			if ( state.status !== 'ready' && state.status !== 'error' ) {
 				return;
 			}
 
-			const results = new Map();
-			state.normalizedLogos.forEach( ( logo ) => {
-				results.set( logo.src, metricsFromNormalized( logo ) );
-			} );
 			engine.destroy();
+			const results = new Map(
+				await Promise.all(
+					state.normalizedLogos.map( async ( logo ) => [
+						logo.src,
+						metricsFromNormalized(
+							logo,
+							await hasSolidBackground( logo.src )
+						),
+					] )
+				)
+			);
 
 			const missing = unique.filter( ( url ) => ! results.get( url ) );
 			Promise.all( missing.map( measureDimensionsOnly ) ).then(

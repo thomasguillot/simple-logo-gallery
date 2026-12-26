@@ -17,7 +17,11 @@ import {
 	isMeasured,
 	logosFromMedia,
 } from '../src/utils';
-import { metricsFromDimensions, metricsFromNormalized } from '../src/metrics';
+import {
+	hasSolidEdges,
+	metricsFromDimensions,
+	metricsFromNormalized,
+} from '../src/metrics';
 import sizing from './fixtures/sizing.json';
 
 const toCSS = ( style ) =>
@@ -92,11 +96,58 @@ describe( 'metricsFromNormalized', () => {
 		expect( metrics ).toEqual( { w: 2, h: 0.5 } );
 	} );
 
+	it( 'shows a logo on a solid background whole, sized by its artwork', () => {
+		const { w, h, ...rest } = metricsFromNormalized( normalized, true );
+		expect( rest ).toEqual( {} );
+		expect( w * 0.8 ).toBeCloseTo( 2 );
+		expect( h * 0.4 ).toBeCloseTo( 0.5 );
+	} );
+
+	it( 'limits a solid background with wide margins, in proportion', () => {
+		const { w, h } = metricsFromNormalized(
+			{
+				...normalized,
+				originalWidth: 800,
+				originalHeight: 800,
+				contentBox: { x: 360, y: 390, width: 80, height: 20 },
+			},
+			true
+		);
+		expect( { w, h } ).toEqual( { w: 3, h: 3 } );
+	} );
+
 	it( 'returns null for an unusable result', () => {
 		expect( metricsFromNormalized( null ) ).toBeNull();
 		expect(
 			metricsFromNormalized( { normalizedWidth: 0, normalizedHeight: 0 } )
 		).toBeNull();
+	} );
+} );
+
+describe( 'hasSolidEdges', () => {
+	const pixels = ( size, isOpaque ) =>
+		Uint8ClampedArray.from( { length: size * size * 4 }, ( _, i ) => {
+			const pixel = Math.floor( i / 4 );
+			return isOpaque( pixel % size, Math.floor( pixel / size ) )
+				? 255
+				: 0;
+		} );
+
+	it( 'tells a background from transparent margins', () => {
+		expect(
+			hasSolidEdges(
+				pixels( 20, () => true ),
+				20,
+				20
+			)
+		).toBe( true );
+		const artwork = ( x, y ) => x > 2 && x < 17 && y > 2 && y < 17;
+		expect( hasSolidEdges( pixels( 20, artwork ), 20, 20 ) ).toBe( false );
+	} );
+
+	it( 'accepts rounded corners', () => {
+		const corners = ( x, y ) => ( x && x < 19 ) || ( y && y < 19 );
+		expect( hasSolidEdges( pixels( 20, corners ), 20, 20 ) ).toBe( true );
 	} );
 } );
 
