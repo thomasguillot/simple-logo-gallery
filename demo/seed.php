@@ -20,7 +20,7 @@ if ( ! defined( 'WP_CLI' ) || ! WP_CLI ) {
 function simple_logo_gallery_demo_prepare_site() {
 	require_once ABSPATH . 'wp-admin/includes/plugin.php';
 
-	$plugin = 'simple-logo-gallery/simple-logo-gallery.php';
+	$plugin  = 'simple-logo-gallery/simple-logo-gallery.php';
 	$avatars = 'simple-local-avatars/simple-local-avatars.php';
 	$others  = array_diff( (array) get_option( 'active_plugins', array() ), array( $plugin, $avatars ) );
 	if ( $others ) {
