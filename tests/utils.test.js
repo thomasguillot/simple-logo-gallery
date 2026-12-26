@@ -13,6 +13,7 @@ import {
 	getImageStyle,
 	getLayout,
 	getItemStyle,
+	getLogoLabel,
 	getWrapperStyle,
 	hasCrop,
 	isMeasured,
@@ -182,6 +183,31 @@ describe( 'getFileName', () => {
 		expect( getFileName( 'logo%C3%A9.png' ) ).toBe( 'logoé' );
 		expect( getFileName( '100%.png' ) ).toBe( '100%' );
 		expect( getFileName( undefined ) ).toBe( '' );
+	} );
+} );
+
+describe( 'getLogoLabel', () => {
+	const context = 'list-view';
+
+	it( 'prefers the name of the block, then its alt text, then its file', () => {
+		const logo = { url: 'https://example.org/quillby-300x75.png' };
+		expect( getLogoLabel( logo, { context } ) ).toBe( 'quillby' );
+		expect( getLogoLabel( { ...logo, alt: 'Quillby' }, { context } ) ).toBe(
+			'Quillby'
+		);
+		expect(
+			getLogoLabel(
+				{ ...logo, alt: 'Quillby', metadata: { name: 'First' } },
+				{ context }
+			)
+		).toBe( 'First' );
+	} );
+
+	it( 'leaves the title of the block to an empty logo and other places', () => {
+		expect( getLogoLabel( {}, { context } ) ).toBeUndefined();
+		expect(
+			getLogoLabel( { alt: 'Quillby' }, { context: 'visual' } )
+		).toBeUndefined();
 	} );
 } );
 

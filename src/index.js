@@ -14,6 +14,7 @@ import Edit from './edit';
 import LogoEdit from './logo/edit';
 import icon from './icon';
 import transforms from './transforms';
+import { getLogoLabel } from './utils';
 import metadata from './block.json';
 import logoMetadata from './logo/block.json';
 
@@ -30,4 +31,7 @@ registerBlockType( logoMetadata.name, {
 	icon: siteLogo,
 	edit: LogoEdit,
 	save: () => null,
+	// The only way to name a block after its content, which core's own blocks
+	// use as well.
+	__experimentalLabel: getLogoLabel,
 } );

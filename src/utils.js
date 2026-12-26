@@ -169,6 +169,23 @@ export function getFileName( url = '' ) {
 }
 
 /**
+ * Name a logo in List View and for screen readers: by the name the author gave
+ * the block, its alt text or its file.
+ *
+ * @param {Object} attributes      Block attributes.
+ * @param {Object} options
+ * @param {string} options.context Where WordPress shows the name.
+ * @return {string|undefined} The name, or undefined for the block's title.
+ */
+export function getLogoLabel( attributes, { context } ) {
+	const name = attributes.alt || getFileName( attributes.url );
+	if ( context === 'list-view' || context === 'breadcrumb' ) {
+		return attributes.metadata?.name || name || undefined;
+	}
+	return context === 'accessibility' ? name : undefined;
+}
+
+/**
  * Whether a Media Library item is the one behind an image. On another site, the
  * saved ID can belong to an unrelated item. PHP makes the same comparison in
  * simple_logo_gallery_get_attachment_id().
