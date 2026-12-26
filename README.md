@@ -2,7 +2,7 @@
 
 A WordPress block that shows a row of logos sized to look balanced next to each other.
 
-Put a wide wordmark next to a square badge and one of them always looks wrong. This block sizes each logo by its shape and how much ink it has, trims the empty space around the artwork, and lines the logos up on their visual center.
+Put a wide wordmark next to a square badge and one of them always looks wrong. This block sizes each logo by its shape and how much ink it has, trims the transparent space around the artwork, and lines the logos up on their visual center.
 
 ![The same eight logos at one height, and in a Simple Logo Gallery block](.wordpress-org/screenshot-1.png)
 
@@ -12,7 +12,8 @@ Put a wide wordmark next to a square badge and one of them always looks wrong. T
 - **Responsive.** Logos wrap onto evenly filled rows, or shrink together to stay on one row. A separate size applies on screens up to 600px wide.
 - **Marquee.** A third layout scrolls the logos in a seamless loop with CSS only. A "Pause logos" checkbox below the logos stops it by touch, mouse or keyboard. It also pauses while the pointer is over the logos, and a logo link that gets keyboard focus is brought into view. It falls back to the wrapping row under `prefers-reduced-motion`.
 - **Simple controls.** Size, spacing and alignment. Each logo is its own block: move, replace, link or remove it right in the editor, like images in the core Gallery block.
-- **Accessible.** Alt text comes from the Media Library and follows changes made there.
+- **Alt text from the Media Library.** It follows changes made there.
+- **Transforms.** A core Gallery or several Image blocks become a logo gallery, and a logo gallery becomes a Gallery.
 - **Theme-friendly.** Wide and full alignment, margin, padding and duotone filters.
 
 ## Install
@@ -35,7 +36,7 @@ A logo on a solid background is shown whole: its size still comes from the artwo
 
 PHP prints each logo as an `<img>` inside a box sized with CSS custom properties (`simple_logo_gallery_render()` in `simple-logo-gallery.php`). Because every size is a multiple of one base size, changing `--slg-size` resizes the whole row, which is all the small-screen media query does.
 
-Each logo stores its attachment ID, its URL and its alt text. PHP prefers the attachment, so a change in the Media Library shows without a new save, but only when the attachment matches the saved URL: the same address, or the same file name once the folder, host, format, size (`-300x75`), `-scaled`, `-rotated` and edit marks are left out. Files that were moved, offloaded, resized, converted or replaced under the same name match. Anything else, such as an ID that belongs to an unrelated image after content was copied from another site, falls back to the saved URL and alt text. A file replaced under a new name has to be chosen again in the editor.
+Each logo stores its attachment ID, its URL and its alt text. PHP prefers the attachment, so a change in the Media Library shows without a new save. The saved alt text counts only when the attachment never had one. The attachment is used only when it matches the saved URL: the same address, or the same file name once the folder, host, format, size (`-300x75`), `-scaled`, `-rotated` and edit marks are left out. Files that were moved, offloaded, resized, converted or replaced under the same name match. Anything else, such as an ID that belongs to an unrelated image after content was copied from another site, falls back to the saved URL and alt text. A file replaced under a new name has to be chosen again in the editor.
 
 Blocks saved with version 1 have no stored measurements. They are sized from the attachment's pixel dimensions until the post is next saved in the editor.
 
