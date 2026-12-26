@@ -149,6 +149,18 @@ describe( 'logosFromMedia', () => {
 		] );
 	} );
 
+	it( 'keeps every logo that uses a selected image', () => {
+		const first = { id: 1, url: 'a.png', alt: 'A', href: 'https://a.test' };
+		const second = { ...first, href: 'https://b.test' };
+		const added = { id: 2, url: 'b.png', alt: 'B' };
+		expect(
+			logosFromMedia(
+				[ { id: 1, url: 'a.png', alt: 'A' }, added ],
+				[ first, second ]
+			)
+		).toEqual( [ first, second, added ] );
+	} );
+
 	it( 'keeps the link but not the measurement when the file behind an ID changed', () => {
 		const href = 'https://a.test';
 		const next = logosFromMedia(
