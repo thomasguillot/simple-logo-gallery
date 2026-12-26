@@ -6,7 +6,9 @@ name: Release
 # major), writes it into the plugin files, updates the changelogs, tags the
 # commit and attaches the plugin zip to a GitHub release.
 #
-# A stable release then goes to WordPress.org and is merged back into `main`.
+# Every successful run on `release` then deploys the latest stable version to
+# WordPress.org and merges `release` into `main`, so a re-run finishes a release
+# that failed part way. Both steps do nothing when they are already up to date.
 
 on:
   push:
@@ -37,8 +39,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    outputs:
-      published: ${{ steps.result.outputs.published }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -52,33 +52,16 @@ jobs:
 
       - run: npm ci
 
-      - name: Note the latest tag
-        id: before
-        run: echo "tag=$( git describe --tags --abbrev=0 2>/dev/null || true )" >> "$GITHUB_OUTPUT"
-
       - name: Release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npx semantic-release
 
-      - name: Check whether a version was published
-        id: result
-        run: |
-          git fetch --tags --quiet
-          after=$( git describe --tags --abbrev=0 "origin/${GITHUB_REF_NAME}" 2>/dev/null || true )
-          if [ -n "$after" ] && [ "$after" != "${{ steps.before.outputs.tag }}" ]; then
-            echo "published=true" >> "$GITHUB_OUTPUT"
-            echo "::notice::Published $after."
-          else
-            echo "published=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::No release: no commits since the last tag call for one."
-          fi
-
   release-wporg:
     name: WordPress.org
     # Set the WP_ORG_DEPLOY repository variable to "true" once the plugin has
     # been approved on WordPress.org and the two secrets are in place.
-    if: github.ref == 'refs/heads/release' && needs.release.outputs.published == 'true' && vars.WP_ORG_DEPLOY == 'true'
+    if: github.ref == 'refs/heads/release' && vars.WP_ORG_DEPLOY == 'true'
     needs: release
     uses: ./.github/workflows/release-wporg.yml
     secrets:
@@ -89,7 +72,7 @@ jobs:
     name: Merge release into main
     # Brings the version bump and changelog back, so `main` never falls behind
     # the last release.
-    if: github.ref == 'refs/heads/release' && needs.release.outputs.published == 'true'
+    if: github.ref == 'refs/heads/release'
     needs: release
     runs-on: ubuntu-latest
     permissions:
