@@ -474,6 +474,46 @@ test( 'List View tells logos apart', async ( { page } ) => {
 	await expect( list.getByRole( 'link', { name: 'banner' } ) ).toBeVisible();
 } );
 
+test( 'uploaded logos keep the order they were selected in', async ( {
+	page,
+} ) => {
+	const { url } = await upload( page, square );
+	await openPost( page, block( GALLERY, {} ) );
+	// With media processing in the browser, WordPress reports each file on its
+	// own, in the order they finish. Finish them last to first.
+	await page.evaluate(
+		( address ) =>
+			window.wp.data.dispatch( 'core/block-editor' ).updateSettings( {
+				mediaUpload( { filesList, onFileChange } ) {
+					Array.from( filesList ).forEach( ( file ) => {
+						const id = Number( file.name[ 0 ] );
+						const item = { id, url: `${ address }?${ id }` };
+						setTimeout(
+							() => onFileChange( [ item ] ),
+							( 4 - id ) * 200
+						);
+					} );
+				},
+			} ),
+		url
+	);
+	const buffer = fs.readFileSync( path.join( images, square ) );
+	await page
+		.frameLocator( 'iframe[name="editor-canvas"]' )
+		.locator( 'input[type="file"]' )
+		.first()
+		.setInputFiles(
+			[ '1.png', '2.png', '3.png' ].map( ( name ) => ( {
+				name,
+				mimeType: 'image/png',
+				buffer,
+			} ) )
+		);
+	await expect
+		.poll( async () => ( await getLogos( page ) ).map( ( { id } ) => id ) )
+		.toEqual( [ 1, 2, 3 ] );
+} );
+
 test( 'measuring again keeps the sizes of images that cannot load', async ( {
 	page,
 } ) => {
