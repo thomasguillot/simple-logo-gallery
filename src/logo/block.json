@@ -10,17 +10,21 @@
 	"textdomain": "simple-logo-gallery",
 	"attributes": {
 		"id": {
-			"type": "number"
+			"type": "number",
+			"role": "content"
 		},
 		"url": {
-			"type": "string"
+			"type": "string",
+			"role": "content"
 		},
 		"alt": {
 			"type": "string",
-			"default": ""
+			"default": "",
+			"role": "content"
 		},
 		"href": {
-			"type": "string"
+			"type": "string",
+			"role": "content"
 		},
 		"w": {
 			"type": "number"

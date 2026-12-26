@@ -61,6 +61,7 @@
 	},
 	"supports": {
 		"html": false,
+		"contentRole": true,
 		"anchor": true,
 		"align": [ "wide", "full" ],
 		"spacing": {

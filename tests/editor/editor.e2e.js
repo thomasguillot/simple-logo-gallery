@@ -229,3 +229,43 @@ test( 'measuring again keeps the sizes of images that cannot load', async ( {
 		.toBeGreaterThan( 2 );
 	expect( await save( page ) ).not.toContain( '"w":1,' );
 } );
+
+test( 'logos can be added, replaced and linked inside a pattern', async ( {
+	page,
+} ) => {
+	const logo = { ...( await upload( page, wide ) ), w: 3, h: 0.5 };
+	await openPost(
+		page,
+		block(
+			'group',
+			{ metadata: { patternName: 'test/clients' } },
+			`<div class="wp-block-group">${ block(
+				GALLERY,
+				{},
+				block( LOGO, logo )
+			) }</div>`
+		)
+	);
+	const toolbar = page.getByRole( 'toolbar', { name: 'Block tools' } );
+	const select = ( name ) =>
+		page.evaluate( ( blockName ) => {
+			const { getBlocksByName } =
+				window.wp.data.select( 'core/block-editor' );
+			window.wp.data
+				.dispatch( 'core/block-editor' )
+				.selectBlock( getBlocksByName( blockName )[ 0 ] );
+		}, name );
+
+	await select( LOGO );
+	await expect(
+		toolbar.getByRole( 'button', { name: 'Replace' } )
+	).toBeVisible();
+	await expect(
+		toolbar.getByRole( 'button', { name: 'Link', exact: true } )
+	).toBeVisible();
+
+	await select( GALLERY );
+	await expect(
+		toolbar.getByRole( 'button', { name: 'Add logos' } )
+	).toBeVisible();
+} );
