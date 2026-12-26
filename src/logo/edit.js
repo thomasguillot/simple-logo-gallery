@@ -3,9 +3,7 @@
  */
 import {
 	BlockControls,
-	LinkControl as StableLinkControl,
-	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
-	__experimentalLinkControl as ExperimentalLinkControl,
+	LinkControl,
 	MediaReplaceFlow,
 	useBlockProps,
 } from '@wordpress/block-editor';
@@ -26,10 +24,6 @@ import {
 import { useMeasurement } from './use-measurement';
 
 const BLOCK = 'wp-block-simple-logo-gallery';
-
-// The stable export is newer than the oldest WordPress version this plugin
-// supports.
-const LinkControl = StableLinkControl || ExperimentalLinkControl;
 
 export default function LogoEdit( {
 	attributes,
