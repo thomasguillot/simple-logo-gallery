@@ -181,13 +181,13 @@ function isSameLogo( a, b ) {
  * Bring a logo in the block up to date with its Media Library item. It keeps
  * its link, and its measurement when the file is the same.
  *
- * @param {Object|undefined} previous Attributes of the logo in the block.
- * @param {Object}           logo     Attributes from the Media Library.
+ * @param {Object} previous Attributes of the logo in the block.
+ * @param {Object} logo     Attributes from the Media Library.
  * @return {Object} Attributes for the logo.
  */
 function updateLogo( previous, logo ) {
 	const kept = { ...previous };
-	if ( previous && previous.url !== logo.url ) {
+	if ( previous.url !== logo.url ) {
 		delete kept.w;
 		delete kept.h;
 		delete kept.crop;
@@ -216,12 +216,14 @@ export function logosFromMedia( media, existing = [] ) {
 
 	return [
 		...unattached,
-		...selected.map( ( logo ) =>
-			updateLogo(
-				current.find( ( item ) => isSameLogo( item, logo ) ),
-				logo
-			)
-		),
+		...selected.flatMap( ( logo ) => {
+			const matches = current.filter( ( item ) =>
+				isSameLogo( item, logo )
+			);
+			return matches.length
+				? matches.map( ( item ) => updateLogo( item, logo ) )
+				: logo;
+		} ),
 	];
 }
 
