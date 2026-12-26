@@ -1,7 +1,7 @@
 === Simple Logo Gallery ===
 Contributors: thomasguillot
 Tags: logo, logos, block, gallery, clients
-Requires at least: 6.6
+Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.2.0
@@ -52,7 +52,7 @@ Sizes are measured when a logo is added. Select the block, open the Logos panel 
 
 = Does it load anything on the front end? =
 
-One small stylesheet. On block themes, and on any theme from WordPress 6.9, it loads only on pages that use the block. There is no JavaScript.
+One small stylesheet, and it loads only on pages that use the block. There is no JavaScript.
 
 = I'm updating from 1.0. Do I need to do anything? =
 
