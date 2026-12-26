@@ -187,7 +187,7 @@ function simple_logo_gallery_render( $attributes, $content, $block ) {
 		// Blocks saved before the layout setting only have this toggle.
 		$layout = ! empty( $attributes['singleRow'] ) ? 'row' : 'wrap';
 	}
-	$is_marquee = 'marquee' === $layout;
+	$is_marquee = 'marquee' === $layout && ! is_feed();
 
 	// Total width of the logos, as a multiple of the base size.
 	$width_units = 0;
