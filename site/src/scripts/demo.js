@@ -1,5 +1,5 @@
 // Drives the page's two demo rows. The rows themselves are plain markup
-// styled by block.css, the stylesheet the plugin ships.
+// styled by src/style.scss, the stylesheet the plugin ships.
 ( function () {
 	const ITEM = '.wp-block-simple-logo-gallery__item';
 	const reduce = window.matchMedia(
