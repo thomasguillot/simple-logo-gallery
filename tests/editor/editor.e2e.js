@@ -131,6 +131,22 @@ const hasUndo = ( page ) =>
 		window.wp.data.select( 'core/editor' ).hasEditorUndo()
 	);
 
+const selectFirst = ( page, name ) =>
+	page.evaluate( ( blockName ) => {
+		const { getBlocksByName } =
+			window.wp.data.select( 'core/block-editor' );
+		window.wp.data
+			.dispatch( 'core/block-editor' )
+			.selectBlock( getBlocksByName( blockName )[ 0 ] );
+	}, name );
+
+const openBlockSettings = ( page ) =>
+	page.evaluate( () =>
+		window.wp.data
+			.dispatch( 'core/interface' )
+			.enableComplementaryArea( 'core', 'edit-post/block' )
+	);
+
 const waitForSizes = ( page ) =>
 	expect
 		.poll( async () => {
@@ -244,6 +260,49 @@ test( 'a solid background is shown whole and transparent margins are cropped', a
 	expect( white.w / 2 / clear.w ).toBeLessThan( 1.15 );
 } );
 
+test( 'a new gallery starts with more spacing, and an older one keeps its own', async ( {
+	page,
+} ) => {
+	const logo = {
+		...( await upload( page, wide ) ),
+		alt: 'Wide',
+		w: 3,
+		h: 1,
+	};
+	const saved = block( GALLERY, {}, block( LOGO, logo ) );
+	await openPost( page, saved );
+	const spacing = page
+		.getByRole( 'region', { name: 'Editor settings' } )
+		.getByRole( 'spinbutton', { name: 'Spacing' } );
+	await selectFirst( page, GALLERY );
+	await openBlockSettings( page );
+	await expect( spacing ).toHaveValue( '16' );
+	expect( await isDirty( page ) ).toBe( false );
+
+	await page.getByRole( 'button', { name: 'Block Inserter' } ).click();
+	await page.getByRole( 'searchbox', { name: 'Search' } ).fill( 'marquee' );
+	await page
+		.getByRole( 'option', { name: 'Simple Logo Gallery', exact: true } )
+		.click();
+	await expect
+		.poll( () =>
+			page.evaluate( ( name ) => {
+				const { getBlocksByName, getBlockAttributes } =
+					window.wp.data.select( 'core/block-editor' );
+				return getBlocksByName( name ).map(
+					( id ) => getBlockAttributes( id ).gap
+				);
+			}, GALLERY )
+		)
+		.toEqual( [ 16, 32 ] );
+
+	const content = await save( page );
+	expect( content.match( /<!-- wp:[a-z-]+\/logo-gallery.*?-->/g ) ).toEqual( [
+		'<!-- wp:simple-logo-gallery/logo-gallery -->',
+		'<!-- wp:simple-logo-gallery/logo-gallery {"gap":32} /-->',
+	] );
+} );
+
 test( 'measuring again keeps the sizes of images that cannot load', async ( {
 	page,
 } ) => {
@@ -261,16 +320,8 @@ test( 'measuring again keeps the sizes of images that cannot load', async ( {
 				block( LOGO, { ...working, ...old } )
 		)
 	);
-	await page.evaluate( ( name ) => {
-		const { getBlocksByName } =
-			window.wp.data.select( 'core/block-editor' );
-		window.wp.data
-			.dispatch( 'core/block-editor' )
-			.selectBlock( getBlocksByName( name )[ 0 ] );
-		window.wp.data
-			.dispatch( 'core/interface' )
-			.enableComplementaryArea( 'core', 'edit-post/block' );
-	}, GALLERY );
+	await selectFirst( page, GALLERY );
+	await openBlockSettings( page );
 	await page.getByRole( 'button', { name: 'Logos', exact: true } ).click();
 	const measure = page.getByRole( 'button', { name: 'Measure logos again' } );
 
@@ -310,16 +361,8 @@ test( 'logos can be added, replaced and linked inside a pattern', async ( {
 		)
 	);
 	const toolbar = page.getByRole( 'toolbar', { name: 'Block tools' } );
-	const select = ( name ) =>
-		page.evaluate( ( blockName ) => {
-			const { getBlocksByName } =
-				window.wp.data.select( 'core/block-editor' );
-			window.wp.data
-				.dispatch( 'core/block-editor' )
-				.selectBlock( getBlocksByName( blockName )[ 0 ] );
-		}, name );
 
-	await select( LOGO );
+	await selectFirst( page, LOGO );
 	await expect(
 		toolbar.getByRole( 'button', { name: 'Replace' } )
 	).toBeVisible();
@@ -327,7 +370,7 @@ test( 'logos can be added, replaced and linked inside a pattern', async ( {
 		toolbar.getByRole( 'button', { name: 'Link', exact: true } )
 	).toBeVisible();
 
-	await select( GALLERY );
+	await selectFirst( page, GALLERY );
 	await expect(
 		toolbar.getByRole( 'button', { name: 'Add logos' } )
 	).toBeVisible();

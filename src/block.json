@@ -88,9 +88,20 @@
 			"duotone": ".wp-block-simple-logo-gallery-logo-gallery .wp-block-simple-logo-gallery__image"
 		}
 	},
+	"variations": [
+		{
+			"name": "simple-logo-gallery",
+			"title": "Simple Logo Gallery",
+			"isDefault": true,
+			"attributes": {
+				"gap": 32
+			}
+		}
+	],
 	"example": {
 		"attributes": {
-			"baseSize": 40
+			"baseSize": 40,
+			"gap": 32
 		},
 		"innerBlocks": [
 			{
