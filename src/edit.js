@@ -91,7 +91,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		( select ) => select( blockEditorStore ).getBlocks( clientId ),
 		[ clientId ]
 	);
-	const { getBlocks } = useSelect( blockEditorStore );
+	const { getBlocks, getSettings } = useSelect( blockEditorStore );
 	const { createErrorNotice, createSuccessNotice } =
 		useDispatch( noticesStore );
 	const [ pendingUploads, setPendingUploads ] = useState( 0 );
@@ -173,7 +173,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 
 	// Uploads go on after the first logo has replaced the placeholder, so read
 	// the current logos on each call.
-	const onSelectInPlaceholder = ( media ) => {
+	const addLogos = ( media ) => {
 		const blocks = getBlocks( clientId );
 		const current = blocks.map( ( block ) => block.attributes );
 		const next = addUploadedLogos( media, current );
@@ -195,6 +195,42 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	const onUploadError = ( error ) => {
 		setPendingUploads( ( count ) => Math.max( 0, count - 1 ) );
 		createErrorNotice( error?.message || error, { type: 'snackbar' } );
+	};
+
+	// Files finish in any order. Uploading each on its own tells which one a
+	// report is about, so the logos can keep the order of the selection.
+	const uploadFiles = ( files ) => {
+		const uploads = files.map( () => null );
+		setPendingUploads( files.length );
+		files.forEach( ( file, index ) =>
+			getSettings().mediaUpload?.( {
+				allowedTypes: [ 'image' ],
+				filesList: [ file ],
+				onFileChange: ( [ item ] ) => {
+					uploads[ index ] = item;
+					const ids = getBlocks( clientId ).map(
+						( block ) => block.attributes.id
+					);
+					// Leave out a logo that was removed since its upload.
+					addLogos(
+						uploads.filter(
+							( upload, position ) =>
+								position === index || ids.includes( upload?.id )
+						)
+					);
+				},
+				onError: onUploadError,
+			} )
+		);
+	};
+
+	const onSelectInPlaceholder = ( selection ) => {
+		const items = Array.from( selection );
+		const isUpload = items.some(
+			( item ) =>
+				Object.prototype.toString.call( item ) === '[object File]'
+		);
+		return isUpload ? uploadFiles( items ) : addLogos( items );
 	};
 
 	const measureAgain = async () => {
@@ -260,9 +296,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						),
 					} }
 					onSelect={ onSelectInPlaceholder }
-					onFilesPreUpload={ ( files ) =>
-						setPendingUploads( ( count ) => count + files.length )
-					}
+					handleUpload={ false }
 					onError={ onUploadError }
 					accept="image/*"
 					allowedTypes={ [ 'image' ] }
