@@ -71,7 +71,7 @@ describe( 'metricsFromNormalized', () => {
 		] );
 	} );
 
-	it( 'stores the visual-centre nudge as a fraction of the height', () => {
+	it( 'stores the visual-center nudge as a fraction of the height', () => {
 		expect( metricsFromNormalized( normalized ).dy ).toBe( 0.05 );
 	} );
 

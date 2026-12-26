@@ -89,7 +89,7 @@ export function metricsFromDimensions( width, height ) {
 /**
  * Turn a logo-soup result, measured at REFERENCE_SIZE, into the numbers the
  * block stores: size multipliers, an optional crop box and an optional
- * vertical nudge that lines logos up on their visual centre.
+ * vertical nudge that lines logos up on their visual center.
  *
  * @param {Object} normalized A NormalizedLogo from the logo-soup library.
  * @return {Object|null} `{ w, h, crop?, dy? }`, or null when unusable.
