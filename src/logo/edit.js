@@ -44,11 +44,21 @@ const BLOCK = 'wp-block-simple-logo-gallery';
 function AltText( { attributes } ) {
 	const { id, url, alt } = attributes;
 	const registry = useRegistry();
-	const item = useSelect(
-		( select ) =>
-			id
-				? select( 'core' )?.getEntityRecord( ...getMediaQuery( id ) )
-				: undefined,
+	const { item, isLoading } = useSelect(
+		( select ) => {
+			if ( ! id ) {
+				return {};
+			}
+			const { getEntityRecord, hasFinishedResolution } = select( 'core' );
+			const query = getMediaQuery( id );
+			const record = getEntityRecord( ...query );
+			return {
+				item: record,
+				isLoading:
+					! record &&
+					! hasFinishedResolution( 'getEntityRecord', query ),
+			};
+		},
 		[ id ]
 	);
 
@@ -67,20 +77,40 @@ function AltText( { attributes } ) {
 		}
 	}, [ registry, id, alt ] );
 
+	if ( isLoading ) {
+		return null;
+	}
+
 	if ( isMediaOf( item, url ) ) {
+		if ( item.alt_text ) {
+			return (
+				<p>
+					{ sprintf(
+						/* translators: %s: alternative text of a logo. */
+						__(
+							'Alternative text: %s. Change it in the Media Library.',
+							'simple-logo-gallery'
+						),
+						item.alt_text
+					) }
+				</p>
+			);
+		}
+		// Visitors get the saved text when the Media Library never had one, but
+		// not when it was cleared there. WordPress doesn't say which it was.
 		return (
 			<p>
-				{ item.alt_text
+				{ alt
 					? sprintf(
 							/* translators: %s: alternative text of a logo. */
 							__(
-								'Alternative text: %s. Change it in the Media Library.',
+								'Alternative text saved with this logo: %s. The Media Library has none. Add it there to make sure visitors get it.',
 								'simple-logo-gallery'
 							),
-							item.alt_text
+							alt
 						)
 					: __(
-							'No alternative text in the Media Library. Add it there so screen readers can name this logo.',
+							'The Media Library has no alternative text for this logo. Add it there for screen readers.',
 							'simple-logo-gallery'
 						) }
 			</p>

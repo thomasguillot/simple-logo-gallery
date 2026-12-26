@@ -131,14 +131,19 @@ const hasUndo = ( page ) =>
 		window.wp.data.select( 'core/editor' ).hasEditorUndo()
 	);
 
-const selectFirst = ( page, name ) =>
-	page.evaluate( ( blockName ) => {
-		const { getBlocksByName } =
-			window.wp.data.select( 'core/block-editor' );
-		window.wp.data
-			.dispatch( 'core/block-editor' )
-			.selectBlock( getBlocksByName( blockName )[ 0 ] );
-	}, name );
+const selectNth = ( page, name, index ) =>
+	page.evaluate(
+		( [ blockName, position ] ) => {
+			const { getBlocksByName } =
+				window.wp.data.select( 'core/block-editor' );
+			window.wp.data
+				.dispatch( 'core/block-editor' )
+				.selectBlock( getBlocksByName( blockName )[ position ] );
+		},
+		[ name, index ]
+	);
+
+const selectFirst = ( page, name ) => selectNth( page, name, 0 );
 
 const openBlockSettings = ( page ) =>
 	page.evaluate( () =>
@@ -468,15 +473,29 @@ test( 'a logo says which alt text it has', async ( { page } ) => {
 		w: 1,
 		h: 1,
 	};
+	const own = {
+		...( await upload( page, square ) ),
+		alt: 'Typed',
+		w: 1,
+		h: 1,
+	};
 	await openPost(
 		page,
-		block( GALLERY, {}, block( LOGO, logo ) + block( LOGO, outside ) )
+		block(
+			GALLERY,
+			{},
+			[ logo, outside, own ]
+				.map( ( attributes ) => block( LOGO, attributes ) )
+				.join( '' )
+		)
 	);
 	const settings = page.getByRole( 'region', { name: 'Editor settings' } );
 	await openBlockSettings( page );
 	await selectFirst( page, LOGO );
 	await expect(
-		settings.getByText( 'No alternative text in the Media Library.' )
+		settings.getByText(
+			'The Media Library has no alternative text for this logo.'
+		)
 	).toBeVisible();
 
 	await page.evaluate(
@@ -496,15 +515,18 @@ test( 'a logo says which alt text it has', async ( { page } ) => {
 		)
 	).toBeVisible();
 
-	await page.evaluate( ( name ) => {
-		const { getBlocksByName } =
-			window.wp.data.select( 'core/block-editor' );
-		window.wp.data
-			.dispatch( 'core/block-editor' )
-			.selectBlock( getBlocksByName( name )[ 1 ] );
-	}, LOGO );
+	await selectNth( page, LOGO, 1 );
 	await expect(
 		settings.getByText( 'Alternative text: Elsewhere.' )
+	).toBeVisible();
+
+	// The Media Library never had this one, so visitors get the saved text. If
+	// it had been cleared there, they would get none: the text covers both.
+	await selectNth( page, LOGO, 2 );
+	await expect(
+		settings.getByText(
+			'Alternative text saved with this logo: Typed. The Media Library has none.'
+		)
 	).toBeVisible();
 } );
 
