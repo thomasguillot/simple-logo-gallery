@@ -455,6 +455,25 @@ test( 'a logo says which alt text it has', async ( { page } ) => {
 	).toBeVisible();
 } );
 
+test( 'List View tells logos apart', async ( { page } ) => {
+	const logo = { ...( await upload( page, wide ) ), w: 3, h: 1 };
+	await openPost(
+		page,
+		block(
+			GALLERY,
+			{},
+			block( LOGO, { ...logo, alt: 'Quillby' } ) + block( LOGO, logo )
+		)
+	);
+	await selectFirst( page, LOGO );
+	await page.getByRole( 'button', { name: 'Document Overview' } ).click();
+	const list = page.getByRole( 'treegrid', {
+		name: 'Block navigation structure',
+	} );
+	await expect( list.getByRole( 'link', { name: 'Quillby' } ) ).toBeVisible();
+	await expect( list.getByRole( 'link', { name: 'banner' } ) ).toBeVisible();
+} );
+
 test( 'measuring again keeps the sizes of images that cannot load', async ( {
 	page,
 } ) => {
