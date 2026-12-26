@@ -407,6 +407,54 @@ test( 'a core Gallery becomes a logo gallery and back', async ( { page } ) => {
 	} );
 } );
 
+test( 'a logo says which alt text it has', async ( { page } ) => {
+	const logo = { ...( await upload( page, wide ) ), w: 3, h: 1 };
+	const outside = {
+		url: '/wp-content/plugins/simple-logo-gallery/logo.png',
+		alt: 'Elsewhere',
+		w: 1,
+		h: 1,
+	};
+	await openPost(
+		page,
+		block( GALLERY, {}, block( LOGO, logo ) + block( LOGO, outside ) )
+	);
+	const settings = page.getByRole( 'region', { name: 'Editor settings' } );
+	await openBlockSettings( page );
+	await selectFirst( page, LOGO );
+	await expect(
+		settings.getByText( 'No alternative text in the Media Library.' )
+	).toBeVisible();
+
+	await page.evaluate(
+		( id ) =>
+			window.wp.apiFetch( {
+				path: `/wp/v2/media/${ id }`,
+				method: 'POST',
+				data: { alt_text: 'Quillby' },
+			} ),
+		logo.id
+	);
+	await selectFirst( page, GALLERY );
+	await selectFirst( page, LOGO );
+	await expect(
+		settings.getByText(
+			'Alternative text: Quillby. Change it in the Media Library.'
+		)
+	).toBeVisible();
+
+	await page.evaluate( ( name ) => {
+		const { getBlocksByName } =
+			window.wp.data.select( 'core/block-editor' );
+		window.wp.data
+			.dispatch( 'core/block-editor' )
+			.selectBlock( getBlocksByName( name )[ 1 ] );
+	}, LOGO );
+	await expect(
+		settings.getByText( 'Alternative text: Elsewhere.' )
+	).toBeVisible();
+} );
+
 test( 'measuring again keeps the sizes of images that cannot load', async ( {
 	page,
 } ) => {

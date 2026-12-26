@@ -3,13 +3,20 @@
  */
 import {
 	BlockControls,
+	InspectorControls,
 	LinkControl,
 	MediaReplaceFlow,
 	useBlockProps,
 } from '@wordpress/block-editor';
-import { Popover, ToolbarButton, ToolbarGroup } from '@wordpress/components';
+import {
+	PanelBody,
+	Popover,
+	ToolbarButton,
+	ToolbarGroup,
+} from '@wordpress/components';
+import { useRegistry, useSelect } from '@wordpress/data';
 import { useEffect, useState } from '@wordpress/element';
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 
 /**
  * Internal dependencies
@@ -19,11 +26,88 @@ import {
 	getItemStyle,
 	hasCrop,
 	isMeasured,
+	isMediaOf,
 	logoFromMedia,
 } from '../utils';
 import { useMeasurement } from './use-measurement';
 
 const BLOCK = 'wp-block-simple-logo-gallery';
+
+const getMediaQuery = ( id ) => [
+	'postType',
+	'attachment',
+	id,
+	{ context: 'view' },
+];
+
+/**
+ * Say which alt text visitors get, and where to change it.
+ *
+ * @param {Object} props
+ * @param {Object} props.attributes Block attributes.
+ * @return {Element} The text.
+ */
+function AltText( { attributes } ) {
+	const { id, url, alt } = attributes;
+	const registry = useRegistry();
+	const item = useSelect(
+		( select ) =>
+			id
+				? select( 'core' )?.getEntityRecord( ...getMediaQuery( id ) )
+				: undefined,
+		[ id ]
+	);
+
+	// The media window changes an alt text without telling the editor, so read
+	// it again each time a logo is selected or replaced.
+	useEffect( () => {
+		const query = getMediaQuery( id );
+		if (
+			registry
+				.select( 'core' )
+				?.hasFinishedResolution( 'getEntityRecord', query )
+		) {
+			registry
+				.dispatch( 'core' )
+				.invalidateResolution( 'getEntityRecord', query );
+		}
+	}, [ registry, id, alt ] );
+
+	if ( isMediaOf( item, url ) ) {
+		return (
+			<p>
+				{ item.alt_text
+					? sprintf(
+							/* translators: %s: alternative text of a logo. */
+							__(
+								'Alternative text: %s. Change it in the Media Library.',
+								'simple-logo-gallery'
+							),
+							item.alt_text
+						)
+					: __(
+							'No alternative text in the Media Library. Add it there so screen readers can name this logo.',
+							'simple-logo-gallery'
+						) }
+			</p>
+		);
+	}
+
+	return (
+		<p>
+			{ alt
+				? sprintf(
+						/* translators: %s: alternative text of a logo. */
+						__( 'Alternative text: %s.', 'simple-logo-gallery' ),
+						alt
+					)
+				: __(
+						'No alternative text. Replace this logo with one from the Media Library to add it.',
+						'simple-logo-gallery'
+					) }
+		</p>
+	);
+}
 
 export default function LogoEdit( {
 	attributes,
@@ -88,6 +172,11 @@ export default function LogoEdit( {
 					} }
 				/>
 			</BlockControls>
+			<InspectorControls>
+				<PanelBody>
+					<AltText attributes={ attributes } />
+				</PanelBody>
+			</InspectorControls>
 			{ isSelected && isEditingLink && (
 				<Popover
 					anchor={ linkAnchor }
