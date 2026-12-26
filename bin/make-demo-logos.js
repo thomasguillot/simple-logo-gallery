@@ -258,8 +258,10 @@ async function measure( names ) {
 	const results = await page.evaluate( async ( logoNames ) => {
 		const lib = '/node_modules/@sanity-labs/logo-soup/dist/core/index.js';
 		const { createLogoSoup } = await import( lib );
-		const utils = '/src/utils.js';
-		const { REFERENCE_SIZE, metricsFromNormalized } = await import( utils );
+		const metrics = '/src/metrics.js';
+		const { REFERENCE_SIZE, metricsFromNormalized } = await import(
+			metrics
+		);
 
 		const urls = logoNames.map(
 			( name ) => `/site/public/logos/${ name }.svg`

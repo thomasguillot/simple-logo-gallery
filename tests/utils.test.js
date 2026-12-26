@@ -16,9 +16,8 @@ import {
 	hasCrop,
 	isMeasured,
 	logosFromMedia,
-	metricsFromDimensions,
-	metricsFromNormalized,
 } from '../src/utils';
+import { metricsFromDimensions, metricsFromNormalized } from '../src/metrics';
 import sizing from './fixtures/sizing.json';
 
 const toCSS = ( style ) =>
