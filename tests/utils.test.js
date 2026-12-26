@@ -19,6 +19,12 @@ import {
 	metricsFromDimensions,
 	metricsFromNormalized,
 } from '../src/utils';
+import sizing from './fixtures/sizing.json';
+
+const toCSS = ( style ) =>
+	Object.entries( style )
+		.map( ( [ property, value ] ) => `${ property }:${ value };` )
+		.join( '' );
 
 describe( 'clampNumber', () => {
 	it( 'clamps to the range instead of resetting to the fallback', () => {
@@ -92,63 +98,21 @@ describe( 'metricsFromNormalized', () => {
 	} );
 } );
 
+// tests/php/render-test.php reads the same fixtures.
 describe( 'styles', () => {
-	it( 'has no item style for an unmeasured logo', () => {
-		expect( isMeasured( { url: 'a.png' } ) ).toBe( false );
-		expect( getItemStyle( { url: 'a.png' } ) ).toEqual( {} );
+	it.each( sizing.logos )( 'sizes $name', ( { logo, item, image } ) => {
+		expect( toCSS( getItemStyle( logo ) ) ).toBe( item );
+		expect( toCSS( getImageStyle( logo ) ) ).toBe( image );
+		expect( isMeasured( logo ) ).toBe( item !== '' );
+		expect( hasCrop( logo ) ).toBe( image !== '' );
 	} );
 
-	it( 'sets the size multipliers and nudge on the item', () => {
-		expect( getItemStyle( { w: 2, h: 0.5, dy: 0.05 } ) ).toEqual( {
-			'--slg-w': 2,
-			'--slg-h': 0.5,
-			'--slg-dy': 0.05,
-		} );
-	} );
-
-	it( 'scales and offsets the image so only the crop box shows', () => {
-		const logo = { w: 2, h: 0.5, crop: [ 0.1, 0.25, 0.8, 0.4 ] };
-		expect( hasCrop( logo ) ).toBe( true );
-		expect( getImageStyle( logo ) ).toEqual( {
-			width: '125%',
-			height: '250%',
-			left: '-12.5%',
-			top: '-62.5%',
-		} );
-	} );
-
-	it( 'ignores a malformed crop', () => {
-		expect( hasCrop( { w: 1, h: 1, crop: [ 0, 0, 0, 1 ] } ) ).toBe( false );
-		expect( hasCrop( { w: 1, h: 1, crop: [ 0, 0, 2, 1 ] } ) ).toBe( false );
-		expect( hasCrop( { w: 1, h: 1, crop: 'nope' } ) ).toBe( false );
-		expect( getImageStyle( { w: 1, h: 1, crop: 'nope' } ) ).toEqual( {} );
-	} );
-
-	it( 'leaves the small-screen size to the stylesheet unless set', () => {
-		expect( getWrapperStyle( { baseSize: 60, gap: 20 } ) ).toEqual( {
-			'--slg-size': '60px',
-			'--slg-gap': '20px',
-		} );
-	} );
-
-	it( 'scales the gap with an explicit small-screen size', () => {
-		expect(
-			getWrapperStyle( { baseSize: 60, gap: 20, baseSizeMobile: 30 } )
-		).toEqual( {
-			'--slg-size': '60px',
-			'--slg-gap': '20px',
-			'--slg-size-sm': '30px',
-			'--slg-gap-sm': '10px',
-		} );
-	} );
-
-	it( 'never widens the gap on small screens', () => {
-		expect(
-			getWrapperStyle( { baseSize: 40, gap: 20, baseSizeMobile: 80 } )[
-				'--slg-gap-sm'
-			]
-		).toBe( '20px' );
-	} );
+	it.each( sizing.galleries )(
+		'sizes a gallery with $name',
+		( { attributes, style } ) => {
+			expect( toCSS( getWrapperStyle( attributes ) ) ).toBe( style );
+		}
+	);
 } );
 
 describe( 'logosFromMedia', () => {

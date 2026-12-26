@@ -1,0 +1,123 @@
+{
+	"logos": [
+		{
+			"name": "a measured logo",
+			"logo": {
+				"w": 2,
+				"h": 0.5
+			},
+			"item": "--slg-w:2;--slg-h:0.5;",
+			"image": ""
+		},
+		{
+			"name": "a cropped and nudged logo",
+			"logo": {
+				"w": 2.0361,
+				"h": 0.4911,
+				"crop": [
+					0.1,
+					0.25,
+					0.8,
+					0.4
+				],
+				"dy": -0.052
+			},
+			"item": "--slg-w:2.0361;--slg-h:0.4911;--slg-dy:-0.052;",
+			"image": "width:125%;height:250%;left:-12.5%;top:-62.5%;"
+		},
+		{
+			"name": "a crop that needs rounding",
+			"logo": {
+				"w": 1,
+				"h": 1,
+				"crop": [
+					0,
+					0.3333,
+					0.6667,
+					0.3
+				]
+			},
+			"item": "--slg-w:1;--slg-h:1;",
+			"image": "width:149.993%;height:333.333%;left:0%;top:-111.1%;"
+		},
+		{
+			"name": "a crop box outside the image",
+			"logo": {
+				"w": 1,
+				"h": 1,
+				"crop": [
+					0,
+					0,
+					2,
+					1
+				]
+			},
+			"item": "--slg-w:1;--slg-h:1;",
+			"image": ""
+		},
+		{
+			"name": "a crop box with no width",
+			"logo": {
+				"w": 1,
+				"h": 1,
+				"crop": [
+					0,
+					0,
+					0,
+					1
+				]
+			},
+			"item": "--slg-w:1;--slg-h:1;",
+			"image": ""
+		},
+		{
+			"name": "a logo without a height",
+			"logo": {
+				"w": 2
+			},
+			"item": "",
+			"image": ""
+		}
+	],
+	"galleries": [
+		{
+			"name": "the default size and spacing",
+			"attributes": {},
+			"style": "--slg-size:48px;--slg-gap:16px;"
+		},
+		{
+			"name": "values above the limits",
+			"attributes": {
+				"baseSize": 1000,
+				"gap": 1000
+			},
+			"style": "--slg-size:256px;--slg-gap:128px;"
+		},
+		{
+			"name": "values below the limits",
+			"attributes": {
+				"baseSize": 1,
+				"gap": -5
+			},
+			"style": "--slg-size:8px;--slg-gap:0px;"
+		},
+		{
+			"name": "a small-screen size, which scales the gap",
+			"attributes": {
+				"baseSize": 60,
+				"gap": 20,
+				"baseSizeMobile": 35
+			},
+			"style": "--slg-size:60px;--slg-gap:20px;--slg-size-sm:35px;--slg-gap-sm:11.7px;"
+		},
+		{
+			"name": "a small-screen size above the size, which keeps the gap",
+			"attributes": {
+				"baseSize": 40,
+				"gap": 20,
+				"baseSizeMobile": 1000
+			},
+			"style": "--slg-size:40px;--slg-gap:20px;--slg-size-sm:256px;--slg-gap-sm:20px;"
+		}
+	]
+}

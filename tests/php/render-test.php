@@ -1,0 +1,316 @@
+<?php
+/**
+ * Tests for the markup visitors get.
+ *
+ * @package simple-logo-gallery
+ */
+
+/**
+ * Renders galleries the way WordPress does, from saved block markup.
+ */
+class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
+
+	/**
+	 * Render a gallery.
+	 *
+	 * @param array[] $logos      Attributes of each logo.
+	 * @param array   $attributes Attributes of the gallery.
+	 * @return string
+	 */
+	private function render( array $logos, array $attributes = array() ): string {
+		$inner = '';
+		foreach ( $logos as $logo ) {
+			$inner .= get_comment_delimited_block_content( 'simple-logo-gallery/logo', $logo, '' );
+		}
+		return do_blocks( get_comment_delimited_block_content( 'simple-logo-gallery/logo-gallery', $attributes, $inner ) );
+	}
+
+	/**
+	 * Add an image to the Media Library, without a file on disk.
+	 *
+	 * @param string $file Path in the uploads folder.
+	 * @param string $alt  Alt text.
+	 * @return int Attachment ID.
+	 */
+	private function create_image( string $file, string $alt = '' ): int {
+		$id = self::factory()->attachment->create_object(
+			array(
+				'file'           => $file,
+				'post_mime_type' => 'image/png',
+				'post_title'     => 'Client name',
+			)
+		);
+		wp_update_attachment_metadata(
+			$id,
+			array(
+				'width'  => 400,
+				'height' => 100,
+				'file'   => $file,
+				'sizes'  => array(
+					'medium' => array(
+						'file'      => str_replace( '.png', '-300x75.png', basename( $file ) ),
+						'width'     => 300,
+						'height'    => 75,
+						'mime-type' => 'image/png',
+					),
+				),
+			)
+		);
+		update_post_meta( $id, '_wp_attachment_image_alt', $alt );
+		return $id;
+	}
+
+	/**
+	 * Read one attribute of every tag with a class.
+	 *
+	 * @param string $html       Markup.
+	 * @param string $class_name Class to look for.
+	 * @param string $attribute  Attribute to read.
+	 * @return array
+	 */
+	private function attributes_of( string $html, string $class_name, string $attribute ): array {
+		$values = array();
+		$tags   = new WP_HTML_Tag_Processor( $html );
+		while ( $tags->next_tag( array( 'class_name' => $class_name ) ) ) {
+			$values[] = $tags->get_attribute( $attribute );
+		}
+		return $values;
+	}
+
+	/**
+	 * Read the gallery's own style. WordPress decides whether it ends with a
+	 * semicolon.
+	 *
+	 * @param string $html Markup.
+	 * @return string
+	 */
+	private function gallery_style( string $html ): string {
+		return rtrim( $this->attributes_of( $html, 'wp-block-simple-logo-gallery-logo-gallery', 'style' )[0], ';' );
+	}
+
+	/**
+	 * The whole markup of a cropped, linked logo and a plain one.
+	 */
+	public function test_prints_measured_logos() {
+		$html = $this->render(
+			array(
+				array(
+					'url'       => 'https://example.org/a.png',
+					'alt'       => 'A & B',
+					'href'      => 'https://a.example/',
+					'w'         => 2,
+					'h'         => 0.5,
+					'crop'      => array( 0.1, 0.25, 0.8, 0.4 ),
+					'dy'        => 0.05,
+					'className' => 'my-logo',
+				),
+				array(
+					'url' => 'https://example.org/b.png',
+					'w'   => 1,
+					'h'   => 1,
+				),
+			),
+			array( 'linkTarget' => '_blank' )
+		);
+
+		$this->assertSame( '--slg-size:48px;--slg-gap:16px;--slg-count:2', $this->gallery_style( $html ) );
+		$this->assertStringEndsWith(
+			'>' .
+				'<ul class="wp-block-simple-logo-gallery__list" role="list">' .
+					'<li class="wp-block-simple-logo-gallery__item my-logo" style="--slg-w:2;--slg-h:0.5;--slg-dy:0.05;">' .
+						'<a class="wp-block-simple-logo-gallery__link" href="https://a.example/" target="_blank" rel="noopener">' .
+							'<span class="wp-block-simple-logo-gallery__logo is-cropped">' .
+								'<img class="wp-block-simple-logo-gallery__image" src="https://example.org/a.png" alt="A &amp; B" loading="lazy" decoding="async" style="width:125%;height:250%;left:-12.5%;top:-62.5%;" />' .
+							'</span>' .
+						'</a>' .
+					'</li>' .
+					'<li class="wp-block-simple-logo-gallery__item" style="--slg-w:1;--slg-h:1;">' .
+						'<span class="wp-block-simple-logo-gallery__logo">' .
+							'<img class="wp-block-simple-logo-gallery__image" src="https://example.org/b.png" alt="" loading="lazy" decoding="async" />' .
+						'</span>' .
+					'</li>' .
+				'</ul>' .
+			'</div>',
+			$html
+		);
+	}
+
+	/**
+	 * The editor and the site size a logo the same way: tests/utils.test.js
+	 * reads the same fixtures.
+	 */
+	public function test_sizes_match_the_editor() {
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A local file.
+		$fixtures = json_decode( file_get_contents( dirname( __DIR__ ) . '/fixtures/sizing.json' ), true );
+		$url      = array( 'url' => 'https://example.org/a.png' );
+
+		foreach ( $fixtures['logos'] as $case ) {
+			$html = $this->render( array( $url + $case['logo'] ) );
+			$this->assertSame( $case['item'], (string) $this->attributes_of( $html, 'wp-block-simple-logo-gallery__item', 'style' )[0], $case['name'] );
+			$this->assertSame( $case['image'], (string) $this->attributes_of( $html, 'wp-block-simple-logo-gallery__image', 'style' )[0], $case['name'] );
+		}
+
+		foreach ( $fixtures['galleries'] as $case ) {
+			$style = $this->gallery_style( $this->render( array( $url ), $case['attributes'] ) ) . ';';
+			$this->assertSame( $case['style'], str_replace( '--slg-count:1;', '', $style ), $case['name'] );
+		}
+	}
+
+	/**
+	 * A version 1 block keeps its logos in an attribute, without sizes.
+	 */
+	public function test_prints_a_version_1_block() {
+		$html = $this->render(
+			array(),
+			array(
+				'logos'     => array(
+					array(
+						'id'  => $this->create_image( '2026/01/a.png' ),
+						'url' => 'https://example.org/wp-content/uploads/2026/01/a.png',
+					),
+					array(
+						'url' => 'https://example.org/b.png',
+						'alt' => 'B',
+					),
+				),
+				'singleRow' => true,
+			)
+		);
+
+		$this->assertCount( 1, $this->attributes_of( $html, 'is-single-row', 'class' ) );
+		$this->assertSame(
+			array( '--slg-w:2;--slg-h:0.5;', null ),
+			$this->attributes_of( $html, 'wp-block-simple-logo-gallery__item', 'style' ),
+			'Only an image with known dimensions has a size.'
+		);
+		$this->assertCount( 1, $this->attributes_of( $html, 'is-unmeasured', 'class' ) );
+	}
+
+	/**
+	 * A change to the image in the Media Library shows without a new save.
+	 */
+	public function test_follows_the_attachment() {
+		$id   = $this->create_image( '2026/02/a.png', 'New alt text' );
+		$html = $this->render(
+			array(
+				array(
+					'id'  => $id,
+					'url' => 'https://example.org/wp-content/uploads/2026/01/a.png',
+					'alt' => 'Old alt text',
+					'w'   => 2,
+					'h'   => 0.5,
+				),
+			)
+		);
+
+		$this->assertSame( array( wp_get_attachment_url( $id ) ), $this->attributes_of( $html, 'wp-block-simple-logo-gallery__image', 'src' ) );
+		$this->assertSame( array( 'New alt text' ), $this->attributes_of( $html, 'wp-block-simple-logo-gallery__image', 'alt' ) );
+		$this->assertSame( array( '96px' ), $this->attributes_of( $html, 'wp-block-simple-logo-gallery__image', 'sizes' ) );
+		$this->assertStringContainsString( 'a-300x75.png 300w', $this->attributes_of( $html, 'wp-block-simple-logo-gallery__image', 'srcset' )[0] );
+	}
+
+	/**
+	 * A link needs a name, even when its image has no alt text.
+	 */
+	public function test_names_a_linked_logo_without_alt_text() {
+		$logo = array(
+			'id'  => $this->create_image( '2026/01/a.png' ),
+			'url' => 'https://example.org/wp-content/uploads/2026/01/a.png',
+		);
+		$html = $this->render( array( $logo, $logo + array( 'href' => 'https://a.example/' ) ) );
+
+		$this->assertSame( array( '', 'Client name' ), $this->attributes_of( $html, 'wp-block-simple-logo-gallery__image', 'alt' ) );
+	}
+
+	/**
+	 * A logo hidden in the editor is neither printed nor counted.
+	 */
+	public function test_leaves_out_a_hidden_logo() {
+		$hidden = array(
+			'url'      => 'https://example.org/hidden.png',
+			'metadata' => array( 'blockVisibility' => false ),
+		);
+		$html   = $this->render( array( $hidden, array( 'url' => 'https://example.org/a.png' ) ) );
+
+		$this->assertStringNotContainsString( 'hidden.png', $html );
+		$this->assertStringEndsWith( '--slg-count:1', $this->gallery_style( $html ) );
+		$this->assertSame( '', $this->render( array( $hidden ) ) );
+	}
+
+	/**
+	 * The copies that fill a marquee are there for the eye only.
+	 */
+	public function test_marquee_copies_have_no_alt_text_or_tab_stop() {
+		$html  = $this->render(
+			array(
+				array(
+					'url'  => 'https://example.org/a.png',
+					'alt'  => 'A',
+					'href' => 'https://a.example/',
+					'w'    => 9,
+					'h'    => 0.5,
+				),
+			),
+			array(
+				'layout'         => 'marquee',
+				'marqueeReverse' => true,
+			)
+		);
+		$alt   = $this->attributes_of( $html, 'wp-block-simple-logo-gallery__image', 'alt' );
+		$tab   = $this->attributes_of( $html, 'wp-block-simple-logo-gallery__link', 'tabindex' );
+		$lists = $this->attributes_of( $html, 'wp-block-simple-logo-gallery__list', 'aria-hidden' );
+
+		$this->assertSame( array( 'A', '', '', '', '', '' ), $alt );
+		$this->assertSame( array( null, '-1', '-1', '-1', '-1', '-1' ), $tab );
+		$this->assertSame( array( null, 'true', 'true', 'true', 'true', 'true' ), $lists );
+		$this->assertStringContainsString( '--slg-marquee-duration:33.6s;--slg-marquee-repeat:3', $this->gallery_style( $html ) );
+		$this->assertCount( 1, $this->attributes_of( $html, 'is-marquee-reverse', 'class' ) );
+		$this->assertStringContainsString( '<input type="checkbox" /><span>Pause logos</span>', $html );
+	}
+
+	/**
+	 * A feed reader has no stylesheet, so a marquee there is one plain list.
+	 */
+	public function test_feed_has_no_marquee() {
+		$this->go_to( '/?feed=rss2' );
+		$html = $this->render( array( array( 'url' => 'https://example.org/a.png' ) ), array( 'layout' => 'marquee' ) );
+
+		$this->assertSame( 1, substr_count( $html, '<img ' ) );
+		$this->assertStringNotContainsString( 'checkbox', $html );
+	}
+
+	/**
+	 * Attributes come from post content, so none of them can be trusted.
+	 */
+	public function test_escapes_hostile_values() {
+		$attack = '"><script>alert(1)</script>';
+		$html   = $this->render(
+			array(
+				array(
+					'url'       => 'https://example.org/a.png' . $attack,
+					'alt'       => $attack,
+					'href'      => 'javascript:alert(1)',
+					'className' => $attack,
+					'w'         => '1;color:red',
+					'h'         => array( 1 ),
+					'crop'      => array( $attack, 0, 1, 1 ),
+					'dy'        => $attack,
+				),
+				array( 'url' => array( 'not a string' ) ),
+			),
+			array(
+				'baseSize'      => $attack,
+				'gap'           => $attack,
+				'justification' => $attack,
+				'layout'        => $attack,
+				'linkTarget'    => $attack,
+			)
+		);
+
+		$this->assertStringNotContainsString( '<script', $html );
+		$this->assertStringNotContainsString( 'javascript:', $html );
+		$this->assertStringNotContainsString( 'color:red', $html );
+		$this->assertSame( 1, substr_count( $html, '<li ' ) );
+		$this->assertSame( '--slg-size:48px;--slg-gap:16px;--slg-count:1', $this->gallery_style( $html ) );
+	}
+}
