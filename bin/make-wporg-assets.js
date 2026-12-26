@@ -5,7 +5,7 @@
  * other screenshots are captures of a real site and are not generated here.
  *
  * The logo rows use the plugin's own stylesheet, so run `npm run build` first.
- * Needs Playwright with Chromium and the Inter font.
+ * Needs Playwright with Chromium.
  *
  * Usage: node bin/make-wporg-assets.js
  */

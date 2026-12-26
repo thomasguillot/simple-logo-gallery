@@ -110,14 +110,14 @@ const svg = ( width, height, body ) =>
 	`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${ width } ${ height }" width="${ width }" height="${ height }">${ body }</svg>\n`;
 
 /**
- * A wordmark centred on its canvas.
+ * A wordmark centered on its canvas.
  *
  * @param {number} width  Canvas width.
  * @param {number} height Canvas height.
  * @param {Object} text   Result of outline().
  * @return {string} SVG markup.
  */
-function centred( width, height, text ) {
+function centered( width, height, text ) {
 	return svg(
 		width,
 		height,
@@ -128,12 +128,12 @@ function centred( width, height, text ) {
 const logos = {
 	// Heavy wordmark with a lot of empty canvas around it.
 	pinewave() {
-		return centred( 520, 240, outline( fonts.black, 'Pinewave', 72, -3 ) );
+		return centered( 520, 240, outline( fonts.black, 'Pinewave', 72, -3 ) );
 	},
 
 	// Very wide, very light.
 	kettle() {
-		return centred(
+		return centered(
 			640,
 			120,
 			outline( fonts.light, 'KETTLE & CO.', 40, 14 )
