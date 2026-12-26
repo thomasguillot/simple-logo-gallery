@@ -330,7 +330,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							/>
 							<ToggleControl
 								label={ __(
-									'Scroll to the right',
+									'Reverse direction',
 									'simple-logo-gallery'
 								) }
 								checked={ marqueeReverse }
