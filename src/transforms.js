@@ -10,11 +10,11 @@ import { select } from '@wordpress/data';
  */
 import metadata from './block.json';
 import logoMetadata from './logo/block.json';
+import { getMediaQuery } from './media';
 import { isMediaOf } from './utils';
 
 /**
- * Get the Media Library item behind an image. The Gallery block has loaded the
- * items of its images; for others this can find nothing.
+ * Get the Media Library item behind a logo, which the gallery has loaded.
  *
  * @param {number|undefined} id  Attachment ID.
  * @param {string}           url Saved URL.
@@ -22,14 +22,12 @@ import { isMediaOf } from './utils';
  */
 function getMediaItem( id, url ) {
 	const item =
-		id && select( 'core' )?.getEntityRecord( 'postType', 'attachment', id );
+		id && select( 'core' )?.getEntityRecord( ...getMediaQuery( id ) );
 	return isMediaOf( item, url ) ? item : undefined;
 }
 
 /**
- * Turn images into a logo gallery. Their links and alt texts stay, and an
- * image that shows a smaller size of its file gets the whole file: a cropped
- * thumbnail would be measured in the wrong shape.
+ * Turn images into a logo gallery. Their links and alt texts stay.
  *
  * @param {Object[]} images Attributes of Image blocks.
  * @param {string}   align  Alignment of the gallery.
@@ -53,7 +51,7 @@ function createLogoGallery( images, align ) {
 			.map( ( { id, url, alt, href } ) =>
 				createBlock( logoMetadata.name, {
 					...( id && { id } ),
-					url: getMediaItem( id, url )?.source_url || url,
+					url,
 					alt: alt || '',
 					...( href && { href } ),
 				} )

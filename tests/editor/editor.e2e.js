@@ -306,6 +306,10 @@ test( 'a new gallery starts with more spacing, and an older one keeps its own', 
 test( 'a core Gallery becomes a logo gallery and back', async ( { page } ) => {
 	const first = { ...( await upload( page, wide ) ), alt: 'Wide' };
 	const second = { ...( await upload( page, square ) ), alt: 'Square' };
+	const thumbnail = {
+		...first,
+		url: first.url.replace( '.png', '-150x150.png' ),
+	};
 	const href = 'https://a.example/';
 	const image = ( { id, url, alt }, link = '' ) => {
 		const img = `<img src="${ url }" alt="${ alt }" class="wp-image-${ id }"/>`;
@@ -328,15 +332,12 @@ test( 'a core Gallery becomes a logo gallery and back', async ( { page } ) => {
 			'gallery',
 			{ linkTo: 'none', align: 'wide' },
 			`<figure class="wp-block-gallery alignwide has-nested-images columns-default is-cropped">${ image(
-				{
-					...first,
-					url: first.url.replace( '.png', '-150x150.png' ),
-				},
+				thumbnail,
 				href
 			) }${ image( second ) }</figure>`
 		) +
 			image( second ) +
-			image( first, href )
+			image( thumbnail, href )
 	);
 	const toolbar = page.getByRole( 'toolbar', { name: 'Block tools' } );
 	const change = async ( from, to ) => {
@@ -364,19 +365,9 @@ test( 'a core Gallery becomes a logo gallery and back', async ( { page } ) => {
 	const linked = [ first.id, first.url, first.alt, href ];
 	const plain = [ second.id, second.url, second.alt, undefined ];
 
-	await expect
-		.poll( () =>
-			page.evaluate(
-				( id ) =>
-					!! window.wp.data
-						.select( 'core' )
-						.getEntityRecord( 'postType', 'attachment', id ),
-				first.id
-			)
-		)
-		.toBe( true );
 	await selectFirst( page, 'core/gallery' );
 	await change( 'Gallery', 'Simple Logo Gallery' );
+	await waitForSizes( page );
 	expect( ( await getBlocks() )[ 0 ] ).toEqual( {
 		name: GALLERY,
 		align: 'wide',
@@ -384,7 +375,6 @@ test( 'a core Gallery becomes a logo gallery and back', async ( { page } ) => {
 		linkTarget: '_blank',
 		images: [ linked, plain ],
 	} );
-	await waitForSizes( page );
 
 	await selectFirst( page, GALLERY );
 	await change( 'Simple Logo Gallery', 'Gallery' );
@@ -401,6 +391,10 @@ test( 'a core Gallery becomes a logo gallery and back', async ( { page } ) => {
 			.multiSelect( getBlockOrder()[ 1 ], getBlockOrder()[ 2 ] );
 	} );
 	await change( /Image|Multiple blocks/, 'Simple Logo Gallery' );
+	await waitForSizes( page );
+	// A cropped thumbnail is square, and the whole banner is wide.
+	const measured = ( await getLogos( page ) )[ 1 ];
+	expect( measured.w / measured.h ).toBeGreaterThan( 2 );
 	expect( ( await getBlocks() )[ 1 ] ).toMatchObject( {
 		name: GALLERY,
 		images: [ plain, linked ],
