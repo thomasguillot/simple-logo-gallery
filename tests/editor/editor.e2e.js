@@ -180,3 +180,52 @@ test( 'a size that arrives after a save can be saved, and is not an undo step', 
 	);
 	expect( await getLogos( page ) ).toEqual( [] );
 } );
+
+test( 'measuring again keeps the sizes of images that cannot load', async ( {
+	page,
+} ) => {
+	const old = { w: 1, h: 1 };
+	const broken = await upload( page, wide );
+	const working = await upload( page, square );
+	const address = `**/${ path.basename( broken.url ) }*`;
+	await page.route( address, ( route ) => route.abort() );
+	await openPost(
+		page,
+		block(
+			GALLERY,
+			{},
+			block( LOGO, { ...broken, ...old } ) +
+				block( LOGO, { ...working, ...old } )
+		)
+	);
+	await page.evaluate( ( name ) => {
+		const { getBlocksByName } =
+			window.wp.data.select( 'core/block-editor' );
+		window.wp.data
+			.dispatch( 'core/block-editor' )
+			.selectBlock( getBlocksByName( name )[ 0 ] );
+		window.wp.data
+			.dispatch( 'core/interface' )
+			.enableComplementaryArea( 'core', 'edit-post/block' );
+	}, GALLERY );
+	await page.getByRole( 'button', { name: 'Logos', exact: true } ).click();
+	const measure = page.getByRole( 'button', { name: 'Measure logos again' } );
+
+	await measure.click();
+	await expect(
+		page
+			.getByTestId( 'snackbar' )
+			.getByText( '1 logo could not be measured' )
+	).toBeVisible();
+	const [ first, second ] = await getLogos( page );
+	expect( first ).toMatchObject( old );
+	expect( second.w ).not.toBe( old.w );
+
+	await save( page );
+	await page.unroute( address );
+	await measure.click();
+	await expect
+		.poll( async () => ( await getLogos( page ) )[ 0 ].w )
+		.toBeGreaterThan( 2 );
+	expect( await save( page ) ).not.toContain( '"w":1,' );
+} );

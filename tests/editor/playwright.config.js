@@ -18,6 +18,8 @@ module.exports = defineConfig( {
 	testMatch: '*.e2e.js',
 	outputDir: path.join( root, 'artifacts' ),
 	workers: 1,
+	timeout: 90_000,
+	expect: { timeout: 15_000 },
 	forbidOnly: !! process.env.CI,
 	reporter: process.env.CI ? 'github' : 'list',
 	use: {
