@@ -145,7 +145,10 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	}
 	const blockProps = useBlockProps( {
 		className: classes.join( ' ' ),
-		style: getWrapperStyle( attributes ),
+		style: {
+			...getWrapperStyle( attributes ),
+			'--slg-count': logoBlocks.length,
+		},
 	} );
 	const innerBlocksProps = useInnerBlocksProps(
 		{ className: 'wp-block-simple-logo-gallery__list' },
