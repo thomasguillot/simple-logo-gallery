@@ -189,6 +189,10 @@ function simple_logo_gallery_render( $attributes, $content, $block ) {
 	}
 	$is_marquee = 'marquee' === $layout && ! is_feed();
 
+	$size  = simple_logo_gallery_clamp( isset( $attributes['baseSize'] ) ? $attributes['baseSize'] : null, 8, 256, 48 );
+	$gap   = simple_logo_gallery_clamp( isset( $attributes['gap'] ) ? $attributes['gap'] : null, 0, 128, 16 );
+	$small = isset( $attributes['baseSizeMobile'] ) && is_numeric( $attributes['baseSizeMobile'] ) ? simple_logo_gallery_clamp( $attributes['baseSizeMobile'], 8, 256, $size ) : null;
+
 	// Total width of the logos, as a multiple of the base size.
 	$width_units = 0;
 	$count       = 0;
@@ -246,6 +250,7 @@ function simple_logo_gallery_render( $attributes, $content, $block ) {
 		$logo_class  = 'wp-block-simple-logo-gallery__logo';
 		$item_style  = '';
 		$image_style = '';
+		$srcset      = '';
 
 		if ( ! empty( $logo['className'] ) && is_string( $logo['className'] ) ) {
 			$item_class .= ' ' . $logo['className'];
@@ -272,8 +277,17 @@ function simple_logo_gallery_render( $attributes, $content, $block ) {
 					simple_logo_gallery_css_number( -100 * $y / $crop_h, 3 )
 				);
 			}
+			if ( $attachment_id ) {
+				$srcset = (string) wp_get_attachment_image_srcset( $attachment_id, 'full' );
+			}
 		} else {
 			$item_class .= ' is-unmeasured';
+		}
+
+		$image_attributes = $image_style ? ' style="' . esc_attr( $image_style ) . '"' : '';
+		if ( $srcset ) {
+			$image_width       = $metrics['w'] * max( $size, (float) $small ) / ( $metrics['crop'] ? $metrics['crop'][2] : 1 );
+			$image_attributes .= sprintf( ' srcset="%s" sizes="%dpx"', esc_attr( $srcset ), ceil( $image_width ) );
 		}
 
 		// A marquee's logos start outside the block and slide in, so they are
@@ -284,7 +298,7 @@ function simple_logo_gallery_render( $attributes, $content, $block ) {
 			esc_attr( $logo_class ),
 			esc_url( $src ),
 			esc_attr( $alt ),
-			$image_style ? ' style="' . esc_attr( $image_style ) . '"' : ''
+			$image_attributes
 		);
 		$item_format  = '<li class="%1$s"%2$s>%3$s</li>';
 		$item_style   = $item_style ? ' style="' . esc_attr( $item_style ) . '"' : '';
@@ -297,7 +311,7 @@ function simple_logo_gallery_render( $attributes, $content, $block ) {
 				esc_attr( $logo_class ),
 				esc_url( $src ),
 				'',
-				$image_style ? ' style="' . esc_attr( $image_style ) . '"' : ''
+				$image_attributes
 			);
 			if ( $href ) {
 				$copy = sprintf(
@@ -339,8 +353,6 @@ function simple_logo_gallery_render( $attributes, $content, $block ) {
 		return '';
 	}
 
-	$size  = simple_logo_gallery_clamp( isset( $attributes['baseSize'] ) ? $attributes['baseSize'] : null, 8, 256, 48 );
-	$gap   = simple_logo_gallery_clamp( isset( $attributes['gap'] ) ? $attributes['gap'] : null, 0, 128, 16 );
 	$style = sprintf(
 		'--slg-size:%spx;--slg-gap:%spx;--slg-count:%d;',
 		simple_logo_gallery_css_number( $size, 1 ),
@@ -348,8 +360,7 @@ function simple_logo_gallery_render( $attributes, $content, $block ) {
 		$count
 	);
 
-	if ( isset( $attributes['baseSizeMobile'] ) && is_numeric( $attributes['baseSizeMobile'] ) ) {
-		$small  = simple_logo_gallery_clamp( $attributes['baseSizeMobile'], 8, 256, $size );
+	if ( null !== $small ) {
 		$style .= sprintf(
 			'--slg-size-sm:%spx;--slg-gap-sm:%spx;',
 			simple_logo_gallery_css_number( $small, 1 ),
