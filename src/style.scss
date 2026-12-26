@@ -132,6 +132,10 @@
 
 @media (prefers-reduced-motion: no-preference) {
 
+	.is-layout-flex > .wp-block-simple-logo-gallery-logo-gallery.is-layout-marquee {
+		width: 100%;
+	}
+
 	.wp-block-simple-logo-gallery-logo-gallery.is-layout-marquee {
 		--slg-fade: calc(var(--slg-current-size) * 1.5);
 
