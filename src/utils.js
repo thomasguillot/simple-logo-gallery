@@ -8,16 +8,17 @@
  */
 import { isBlobURL } from '@wordpress/blob';
 
-export const DEFAULT_GAP = 16;
-export const DEFAULT_SIZE = 48;
-export const MIN_SIZE = 8;
-export const MAX_SIZE = 256;
-export const MIN_GAP = 0;
-export const MAX_GAP = 128;
+/**
+ * Internal dependencies
+ */
+import metadata from './block.json';
 
-export const DEFAULT_MARQUEE_SPEED = 40;
-export const MIN_MARQUEE_SPEED = 10;
-export const MAX_MARQUEE_SPEED = 200;
+/** The `default`, `min` and `max` of each number setting. PHP reads them too. */
+export const {
+	baseSize: SIZE,
+	gap: GAP,
+	marqueeSpeed: SPEED,
+} = metadata.attributes;
 
 /** Share of the desktop size used on small screens when none is set. */
 export const SMALL_SCREEN_RATIO = 0.8;
@@ -26,19 +27,19 @@ export const SMALL_SCREEN_RATIO = 0.8;
 export const REFERENCE_SIZE = 1000;
 
 /**
- * Clamp a number to a range, or return the fallback when it isn't a number.
+ * Clamp a number to a setting's limits, or return the fallback when it isn't a
+ * number.
  *
  * @param {unknown} value
- * @param {number}  min
- * @param {number}  max
+ * @param {Object}  setting  One of SIZE, GAP and SPEED.
  * @param {number}  fallback
  * @return {number} The clamped value.
  */
-export function clampNumber( value, min, max, fallback ) {
+export function clampNumber( value, setting, fallback = setting.default ) {
 	if ( typeof value !== 'number' || Number.isNaN( value ) ) {
 		return fallback;
 	}
-	return Math.min( max, Math.max( min, value ) );
+	return Math.min( setting.max, Math.max( setting.min, value ) );
 }
 
 /**
@@ -214,22 +215,12 @@ export function getImageStyle( logo ) {
  * @return {Object} CSS custom properties.
  */
 export function getWrapperStyle( attributes ) {
-	const size = clampNumber(
-		attributes.baseSize,
-		MIN_SIZE,
-		MAX_SIZE,
-		DEFAULT_SIZE
-	);
-	const gap = clampNumber( attributes.gap, MIN_GAP, MAX_GAP, DEFAULT_GAP );
+	const size = clampNumber( attributes.baseSize, SIZE );
+	const gap = clampNumber( attributes.gap, GAP );
 	const style = { '--slg-size': `${ size }px`, '--slg-gap': `${ gap }px` };
 
 	if ( typeof attributes.baseSizeMobile === 'number' ) {
-		const small = clampNumber(
-			attributes.baseSizeMobile,
-			MIN_SIZE,
-			MAX_SIZE,
-			size
-		);
+		const small = clampNumber( attributes.baseSizeMobile, SIZE, size );
 		style[ '--slg-size-sm' ] = `${ small }px`;
 		style[ '--slg-gap-sm' ] = `${ round(
 			Math.min( gap, ( gap * small ) / size ),
