@@ -43,6 +43,42 @@ async function upload( page, file ) {
 }
 
 /**
+ * Draw a black rectangle on a larger canvas and upload it.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string}                          name
+ * @param {string}                          background Fill, or an empty string.
+ * @return {Promise<{id: number, url: string, alt: string}>} Logo attributes.
+ */
+const uploadDrawing = ( page, name, background ) =>
+	page.evaluate(
+		async ( [ fileName, fill ] ) => {
+			const canvas = document.createElement( 'canvas' );
+			canvas.width = 400;
+			canvas.height = 200;
+			const context = canvas.getContext( '2d' );
+			if ( fill ) {
+				context.fillStyle = fill;
+				context.fillRect( 0, 0, 400, 200 );
+			}
+			context.fillStyle = '#000';
+			context.fillRect( 100, 75, 200, 50 );
+			const blob = await new Promise( ( resolve ) =>
+				canvas.toBlob( resolve )
+			);
+			const body = new window.FormData();
+			body.append( 'file', new window.File( [ blob ], fileName ) );
+			const media = await window.wp.apiFetch( {
+				path: '/wp/v2/media',
+				method: 'POST',
+				body,
+			} );
+			return { id: media.id, url: media.source_url, alt: '' };
+		},
+		[ name, background ]
+	);
+
+/**
  * Publish a post and open it in the editor.
  *
  * @param {import('@playwright/test').Page} page
@@ -179,6 +215,33 @@ test( 'a size that arrives after a save can be saved, and is not an undo step', 
 		window.wp.data.dispatch( 'core/editor' ).undo()
 	);
 	expect( await getLogos( page ) ).toEqual( [] );
+} );
+
+test( 'a solid background is shown whole and transparent margins are cropped', async ( {
+	page,
+} ) => {
+	const logos = [
+		await uploadDrawing( page, 'clear.png', '' ),
+		await uploadDrawing( page, 'white.png', '#fff' ),
+	];
+	await openPost(
+		page,
+		block(
+			GALLERY,
+			{},
+			logos.map( ( logo ) => block( LOGO, logo ) ).join( '' )
+		)
+	);
+	await waitForSizes( page );
+
+	const [ clear, white ] = await getLogos( page );
+	expect( clear.crop ).toHaveLength( 4 );
+	expect( white.crop ).toBeUndefined();
+	expect( white.w / white.h ).toBeCloseTo( 2, 1 );
+	// Half of the picture is artwork, so the artwork is about as wide as the
+	// cropped logo.
+	expect( white.w / 2 / clear.w ).toBeGreaterThan( 0.85 );
+	expect( white.w / 2 / clear.w ).toBeLessThan( 1.15 );
 } );
 
 test( 'measuring again keeps the sizes of images that cannot load', async ( {

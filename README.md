@@ -31,6 +31,8 @@ It installs the plugin from the latest GitHub release and takes the demo content
 
 When a logo is added, the editor measures it and stores three things on the block: a width and height as multiples of the block's base size, the box that contains the artwork, and a small vertical offset that puts the logo's visual center on the row's center line.
 
+A logo on a solid background is shown whole: its size still comes from the artwork, but there is no box to crop to and no offset, because the edges of the background would show both.
+
 PHP prints each logo as an `<img>` inside a box sized with CSS custom properties (`simple_logo_gallery_render()` in `simple-logo-gallery.php`). Because every size is a multiple of one base size, changing `--slg-size` resizes the whole row, which is all the small-screen media query does.
 
 Each logo stores its attachment ID, its URL and its alt text. PHP prefers the attachment, so a change in the Media Library shows without a new save, but only when the attachment matches the saved URL: the same address, or the same file name once the folder, host, format, size (`-300x75`), `-scaled`, `-rotated` and edit marks are left out. Files that were moved, offloaded, resized, converted or replaced under the same name match. Anything else, such as an ID that belongs to an unrelated image after content was copied from another site, falls back to the saved URL and alt text. A file replaced under a new name has to be chosen again in the editor.
