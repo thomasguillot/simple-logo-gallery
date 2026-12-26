@@ -512,6 +512,11 @@ test( 'measuring again keeps the sizes of images that cannot load', async ( {
 	await expect
 		.poll( async () => ( await getLogos( page ) )[ 0 ].w )
 		.toBeGreaterThan( 2 );
+	await expect(
+		page
+			.getByTestId( 'snackbar' )
+			.getByText( 'Logos measured.', { exact: true } )
+	).toBeVisible();
 	expect( await save( page ) ).not.toContain( '"w":1,' );
 } );
 
