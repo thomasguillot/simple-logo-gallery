@@ -14,6 +14,7 @@ import {
 } from '@wordpress/block-editor';
 import { createBlock } from '@wordpress/blocks';
 import {
+	BaseControl,
 	Button,
 	PanelBody,
 	RangeControl,
@@ -21,6 +22,7 @@ import {
 	ToggleControl,
 	ToolbarButton,
 	ToolbarGroup,
+	useBaseControlProps,
 	// Core's own blocks use these two for a choice between a few layouts;
 	// there is no stable equivalent yet.
 	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
@@ -90,12 +92,19 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		[ clientId ]
 	);
 	const { getBlocks } = useSelect( blockEditorStore );
-	const { createErrorNotice } = useDispatch( noticesStore );
+	const { createErrorNotice, createSuccessNotice } =
+		useDispatch( noticesStore );
 	const [ pendingUploads, setPendingUploads ] = useState( 0 );
 	const { replaceInnerBlocks, updateBlockAttributes } =
 		useDispatch( blockEditorStore );
 	const registry = useRegistry();
 	const changeAutomatically = useAutomaticChange( clientId );
+	const measureControl = useBaseControlProps( {
+		help: __(
+			"Use this after replacing a logo's file in the Media Library.",
+			'simple-logo-gallery'
+		),
+	} );
 
 	// Version 1 kept the logos in an attribute. Turn them into inner blocks
 	// the first time such a block is opened.
@@ -225,6 +234,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					),
 					failures
 				),
+				{ type: 'snackbar' }
+			);
+		} else if ( blocks.length ) {
+			createSuccessNotice(
+				__( 'Logos measured.', 'simple-logo-gallery' ),
 				{ type: 'snackbar' }
 			);
 		}
@@ -455,17 +469,26 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				>
 					<p>
 						{ __(
-							'Select a logo to move, link, replace or remove it. Alternative text comes from each image in the Media Library.',
+							'Alternative text comes from each image in the Media Library.',
 							'simple-logo-gallery'
 						) }
 					</p>
-					<Button
-						variant="secondary"
-						size="compact"
-						onClick={ measureAgain }
+					<BaseControl
+						{ ...measureControl.baseControlProps }
+						__nextHasNoMarginBottom
 					>
-						{ __( 'Measure logos again', 'simple-logo-gallery' ) }
-					</Button>
+						<Button
+							{ ...measureControl.controlProps }
+							variant="secondary"
+							size="compact"
+							onClick={ measureAgain }
+						>
+							{ __(
+								'Measure logos again',
+								'simple-logo-gallery'
+							) }
+						</Button>
+					</BaseControl>
 				</PanelBody>
 			</InspectorControls>
 			<div { ...blockProps }>
