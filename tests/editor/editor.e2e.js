@@ -514,6 +514,29 @@ test( 'uploaded logos keep the order they were selected in', async ( {
 		.toEqual( [ 1, 2, 3 ] );
 } );
 
+test( 'the outline of a selected logo holds its artwork', async ( {
+	page,
+} ) => {
+	const logo = await upload( page, square );
+	await openPost(
+		page,
+		block( GALLERY, {}, block( LOGO, { ...logo, w: 1, h: 1, dy: 0.2 } ) )
+	);
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const item = canvas.locator( '.wp-block-simple-logo-gallery__item' );
+	await expect( item ).toBeVisible();
+	const gallery = await canvas
+		.locator( '.wp-block-simple-logo-gallery-logo-gallery' )
+		.boundingBox();
+	const outline = await item.boundingBox();
+	const artwork = await item.locator( 'img' ).boundingBox();
+
+	expect( artwork.y ).toBeCloseTo( outline.y, 0 );
+	expect( artwork.height ).toBeCloseTo( outline.height, 0 );
+	// The nudge itself stays: a fifth of the height.
+	expect( gallery.y - artwork.y ).toBeCloseTo( artwork.height / 5, 0 );
+} );
+
 test( 'measuring again keeps the sizes of images that cannot load', async ( {
 	page,
 } ) => {
