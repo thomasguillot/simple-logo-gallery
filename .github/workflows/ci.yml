@@ -5,11 +5,13 @@ on:
   push:
     branches:
       - main
-      - release
-      - alpha
+  # Release runs these checks before it publishes.
+  workflow_call:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # The prefix matters when Release calls this workflow: `github.workflow` is
+  # then "Release", whose own run holds the unprefixed group.
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
