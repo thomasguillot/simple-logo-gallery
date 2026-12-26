@@ -10,7 +10,7 @@ import {
 	REFERENCE_SIZE,
 	metricsFromDimensions,
 	metricsFromNormalized,
-} from './utils';
+} from './metrics';
 
 /**
  * Read an image's pixel size without touching its pixels. Works for images
