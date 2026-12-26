@@ -139,7 +139,7 @@ function simple_logo_gallery_get_metrics( $logo, $attachment_id ) {
  *
  * @param array    $attributes Block attributes.
  * @param WP_Block $block      Block instance.
- * @return array[] Logo attributes.
+ * @return array[] Parsed logo blocks.
  */
 function simple_logo_gallery_get_logos( $attributes, $block ) {
 	$logos = array();
@@ -147,13 +147,18 @@ function simple_logo_gallery_get_logos( $attributes, $block ) {
 	if ( $block instanceof WP_Block ) {
 		foreach ( $block->inner_blocks as $inner_block ) {
 			if ( 'simple-logo-gallery/logo' === $inner_block->name ) {
-				$logos[] = $inner_block->parsed_block['attrs'];
+				$logos[] = $inner_block->parsed_block;
 			}
 		}
 	}
 
 	if ( ! $logos && isset( $attributes['logos'] ) && is_array( $attributes['logos'] ) ) {
-		$logos = $attributes['logos'];
+		foreach ( $attributes['logos'] as $logo ) {
+			$logos[] = array(
+				'blockName' => 'simple-logo-gallery/logo',
+				'attrs'     => $logo,
+			);
+		}
 	}
 
 	return $logos;
@@ -189,8 +194,13 @@ function simple_logo_gallery_render( $attributes, $content, $block ) {
 
 	$new_tab = isset( $attributes['linkTarget'] ) && '_blank' === $attributes['linkTarget'];
 
-	foreach ( $logos as $logo ) {
+	foreach ( $logos as $parsed_logo ) {
+		$logo = $parsed_logo['attrs'];
 		if ( ! is_array( $logo ) || empty( $logo['url'] ) || ! is_string( $logo['url'] ) ) {
+			continue;
+		}
+
+		if ( isset( $logo['metadata']['blockVisibility'] ) && false === $logo['metadata']['blockVisibility'] ) {
 			continue;
 		}
 
@@ -223,6 +233,10 @@ function simple_logo_gallery_render( $attributes, $content, $block ) {
 		$logo_class  = 'wp-block-simple-logo-gallery__logo';
 		$item_style  = '';
 		$image_style = '';
+
+		if ( ! empty( $logo['className'] ) && is_string( $logo['className'] ) ) {
+			$item_class .= ' ' . $logo['className'];
+		}
 
 		if ( $metrics ) {
 			$item_style = sprintf(
@@ -280,7 +294,11 @@ function simple_logo_gallery_render( $attributes, $content, $block ) {
 					$copy
 				);
 			}
-			$copies .= sprintf( $item_format, esc_attr( $item_class ), $item_style, $copy );
+			$copy = sprintf( $item_format, esc_attr( $item_class ), $item_style, $copy );
+			if ( function_exists( 'wp_render_block_visibility_support' ) ) {
+				$copy = wp_render_block_visibility_support( $copy, $parsed_logo );
+			}
+			$copies .= $copy;
 
 			$width_units += $metrics ? $metrics['w'] : 1.5;
 		}
@@ -294,8 +312,13 @@ function simple_logo_gallery_render( $attributes, $content, $block ) {
 			);
 		}
 
+		$item = sprintf( $item_format, esc_attr( $item_class ), $item_style, $image );
+		if ( function_exists( 'wp_render_block_visibility_support' ) ) {
+			$item = wp_render_block_visibility_support( $item, $parsed_logo );
+		}
+
 		// No whitespace between items: they are inline boxes.
-		$items .= sprintf( $item_format, esc_attr( $item_class ), $item_style, $image );
+		$items .= $item;
 		++$count;
 	}
 
