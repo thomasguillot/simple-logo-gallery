@@ -78,20 +78,13 @@ Yes. Select a logo and use the link button in its toolbar. The gallery's setting
 = 1.2.0 =
 
 * Add a marquee layout
-* Add the marquee to the try-it section
-* Keep the marquee's copies hidden in the other layouts
 
 = 1.1.0 =
 
-* Add the demo site and use the site logo icon for logos
-* Cut the icon's back circle along the front one's curve
 * Make each logo its own block inside the gallery
-* Match the WordPress.org icon and banner to the block and site, references #101010
-* Redraw the block icon on the WordPress icon grid
 * Render logos in PHP and make the row responsive
-* Rebuild the demo site with Astro, one section per screen
-* Redesign the demo page around the settling logo row
-* Glide to the next screen from the chevron
+* Redraw the block icon on the WordPress icon grid
+* Use the site logo icon for logos
 
 = 1.0.1 =
 
