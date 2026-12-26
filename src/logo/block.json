@@ -2,7 +2,7 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "simple-logo-gallery/logo",
-	"version": "1.0.1",
+	"version": "1.2.0",
 	"title": "Logo",
 	"category": "media",
 	"description": "A logo in a Simple Logo Gallery.",
