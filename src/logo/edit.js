@@ -21,6 +21,7 @@ import { __, sprintf } from '@wordpress/i18n';
 /**
  * Internal dependencies
  */
+import { getMediaQuery } from '../media';
 import {
 	getImageStyle,
 	getItemStyle,
@@ -32,13 +33,6 @@ import {
 import { useMeasurement } from './use-measurement';
 
 const BLOCK = 'wp-block-simple-logo-gallery';
-
-const getMediaQuery = ( id ) => [
-	'postType',
-	'attachment',
-	id,
-	{ context: 'view' },
-];
 
 /**
  * Say which alt text visitors get, and where to change it.

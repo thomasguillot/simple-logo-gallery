@@ -17,9 +17,11 @@ import { measureLogos } from '../src/measure';
 import { useMeasurement } from '../src/logo/use-measurement';
 
 const updateBlockAttributes = vi.hoisted( () => vi.fn() );
+const getEntityRecord = vi.hoisted( () => vi.fn() );
 
 vi.mock( '@wordpress/block-editor', () => ( { store: {} } ) );
 vi.mock( '@wordpress/data', () => ( {
+	resolveSelect: () => ( { getEntityRecord } ),
 	useDispatch: () => ( { updateBlockAttributes } ),
 } ) );
 vi.mock( '../src/use-automatic-change', () => {
@@ -77,5 +79,28 @@ it( 'keeps the result when the logo renders again while it is measured', async (
 	finish( new Map( [ [ 'a.png', METRICS ] ] ) );
 	await vi.waitFor( () =>
 		expect( updateBlockAttributes ).toHaveBeenCalledTimes( 1 )
+	);
+} );
+
+it( 'measures the whole file of a logo saved in a smaller size', async () => {
+	const url = 'https://example.org/a-150x150.png';
+	const full = 'https://example.org/a.png';
+	getEntityRecord.mockResolvedValue( { source_url: full } );
+	render( { id: 1, url } );
+	await vi.waitFor( () =>
+		expect( updateBlockAttributes ).toHaveBeenCalledWith(
+			'logo',
+			expect.objectContaining( { ...METRICS, url: full } )
+		)
+	);
+	expect( measureLogos ).toHaveBeenCalledWith( [ full ] );
+} );
+
+it( 'measures the saved file when the Media Library has no other', async () => {
+	const url = 'https://example.org/a-150x150.png';
+	getEntityRecord.mockRejectedValue( new Error( 'Not found' ) );
+	render( { id: 1, url } );
+	await vi.waitFor( () =>
+		expect( measureLogos ).toHaveBeenCalledWith( [ url ] )
 	);
 } );
