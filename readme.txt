@@ -45,7 +45,7 @@ A PNG with a transparent background. SVG looks sharp too, but WordPress blocks S
 
 = What happens to a logo on a solid background, such as a JPG? =
 
-The block shows the whole picture, background included, and sizes it by the artwork inside. On a page of the same color you only see the logo. On any other color you see a box around it, so use a transparent PNG there.
+The block shows the whole picture, background included, and sizes it by the artwork inside. On a page of the same color you only see the logo. On any other color you see a box around it, so use a transparent PNG there. Cut wide margins off the file first: a small logo in a large picture is shown smaller than its neighbors.
 
 = My logos are dark and so is my section. =
 
