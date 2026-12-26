@@ -291,7 +291,12 @@ function simple_logo_gallery_get_logo_data( array $logo ): array {
 		$url    = wp_get_attachment_image_url( $attachment_id, 'full' );
 		$src    = $url ? $url : $src;
 		$srcset = $metrics ? (string) wp_get_attachment_image_srcset( $attachment_id, 'full' ) : '';
-		$alt    = trim( (string) get_post_meta( $attachment_id, '_wp_attachment_image_alt', true ) );
+
+		// An image that never had an alt text in the Media Library, unlike one
+		// where it was cleared, can have one in a gallery that became this block.
+		if ( metadata_exists( 'post', $attachment_id, '_wp_attachment_image_alt' ) ) {
+			$alt = trim( (string) get_post_meta( $attachment_id, '_wp_attachment_image_alt', true ) );
+		}
 
 		// A linked image with no alt text gives the link no name.
 		if ( '' === $alt && $href ) {

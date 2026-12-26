@@ -210,6 +210,22 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A gallery can carry an alt text the Media Library never had. One that was
+	 * cleared there stays cleared.
+	 */
+	public function test_keeps_an_alt_text_the_media_library_never_had() {
+		$logo = array(
+			'id'  => $this->create_image( '2026/01/a.png' ),
+			'url' => 'https://example.org/wp-content/uploads/2026/01/a.png',
+			'alt' => 'From the gallery',
+		);
+		$this->assertSame( array( '' ), $this->attributes_of( $this->render( array( $logo ) ), 'wp-block-simple-logo-gallery__image', 'alt' ) );
+
+		delete_post_meta( $logo['id'], '_wp_attachment_image_alt' );
+		$this->assertSame( array( 'From the gallery' ), $this->attributes_of( $this->render( array( $logo ) ), 'wp-block-simple-logo-gallery__image', 'alt' ) );
+	}
+
+	/**
 	 * Browsers pick a file for the largest size the whole image has, which counts
 	 * the part a crop hides and a gallery that is larger on small screens.
 	 */

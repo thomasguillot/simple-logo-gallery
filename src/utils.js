@@ -148,6 +148,44 @@ export function getWrapperStyle( attributes ) {
 }
 
 /**
+ * Reduce an image's address to the part of its file name that stays the same:
+ * without the folder, the format and what WordPress adds to a name. PHP has the
+ * same function, simple_logo_gallery_get_file_name().
+ *
+ * @param {string} url
+ * @return {string} The name.
+ */
+export function getFileName( url = '' ) {
+	const name = url
+		.split( /[?#]/ )[ 0 ]
+		.split( '/' )
+		.pop()
+		.replace( /\.[^.]*$/, '' );
+	let decoded = name;
+	try {
+		decoded = decodeURIComponent( name );
+	} catch {}
+	return decoded.replace( /(-(\d+x\d+|scaled|rotated|e\d{13}))+$/, '' );
+}
+
+/**
+ * Whether a Media Library item is the one behind an image. On another site, the
+ * saved ID can belong to an unrelated item. PHP makes the same comparison in
+ * simple_logo_gallery_get_attachment_id().
+ *
+ * @param {Object|undefined} item Item as the REST API returns it.
+ * @param {string}           url  Saved URL.
+ * @return {boolean} True when they are the same image.
+ */
+export function isMediaOf( item, url ) {
+	return (
+		!! item?.source_url &&
+		( item.source_url === url ||
+			getFileName( item.source_url ) === getFileName( url ) )
+	);
+}
+
+/**
  * Turn a Media Library item into a logo's attributes. A file that is still
  * uploading only has a temporary address, so it gives no logo.
  *
