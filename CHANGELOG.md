@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.5.0](https://github.com/thomasguillot/simple-logo-gallery/compare/1.4.0...1.5.0) (2026-12-26)
+
+### Features
+
+* **site:** show the pause button in the marquee ([c055f71](https://github.com/thomasguillot/simple-logo-gallery/commit/c055f71d7089449a6f9754e370d7d5b69235a8a0))
+* turn the marquee's pause checkbox into a button with a setting ([fb3fe03](https://github.com/thomasguillot/simple-logo-gallery/commit/fb3fe035ae462d2094a13272c2c3693e6e0ce680))
+
+### Bug Fixes
+
+* align the logos of a marquee for visitors who ask for less motion ([aa8e3b0](https://github.com/thomasguillot/simple-logo-gallery/commit/aa8e3b063959937db3939c582cb6b727061bd254))
+* keep the focus ring of the pause button inside the screen ([ebafe11](https://github.com/thomasguillot/simple-logo-gallery/commit/ebafe119ac84b5f93f9f5aeb84172753712b56ae))
+
 ## [1.4.0](https://github.com/thomasguillot/simple-logo-gallery/compare/1.3.0...1.4.0) (2026-12-26)
 
 ### Features
