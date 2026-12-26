@@ -218,6 +218,46 @@ function simple_logo_gallery_get_settings( array $attributes ): array {
 }
 
 /**
+ * Reduce an image's address to the part of its file name that stays the same.
+ *
+ * Drops the folder, the format and what WordPress adds to a name: the size,
+ * "-scaled", "-rotated" and the mark of an edited image.
+ *
+ * @param string $url URL or path.
+ * @return string
+ */
+function simple_logo_gallery_get_file_name( string $url ): string {
+	$path = rawurldecode( (string) strtok( $url, '?#' ) );
+	return (string) preg_replace( '/(-(\d+x\d+|scaled|rotated|e\d{13}))+$/', '', pathinfo( wp_basename( $path ), PATHINFO_FILENAME ) );
+}
+
+/**
+ * Find the attachment behind a logo.
+ *
+ * An ID only means something on the site it was saved on. In content copied
+ * from another site it can belong to an unrelated image, so the attachment has
+ * to match the saved URL: the same address, or the same file name. A file that
+ * moved to another folder or host, was replaced under its own name, or was
+ * resized, edited or converted still matches. One that now has another name
+ * does not, and the logo shows its saved URL, as it does in the editor, until
+ * it is chosen again there.
+ *
+ * @param array $logo Logo attributes.
+ * @return int Attachment ID, or 0.
+ */
+function simple_logo_gallery_get_attachment_id( array $logo ): int {
+	$id = isset( $logo['id'] ) ? absint( $logo['id'] ) : 0;
+	if ( ! $id || ! wp_attachment_is_image( $id ) ) {
+		return 0;
+	}
+
+	$is_match = wp_get_attachment_url( $id ) === $logo['url']
+		|| simple_logo_gallery_get_file_name( (string) get_attached_file( $id, true ) ) === simple_logo_gallery_get_file_name( $logo['url'] );
+
+	return $is_match ? $id : 0;
+}
+
+/**
  * Work out what a logo shows: its image, alt text, link and size.
  *
  * @param array $logo Logo attributes.
@@ -232,16 +272,12 @@ function simple_logo_gallery_get_settings( array $attributes ): array {
  * }
  */
 function simple_logo_gallery_get_logo_data( array $logo ): array {
-	$attachment_id = isset( $logo['id'] ) ? absint( $logo['id'] ) : 0;
-	if ( $attachment_id && ! wp_attachment_is_image( $attachment_id ) ) {
-		$attachment_id = 0;
-	}
-
-	$metrics = simple_logo_gallery_get_metrics( $logo, $attachment_id );
-	$href    = isset( $logo['href'] ) && is_string( $logo['href'] ) ? esc_url( trim( $logo['href'] ) ) : '';
-	$src     = $logo['url'];
-	$srcset  = '';
-	$alt     = isset( $logo['alt'] ) && is_string( $logo['alt'] ) ? trim( $logo['alt'] ) : '';
+	$attachment_id = simple_logo_gallery_get_attachment_id( $logo );
+	$metrics       = simple_logo_gallery_get_metrics( $logo, $attachment_id );
+	$href          = isset( $logo['href'] ) && is_string( $logo['href'] ) ? esc_url( trim( $logo['href'] ) ) : '';
+	$src           = $logo['url'];
+	$srcset        = '';
+	$alt           = isset( $logo['alt'] ) && is_string( $logo['alt'] ) ? trim( $logo['alt'] ) : '';
 
 	// Prefer the attachment's current URL and alt text: both can change
 	// after the block is saved.

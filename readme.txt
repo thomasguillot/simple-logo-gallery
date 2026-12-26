@@ -48,7 +48,7 @@ The row is as wide as your content area. When the logos don't fit, they wrap, an
 
 = I replaced a logo's file and it looks the wrong size. =
 
-Sizes are measured when a logo is added. Select the block, open the Logos panel in its settings and choose "Measure logos again", then save.
+Sizes are measured when a logo is added. Select the block, open the Logos panel in its settings and choose "Measure logos again", then save. If the new file has a different name, select the logo and use Replace in its toolbar.
 
 = Does it load anything on the front end? =
 

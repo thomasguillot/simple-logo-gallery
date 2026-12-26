@@ -210,6 +210,89 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * An attachment stands in for the saved image when both files have the same
+	 * name, whatever its folder, host, size or format.
+	 *
+	 * @dataProvider data_same_file
+	 *
+	 * @param string $saved   Saved URL.
+	 * @param string $current File the attachment has now.
+	 */
+	public function test_uses_an_attachment_with_the_saved_file_name( string $saved, string $current ) {
+		$id   = $this->create_image( $current, 'From the Media Library' );
+		$html = $this->render(
+			array(
+				array(
+					'id'  => $id,
+					'url' => $saved,
+				),
+			)
+		);
+
+		$this->assertSame( array( wp_get_attachment_url( $id ) ), $this->attributes_of( $html, 'wp-block-simple-logo-gallery__image', 'src' ) );
+		$this->assertSame( array( 'From the Media Library' ), $this->attributes_of( $html, 'wp-block-simple-logo-gallery__image', 'alt' ) );
+	}
+
+	/**
+	 * Saved URLs and files that are the same image.
+	 *
+	 * @return array[]
+	 */
+	public function data_same_file(): array {
+		return array(
+			'another host and folder' => array( 'https://cdn.example/media/a.png?v=2', '2026/01/a.png' ),
+			'a smaller size'          => array( 'https://example.org/a-300x75.png', '2026/01/a.png' ),
+			'a scaled upload'         => array( 'https://example.org/a.png', '2026/01/a-scaled.png' ),
+			'an image edited since'   => array( 'https://example.org/a.png', '2026/01/a-e1767225600123.png' ),
+			'a converted image'       => array( 'https://example.org/a.png', '2026/01/a.webp' ),
+			'an encoded name'         => array( 'https://example.org/logo%C3%A9.png', '2026/01/logoé.png' ),
+		);
+	}
+
+	/**
+	 * On another site, the saved ID can belong to an unrelated image.
+	 */
+	public function test_ignores_an_attachment_with_another_file_name() {
+		$html = $this->render(
+			array(
+				array(
+					'id'   => $this->create_image( '2026/01/team-photo.png', 'Our team at lunch' ),
+					'url'  => 'https://staging.example/wp-content/uploads/client-logo.png',
+					'alt'  => 'Client',
+					'href' => 'https://client.example/',
+				),
+			)
+		);
+
+		$this->assertSame( array( 'https://staging.example/wp-content/uploads/client-logo.png' ), $this->attributes_of( $html, 'wp-block-simple-logo-gallery__image', 'src' ) );
+		$this->assertSame( array( 'Client' ), $this->attributes_of( $html, 'wp-block-simple-logo-gallery__image', 'alt' ) );
+		$this->assertSame( array( null ), $this->attributes_of( $html, 'wp-block-simple-logo-gallery__image', 'srcset' ) );
+		$this->assertSame( array( null ), $this->attributes_of( $html, 'wp-block-simple-logo-gallery__item', 'style' ), 'The other image\'s proportions do not apply.' );
+	}
+
+	/**
+	 * Some media services serve files under an address without the file name.
+	 */
+	public function test_uses_an_attachment_with_the_saved_address() {
+		add_filter(
+			'wp_get_attachment_url',
+			static function () {
+				return 'https://cdn.example/abc123/public';
+			}
+		);
+		$html = $this->render(
+			array(
+				array(
+					'id'  => $this->create_image( '2026/01/a.png', 'From the Media Library' ),
+					'url' => 'https://cdn.example/abc123/public',
+				),
+			)
+		);
+
+		$this->assertSame( array( 'From the Media Library' ), $this->attributes_of( $html, 'wp-block-simple-logo-gallery__image', 'alt' ) );
+	}
+
+	/**
 	 * A link needs a name, even when its image has no alt text.
 	 */
 	public function test_names_a_linked_logo_without_alt_text() {
