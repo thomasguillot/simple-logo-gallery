@@ -75,6 +75,21 @@ Yes. Select a logo and use the link button in its toolbar. The gallery's setting
 
 == Changelog ==
 
+= 1.3.0 =
+
+* Require WordPress 7.0 and PHP 8.3
+* Add a "Pause logos" checkbox to the marquee
+* Let authors change the logos of a pattern
+* Give logos in one row more room on small screens
+* Show the marquee inside Row and Stack blocks
+* Keep a short marquee at the speed you set, and scroll linked logos into view when tabbing
+* Keep every logo and its link when adding more, and show upload errors
+* Apply a logo's Hide setting and CSS class on the site
+* Respect alt text that was cleared in the Media Library
+* Position cropped logos correctly on right-to-left sites
+* Print each logo once in feeds
+* Load images at the size they are shown
+
 = 1.2.0 =
 
 * Add a marquee layout

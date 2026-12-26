@@ -75,7 +75,7 @@ The default and limits of the size, spacing and speed settings are in `src/block
 Work lands on `main`. Merging `main` into `release` runs the CI checks and, when they pass, publishes a version:
 
 1. [semantic-release](https://semantic-release.gitbook.io/) picks the version from the commit messages since the last tag: `fix:` is a patch, `feat:` a minor, and `feat!:` or a `BREAKING CHANGE:` footer a major. Commits scoped `site` or `demo` do not ship with the plugin, so they release nothing and stay out of the `readme.txt` changelog. Commits follow [Conventional Commits](https://www.conventionalcommits.org/).
-2. It writes the version into the plugin file, both `block.json` files, `package.json` and `readme.txt`, updates both changelogs, tags the commit and attaches the plugin zip to a GitHub release.
+2. It writes the version into the plugin file, both `block.json` files, `package.json` and `readme.txt`, updates both changelogs (an entry for that version already in `readme.txt` is kept, so write one first when the commits say too much), tags the commit and attaches the plugin zip to a GitHub release.
 3. The release is deployed to WordPress.org and merged back into `main`.
 
 Pushing to `alpha` publishes a pre-release on GitHub only.
