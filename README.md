@@ -44,11 +44,12 @@ Needs Node 22.22 or later and Composer.
 ```bash
 npm install
 composer install
-npm start        # build and watch
-npm run build    # production build into build/
-npm test         # JavaScript unit tests
-composer test    # PHP tests of the rendered block
-npm run lint     # JavaScript, CSS and PHP
+npm start             # build and watch
+npm run build         # production build into build/
+npm test              # JavaScript unit tests
+composer test         # PHP tests of the rendered block
+npm run test:editor   # editor tests in a real WordPress
+npm run lint          # JavaScript, CSS and PHP
 ```
 
 | Path | What it is |
@@ -62,6 +63,8 @@ npm run lint     # JavaScript, CSS and PHP
 | `demo/` | Demo content for a WordPress site. Not shipped with the plugin. |
 
 `composer test` needs a WordPress test library. Set `WP_TESTS_DIR` to a `tests/phpunit` folder of [wordpress-develop](https://github.com/WordPress/wordpress-develop) with a `wp-tests-config.php`; the `phpunit` job in `.github/workflows/ci.yml` shows the steps. Build the block first.
+
+`npm run test:editor` runs the built block in the editor of a throwaway WordPress, started with [Playground](https://wordpress.github.io/wordpress-playground/developers/local-development/wp-playground-cli/). It needs Playwright's Chromium (`npx playwright install chromium`). `WP_VERSION=7.0 npm run test:editor` picks a version.
 
 The default and limits of the size, spacing and speed settings are in `src/block.json`, where the editor and the PHP read them. The keys are `min` and `max` because WordPress swaps a value outside `minimum` and `maximum` for the default, and the block uses the nearest limit instead. The automatic size on small screens, 80%, is in both `src/utils.js` and `src/style.scss`.
 

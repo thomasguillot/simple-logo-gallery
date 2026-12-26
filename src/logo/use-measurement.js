@@ -9,23 +9,21 @@ import { useEffect } from '@wordpress/element';
  * Internal dependencies
  */
 import { measureLogos } from '../measure';
+import { useAutomaticChange } from '../use-automatic-change';
 import { isMeasured } from '../utils';
 
 /**
  * Measure a logo that has no stored size yet and save the result.
  *
- * Runs for a newly added or replaced logo, for logos converted from a version 1
- * block, and when the author clears the sizes to measure again. The change is
- * not an undo step: the author didn't make it.
+ * Runs for a newly added or replaced logo and for logos converted from a version
+ * 1 block.
  *
  * @param {string} clientId   Block client ID.
  * @param {Object} attributes Block attributes.
  */
 export function useMeasurement( clientId, attributes ) {
-	const {
-		updateBlockAttributes,
-		__unstableMarkNextChangeAsNotPersistent: markNotPersistent,
-	} = useDispatch( blockEditorStore );
+	const { updateBlockAttributes } = useDispatch( blockEditorStore );
+	const changeAutomatically = useAutomaticChange( clientId );
 
 	const { url } = attributes;
 	const measured = isMeasured( attributes );
@@ -41,18 +39,25 @@ export function useMeasurement( clientId, attributes ) {
 			if ( cancelled || ! metrics ) {
 				return;
 			}
-			markNotPersistent?.();
 			// Not setAttributes(), which writes to every selected block. The
 			// undefined values clear what a new measurement doesn't set.
-			updateBlockAttributes( clientId, {
-				crop: undefined,
-				dy: undefined,
-				...metrics,
-			} );
+			changeAutomatically( () =>
+				updateBlockAttributes( clientId, {
+					crop: undefined,
+					dy: undefined,
+					...metrics,
+				} )
+			);
 		} );
 
 		return () => {
 			cancelled = true;
 		};
-	}, [ clientId, url, measured, markNotPersistent, updateBlockAttributes ] );
+	}, [
+		clientId,
+		url,
+		measured,
+		changeAutomatically,
+		updateBlockAttributes,
+	] );
 }

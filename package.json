@@ -17,6 +17,7 @@
 		"build": "wp-scripts build",
 		"start": "wp-scripts start",
 		"test": "wp-scripts test-unit-js",
+		"test:editor": "playwright test --config tests/editor/playwright.config.js",
 		"lint": "npm run lint:js && npm run lint:css && npm run lint:php",
 		"lint:js": "wp-scripts lint-js src tests bin",
 		"lint:css": "wp-scripts lint-style 'src/**/*.scss'",

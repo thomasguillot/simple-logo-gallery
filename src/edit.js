@@ -37,6 +37,7 @@ import { store as noticesStore } from '@wordpress/notices';
  * Internal dependencies
  */
 import icon from './icon';
+import { useAutomaticChange } from './use-automatic-change';
 import {
 	GAP,
 	SIZE,
@@ -90,11 +91,9 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	const { getBlocks } = useSelect( blockEditorStore );
 	const { createErrorNotice } = useDispatch( noticesStore );
 	const [ pendingUploads, setPendingUploads ] = useState( 0 );
-	const {
-		replaceInnerBlocks,
-		updateBlockAttributes,
-		__unstableMarkNextChangeAsNotPersistent: markNotPersistent,
-	} = useDispatch( blockEditorStore );
+	const { replaceInnerBlocks, updateBlockAttributes } =
+		useDispatch( blockEditorStore );
+	const changeAutomatically = useAutomaticChange( clientId );
 
 	// Version 1 kept the logos in an attribute. Turn them into inner blocks
 	// the first time such a block is opened.
@@ -104,18 +103,15 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		if ( ! hasLegacyLogos ) {
 			return;
 		}
-		markNotPersistent?.();
-		replaceInnerBlocks(
-			clientId,
-			toBlocks(
-				legacyLogos
-					.filter( ( logo ) => logo && logo.url )
-					.map( ( { id, url, alt } ) => ( { id, url, alt } ) )
-			),
-			false
+		const blocks = toBlocks(
+			legacyLogos
+				.filter( ( logo ) => logo && logo.url )
+				.map( ( { id, url, alt } ) => ( { id, url, alt } ) )
 		);
-		markNotPersistent?.();
-		setAttributes( { logos: [] } );
+		changeAutomatically(
+			() => replaceInnerBlocks( clientId, blocks, false ),
+			() => updateBlockAttributes( clientId, { logos: [] } )
+		);
 		// Runs once per legacy block: clearing the attribute ends it.
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [ hasLegacyLogos ] );
