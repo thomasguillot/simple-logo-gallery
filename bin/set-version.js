@@ -121,6 +121,11 @@ function main() {
 		/^(\t"version": ")[^"]+(")/m,
 		`$1${ version }$2`
 	);
+	update(
+		'src/logo/block.json',
+		/^(\t"version": ")[^"]+(")/m,
+		`$1${ version }$2`
+	);
 	update( 'package.json', /^(\t"version": ")[^"]+(")/m, `$1${ version }$2` );
 	update(
 		'package-lock.json',
