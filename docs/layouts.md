@@ -35,7 +35,7 @@ For **Marquee**, see [Set up a marquee](marquee.md).
 1. Click the gallery and choose **Change items justification** in the toolbar.
 2. Choose **Justify items left**, **Justify items center** or **Justify items right**. Center is the default.
 
-In a marquee this places the pause button, and the logos of visitors who ask for less motion.
+In a marquee this only places the logos of visitors who ask for less motion.
 
 ## On a phone
 

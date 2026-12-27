@@ -24,7 +24,7 @@ PHP prints the gallery. There is no front-end JavaScript. A wrapping gallery wit
 
 The real output has no white space between items, because they are inline boxes.
 
-A marquee wraps the list in `__viewport` and `__track`, adds copies of the list with `aria-hidden="true"`, and ends with the pause button: a `label` that holds a checkbox and two icons.
+A marquee wraps the list in `__viewport` and `__track`, adds copies of the list with `aria-hidden="true"`, and ends with the pause button: a `label` that holds a checkbox and two icons. It is always printed, also when only the keyboard shows it.
 
 ## Classes
 
@@ -44,6 +44,7 @@ All names below start with `wp-block-simple-logo-gallery`.
 | `is-justified-left`, `is-justified-center`, `is-justified-right` | On the gallery |
 | `is-single-row` | The **One row** layout |
 | `is-layout-marquee`, `is-marquee-reverse` | The **Marquee** layout and its direction |
+| `is-focus-only` | On `__pause`: hidden until it has the focus or the logos are paused |
 | `is-cropped` | On `__logo`: transparent space is cut away, except for 1.5px on each side. Browsers round the edge of a crop to whole pixels and would cut into the logo |
 | `is-unmeasured` | On `__item`: no size is known |
 

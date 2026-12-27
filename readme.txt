@@ -18,7 +18,7 @@ Simple Logo Gallery fixes that. Pick your logos from the Media Library and the b
 
 * **No front-end JavaScript.** The block measures your logos once, in the editor. Visitors get plain images and a small stylesheet.
 * **Works on every screen.** Logos wrap onto evenly filled rows, or shrink together to stay on one row. Set a separate size for small screens.
-* **Marquee.** Logos scroll in a seamless loop, at the speed and in the direction you choose. Visitors can stop and start it with a pause button below the logos, which you can hide, and it pauses while the pointer is over the logos. Visitors who ask for reduced motion get the wrapping row instead.
+* **Marquee.** Logos scroll in a seamless loop, at the speed and in the direction you choose. It pauses while the pointer is over the logos. A pause button shows when someone reaches it with the keyboard, and a setting shows it to everybody. Visitors who ask for reduced motion get the wrapping row instead.
 * **Simple controls.** Size, spacing and alignment. Each logo is its own block: move, replace, link or remove it right in the editor, like images in the core Gallery block.
 * **Alt text from the Media Library.** It stays up to date when you change it there.
 * **Coming from a Gallery?** Turn a core Gallery block, or several Image blocks, into a logo gallery from the block's toolbar, and back into a Gallery.
@@ -69,11 +69,13 @@ One small stylesheet, and it loads only on pages that use the block. There is no
 
 = Does the marquee need JavaScript? =
 
-No. It is a CSS animation. Visitors can stop it with the pause button below the logos, which works by touch, mouse and keyboard. It then becomes a play button that starts them again. They also pause while the pointer is over them, but not over the button. When someone tabs to a linked logo, the scrolling stops and that logo is brought into view. Visitors whose device asks for reduced motion get the normal wrapping row instead, without the button.
+No. It is a CSS animation. The logos pause while the pointer is over them. A pause button stops them until it is used again. In a new gallery it shows only when someone reaches it with the Tab key, unless you turn on "Show pause button". When someone tabs to a linked logo, the scrolling stops and that logo is brought into view. Visitors whose device asks for reduced motion get the normal wrapping row instead, without the button.
 
-= Can I hide the pause button? =
+= Should I show the pause button? =
 
-Yes. Turn off "Show pause button" in the block's settings. Visitors need a way to stop moving content, so leave it on unless your page offers another. The button follows the alignment you choose in the block's toolbar, and so do the logos for visitors who ask for reduced motion.
+Turn on "Show pause button" in the block's settings if your site has to meet accessibility rules. Some visitors cannot read or use a page while something on it keeps moving, and WCAG 2.2.2 asks for a way to stop it. The button is small and sits at the end of the row.
+
+When it is off, which is how a new gallery starts, people who use a keyboard or a screen reader can still reach the button. People who use touch cannot stop the logos then. Galleries made before 1.5.1 keep showing the button unless you turned it off.
 
 = Can each logo link somewhere? =
 
@@ -97,6 +99,9 @@ Yes. Select a logo and use the link button in its toolbar. The gallery's setting
 * Measure the file the Media Library has now with "Measure logos again", also after you edit an image there
 * Keep a measured size when the editor cannot read an image
 * Give a linked logo without alt text a name for screen readers
+* Make the pause button of a marquee smaller and place it at the end of the row. It no longer adds height, and no longer follows the alignment
+* Hide the pause button of new marquees until someone reaches it with the keyboard. Turn on "Show pause button" to show it to everybody. Galleries you already have keep showing it, unless you turned it off
+* Let keyboard and screen reader users pause a marquee whose pause button is hidden
 
 = 1.5.0 =
 

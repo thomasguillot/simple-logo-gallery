@@ -26,7 +26,8 @@ Only these comments are saved, so nothing shows without the plugin. The plugin a
 | `gap` | 0 to 128. New galleries are saved with 32. Without it, 16 |
 | `justification` | `left`, `center` (default) or `right` |
 | `marqueeSpeed` | 10 to 200 pixels per second, default 40 |
-| `marqueeReverse`, `marqueePauseButton` | Booleans, default `false` and `true` |
+| `marqueeReverse` | Boolean, default `false` |
+| `marqueePauseButton` | Whether everybody sees the pause button. New galleries are saved with `false`. Without it, `true` |
 | `linkTarget` | `_blank`, or empty |
 | `singleRow`, `logos` | Read from galleries saved by older versions |
 

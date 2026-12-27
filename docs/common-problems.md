@@ -28,7 +28,7 @@ The file has a background. See [Solid backgrounds](logo-files.md#solid-backgroun
 
 - It never moves in the editor. Look at the page itself.
 - Your device may be set to reduce motion. You then see wrapping rows.
-- The pointer is over the logos, or the pause button is on.
+- The pointer is over the logos, or they were paused with the button.
 
 ## The upload is refused
 
