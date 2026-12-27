@@ -969,13 +969,25 @@ const uploadRectangles = ( page, size, rects ) =>
  * @param {import('@playwright/test').Page}    page
  * @param {import('@playwright/test').Locator} logo
  * @param {string}                             css
- * @return {Promise<Object>} How many change, and how far they reach past each
- *                           side of the logo, in pixels of the page.
+ * @return {Promise<Object>} How many change, how many of them are inside the
+ *                           logo's box, and how far they reach past each side
+ *                           of it, in pixels of the page.
  */
 async function changedBy( page, logo, css ) {
-	await logo.evaluate( ( element ) =>
-		element.scrollIntoView( { block: 'center' } )
-	);
+	await logo.evaluate( async ( element ) => {
+		element.scrollIntoView( { block: 'center' } );
+		// An image that appears between the two pictures counts as a change.
+		const pictures = element.ownerDocument.querySelectorAll(
+			'.wp-block-simple-logo-gallery__image'
+		);
+		await Promise.all(
+			Array.from( pictures, ( image ) => {
+				image.loading = 'eager';
+				image.decoding = 'sync';
+				return image.decode();
+			} )
+		);
+	} );
 	const box = await logo.boundingBox();
 	const clip = {
 		x: Math.floor( box.x ) - 10,
@@ -994,7 +1006,7 @@ async function changedBy( page, logo, css ) {
 	await style.evaluate( ( element ) => element.remove() );
 
 	const changed = await page.evaluate(
-		async ( [ shots, width ] ) => {
+		async ( [ shots, width, inner ] ) => {
 			const [ a, b ] = await Promise.all(
 				shots.map( async ( data ) => {
 					const img = new window.Image();
@@ -1022,6 +1034,13 @@ async function changedBy( page, logo, css ) {
 			}
 			return {
 				count: xs.length,
+				inside: xs.filter(
+					( x, index ) =>
+						x >= inner.left * scale &&
+						x < inner.right * scale &&
+						ys[ index ] >= inner.top * scale &&
+						ys[ index ] < inner.bottom * scale
+				).length,
 				left: Math.min( ...xs ) / scale,
 				top: Math.min( ...ys ) / scale,
 				right: ( Math.max( ...xs ) + 1 ) / scale,
@@ -1031,11 +1050,18 @@ async function changedBy( page, logo, css ) {
 		[
 			[ before, after ].map( ( shot ) => shot.toString( 'base64' ) ),
 			clip.width,
+			{
+				left: Math.floor( box.x - clip.x ),
+				top: Math.floor( box.y - clip.y ),
+				right: Math.ceil( box.x - clip.x + box.width ),
+				bottom: Math.ceil( box.y - clip.y + box.height ),
+			},
 		]
 	);
 
 	return {
 		count: changed.count,
+		inside: changed.inside,
 		past: [
 			box.x - clip.x - changed.left,
 			box.y - clip.y - changed.top,
@@ -1107,11 +1133,12 @@ for ( const deviceScaleFactor of [ 1, 2 ] ) {
 					);
 					expect( count ).toBe( 0 );
 
-					const { past } = await changedBy(
+					const { count: artwork, past } = await changedBy(
 						page,
 						logos.nth( index + 1 ),
 						'.wp-block-simple-logo-gallery__image{visibility:hidden}'
 					);
+					expect( artwork ).toBeGreaterThan( 0 );
 					expect( Math.max( ...past ) ).toBeLessThanOrEqual( 2 );
 				}
 			};
