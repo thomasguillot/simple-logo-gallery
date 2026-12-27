@@ -115,7 +115,7 @@ In one pull request:
 - Every fact has one home. Link to it instead of writing it again.
 - Docs say how things are now, not what changed.
 - Docs are in US English, in short and plain sentences, with labels exactly as they are on the screen. No em dashes and no praise.
-- The website is https://simple-logo-gallery.space.fast. It shows `docs/` of the latest release, with pictures of its own. It is a repository of its own, which the maintainers keep, together with the scripts that take its pictures. It follows after a release, so the docs of your change go live with your change.
+- The website is https://simple-logo-gallery.space.fast. It shows `docs/` of the latest release, with pictures of its own. It has [a repository of its own](https://github.com/thomasguillot/simple-logo-gallery-site), with the scripts that take its pictures. It follows after a release, so the docs of your change go live with your change.
 
 ## Pictures
 
@@ -182,134 +182,55 @@ The docs name a picture in a comment that GitHub hides, on a line of its own, be
 - A new picture takes the next number. Never give an old number to another picture, because the website finds the file by its name.
 - The comment and its alternative text are all that you commit. The file belongs to the website.
 
-### Take one picture
+### Take a picture
 
-Start the demo, and leave it running:
+The scripts are in [the repository of the website](https://github.com/thomasguillot/simple-logo-gallery-site). They start a throwaway WordPress with your change, take the picture and stop it. Needs Node 22.23 or later, and no account.
 
-```sh
-npx playwright install chromium    # once
-npx @wp-playground/cli@latest server --port=9486 --blueprint=demo/blueprint-local.json --mount=.:/wordpress/wp-content/plugins/simple-logo-gallery
-```
-
-Then run this in a second terminal, in the root of the repository. The values at the top are for `first-gallery-1`. Change them for yours. When it fails on a site that has just started, run it again:
+Commit your change first, because the scripts read a commit and not your files. Then, in the folder of this repository:
 
 ```sh
-node --input-type=module - <<'JS'
-import { chromium } from 'playwright';
-
-const site = 'http://127.0.0.1:9486';
-const path = '/wp-admin/post-new.php';
-const file = 'release/first-gallery-1.png';
-const [ width, height, scale ] = [ 1280, 900, 2 ];
-const show = [ '.wp-block-simple-logo-gallery-logo-gallery' ]; // What to crop to. Empty for the whole window.
-const [ edge, least ] = [ 16, 0 ]; // Room around it, and the least width of the crop.
-const insert = '<!-- wp:simple-logo-gallery/logo-gallery {"gap":32} /-->'; // Editor: blocks to add.
-const select = ''; // Editor: the block to select: its name, and after a space a word it holds.
-const click = []; // Editor: buttons to press, in order.
-const sidebar = false; // Editor: whether the settings are open.
-const css = '.block-editor-block-popover{visibility:hidden!important}'; // What must not show.
-const bar = false; // Editor: whether the admin bar shows, for WordPress.org.
-
-const admin = path.startsWith( '/wp-admin/' );
-const browser = await chromium.launch();
-const context = await browser.newContext( { viewport: { width, height }, deviceScaleFactor: scale, reducedMotion: 'reduce' } );
-if ( ! admin ) {
-	await context.addCookies( [ { name: 'playground_auto_login_already_happened', value: '1', url: site } ] );
-}
-const page = await context.newPage();
-await page.goto( site + path );
-await page.waitForLoadState( 'networkidle' );
-if ( bar ) {
-	await page.evaluate( () => window.wp.apiFetch( { path: '/wp/v2/users/me', method: 'POST', data: { name: 'James Smith' } } ) );
-	await page.reload();
-	await page.evaluate( () => {
-		const dot = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2 2"><circle cx="1" cy="1" r="1" fill="#003da5"/></svg>';
-		document.querySelectorAll( '#wpadminbar .avatar' ).forEach( ( image ) => Object.assign( image, { srcset: '', src: 'data:image/svg+xml,' + encodeURIComponent( dot ) } ) );
-	} );
-} else {
-	await page.addStyleTag( { content: '#wpadminbar{display:none!important}html,html.wp-toolbar{margin-top:0!important;padding-top:0!important}.interface-interface-skeleton,.edit-site-layout{top:0!important}' } );
-}
-await page.addStyleTag( { content: '.notice,.components-snackbar-list{display:none!important}' + css } );
-if ( await page.evaluate( () => !! window.wp?.data?.select( 'core/block-editor' ) ) ) {
-	await page.waitForTimeout( 3000 );
-	await page.evaluate( ( [ text, name, isOpen ] ) => {
-		const { dispatch, select: read } = window.wp.data;
-		for ( const guide of [ 'welcomeGuide', 'welcomeGuideStyles', 'welcomeGuidePage', 'welcomeGuideTemplate' ] ) {
-			dispatch( 'core/preferences' ).set( 'core/edit-post', guide, false );
-			dispatch( 'core/preferences' ).set( 'core/edit-site', guide, false );
-		}
-		dispatch( 'core/interface' )[ isOpen ? 'enableComplementaryArea' : 'disableComplementaryArea' ]( 'core', 'edit-post/block' );
-		if ( text ) {
-			dispatch( 'core/block-editor' ).insertBlocks( window.wp.blocks.parse( text ) );
-		}
-		const blocks = read( 'core/block-editor' );
-		const [ type, word = '' ] = name.split( ' ' );
-		const id = type && blocks.getClientIdsWithDescendants().find( ( item ) => blocks.getBlockName( item ) === type && JSON.stringify( blocks.getBlockAttributes( item ) ).includes( word ) );
-		dispatch( 'core/block-editor' )[ id ? 'selectBlock' : 'clearSelectedBlock' ]( id );
-	}, [ insert, select, sidebar ] );
-	await page.waitForTimeout( 3000 );
-	await page.mouse.move( 100, 300 );
-	await page.mouse.move( width / 2, height - 2 );
-	for ( const name of click ) {
-		await page.getByRole( 'button', { name, exact: true } ).or( page.getByRole( 'menuitem', { name, exact: true } ) ).first().click();
-		await page.waitForTimeout( 1000 );
-	}
-}
-await page.evaluate( async () => {
-	for ( let y = 0; y < document.body.scrollHeight; y += 500 ) {
-		window.scrollTo( 0, y );
-		await new Promise( ( done ) => setTimeout( done, 100 ) );
-	}
-	window.scrollTo( 0, 0 );
-	await document.fonts.ready;
-	await Promise.all( [ ...document.images ].map( ( image ) => {
-		image.loading = 'eager';
-		return image.decode().catch( () => {} );
-	} ) );
-} );
-const canvas = page.frame( 'editor-canvas' ) ?? page.mainFrame();
-await canvas.addStyleTag( { content: '.editor-visual-editor__post-title-wrapper{visibility:' + ( show.length ? 'hidden' : 'visible' ) + '}' + css } );
-await page.waitForTimeout( 1000 );
-const boxes = [];
-for ( const selector of show ) {
-	const part = canvas.locator( selector ).first();
-	boxes.push( await ( ( await part.count() ) ? part : page.locator( selector ).first() ).boundingBox() );
-}
-let clip;
-if ( boxes.length ) {
-	const y = Math.max( 0, Math.min( ...boxes.map( ( box ) => box.y ) ) - edge );
-	let left = Math.min( ...boxes.map( ( box ) => box.x ) ) - edge;
-	let right = Math.max( ...boxes.map( ( box ) => box.x + box.width ) ) + edge;
-	const more = Math.max( 0, least - right + left ) / 2;
-	[ left, right ] = [ Math.max( 0, left - more ), Math.min( width, right + more ) ];
-	clip = { x: left, y, width: right - left, height: Math.max( ...boxes.map( ( box ) => box.y + box.height ) ) + edge - y };
-}
-await page.screenshot( { path: file, ...( file.endsWith( '.jpg' ) && { type: 'jpeg', quality: 86 } ), ...( clip && { clip, fullPage: ! admin } ) } );
-await browser.close();
-JS
+git clone https://github.com/thomasguillot/simple-logo-gallery-site.git ../simple-logo-gallery-site
+cd ../simple-logo-gallery-site
+npm ci
+npx playwright-core install chromium
+SIMPLE_LOGO_GALLERY_FROM=../simple-logo-gallery SIMPLE_LOGO_GALLERY_REF=my-branch npm run sources
+npm run pictures -- first-gallery-1
+git restore generated
+npm run build
 ```
 
-Run `npm run build` first, because the site shows what is in `build/`. Attach the picture to the pull request. `release/` is not in Git. A maintainer takes it again for the website after the release.
+- Put the name of your branch in place of `my-branch`. After another commit, run it again from `npm run sources`.
+- `npm run pictures` takes the start of one name or several. Without a name it takes all of them.
+- The picture is in `images/`, such as `images/first-gallery-1.png`.
+- The script says which pictures it could not take, for example because a button has another name now. Correct that in `scripts/pictures.mjs`.
+- A new picture gets an entry in `scripts/pictures.mjs`. Copy the one of a picture that is like it.
+- When the script still has another size or format than the rules above, change it for your picture.
+- `git restore generated` takes back the note of your branch. Without it the build fails.
+- The last line of the build has to say 0 problems.
+- npm 12 refuses packages from GitHub. Use `npm ci --allow-git=root` there.
+- The sites use port 9474. Set `PORT` for another one.
 
 ### Check a picture
 
 1. Look at it at full size, and at 700 pixels wide, which is how wide a page shows it. The labels that the step names can be read.
 2. Compare every label with the text of the page and with the alternative text.
 3. Go through the rules above, from the first to the last.
-4. Compare the size: `file release/first-gallery-1.png` says how many pixels it has. The width of the window times the density is the most it can be.
+4. Compare the size: `file images/first-gallery-1.png` says how many pixels it has. The width of the window times the density is the most it can be.
 5. Put it beside its neighbors on the same page of the website. Same style, same site, same people.
 
-### For maintainers
+### Two pull requests
 
-The scripts for the pictures are in the repository of the website. After the release, raise the version there first. For a branch that is not released, fetch it from a checkout. Then name one picture or several, by the start of their names:
+1. **Here:** the code and the docs, with the comment and the alternative text of the picture. Say which pictures change.
+2. **On [the website](https://github.com/thomasguillot/simple-logo-gallery-site):** the picture. Link to the first pull request in its text. Commit `images/`, and `scripts/` when you changed it, and nothing in `generated/`.
 
-```sh
-SIMPLE_LOGO_GALLERY_FROM=/path/to/simple-logo-gallery SIMPLE_LOGO_GALLERY_REF=my-branch npm run sources -- simple-logo-gallery
-npm run pictures -- first-gallery-1
-npm run build    # fails on a picture that is missing
-```
+They go in this order:
 
-The script says which pictures it could not take. It does not see an ugly crop, so check each one as above.
+1. The first one is merged.
+2. A maintainer releases a version with it.
+3. The second one is merged, and a maintainer raises the version in `site.config.mjs` there and writes `generated/` again.
+4. A maintainer publishes the website. Nobody else does, and merging does not publish it.
+
+Keep the second one a draft until the release. Merged earlier, the website would show something that nobody can install.
 
 ### Pictures for WordPress.org
 
@@ -318,23 +239,20 @@ They are in `.wordpress-org/`, and `readme.txt` has a line for each under Screen
 | File | Shows | Taken |
 | --- | --- | --- |
 | `icon*.png`, `banner-*.png`, `screenshot-1.png` | The icon, the banners, and the eight logos without and with the plugin | `node bin/make-wporg-assets.js` |
-| `screenshot-2.png` | The page Clients of the demo in the editor, with the gallery selected | With the script above |
-| `screenshot-3.png` | The same page, with the logo Quillby selected | With the script above |
-| `screenshot-4.png` | The page Clients on a phone, signed out, 390 x 844 | With the script above |
+| `screenshot-2.png` | The page Clients of the demo in the editor, with the gallery selected | By hand |
+| `screenshot-3.png` | The same page, with the logo Quillby selected | By hand |
+| `screenshot-4.png` | The page Clients on a phone, signed out, 390 x 844 | By hand |
 
-For 2 and 3, the whole window shows, with the admin bar and James Smith. Find the number of the page with `curl -s -b playground_auto_login_already_happened=1 'http://127.0.0.1:9486/?rest_route=/wp/v2/pages&slug=clients&_fields=id'`, and use these values:
+By hand, on the demo from [above](#install-build-and-check), in Chrome:
 
-```js
-const path = '/wp-admin/post.php?post=<number>&action=edit';
-const file = '.wordpress-org/screenshot-2.png';
-const [ width, height, scale ] = [ 1280, 900, 2 ];
-const show = [];
-const insert = '';
-const select = 'simple-logo-gallery/logo-gallery'; // For 3: 'simple-logo-gallery/logo Quillby'.
-const sidebar = true;
-const css = '';
-const bar = true;
-```
+1. Under Users, Profile, enter James and Smith as the name, choose James Smith as the display name, and upload a picture of a plain blue circle (`#003da5`) as avatar.
+2. Open the page Clients in the editor. Close the welcome guide and every notice, and open the settings.
+3. In the developer tools, turn on the device toolbar. Set 1280 x 900 with a pixel ratio of 2, or 390 x 844 for the phone.
+4. Select the gallery, or the logo Quillby. For the phone, open `/clients/` in a private window.
+5. Move the pointer out of the page, and choose Capture screenshot in the menu of the device toolbar.
+6. Check that the file is 2560 x 1800, or 780 x 1688.
+
+These pictures belong to this repository. Commit them here.
 
 - `make-wporg-assets.js` needs `npm run build` first. It writes all its files, and the bytes differ from one computer to the next. Commit only those that look different.
 - `make-demo-logos.js` needs the typefaces Inter, DejaVu Serif and JetBrains Mono. Set `FONT_DIR` to their folder when it is not `/usr/share/fonts`.
@@ -355,7 +273,7 @@ const bar = true;
 - The subject of a `fix` or `feat` is a line in the public changelog. Write it for the people who use the plugin: what they notice, not what you did.
 - One change in one commit, with its tests and docs.
 - Open the pull request against `main`. Say what changes for people, and list what you did not test. The branch can have any name.
-- When people can see the change, attach a picture from before and one from after to the pull request. Take the first on `main` with the same values. These are for the review, so do not commit them.
+- When people can see the change, attach a picture from before and one from after to the pull request. The one from before is in `images/` on the website, or comes from the same script with `main` as the branch.
 
 [Releasing](README.md#releasing) is for the maintainers.
 
