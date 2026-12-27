@@ -1326,6 +1326,58 @@ test( 'the shadow a theme puts on images stays off a cropped logo', async ( {
 	expect( shadows ).toEqual( [ false, false, true ] );
 } );
 
+test( 'a narrow marquee keeps its logos off the button and in view', async ( {
+	page,
+} ) => {
+	const { url } = await uploadRectangles( page, 400, [ [ 0, 0, 400, 400 ] ] );
+	const logo = { url, alt: 'Square', href: 'https://example.com', h: 0.6 };
+	const gallery = ( width, logos ) =>
+		block(
+			'group',
+			{ layout: { type: 'constrained', contentSize: width } },
+			`<div class="wp-block-group">${ block(
+				GALLERY,
+				{ layout: 'marquee', marqueePauseButton: false, gap: 0 },
+				logos.map( ( w ) => block( LOGO, { ...logo, w } ) ).join( '' )
+			) }</div>`
+		);
+	await openPost(
+		page,
+		gallery( '80px', [ 4 ] ) + gallery( '340px', [ 2, 4.5, 2.6, 2.7, 1.9 ] )
+	);
+	await viewPost( page );
+
+	const [ narrow, roomy ] = await page
+		.locator( '.wp-block-simple-logo-gallery-logo-gallery' )
+		.all();
+	await narrow.getByRole( 'checkbox' ).focus();
+	await page.keyboard.press( 'Space' );
+	const { inside } = await changedBy(
+		page,
+		narrow.locator( '.wp-block-simple-logo-gallery__pause' ),
+		'.wp-block-simple-logo-gallery__image{visibility:hidden}'
+	);
+	expect( inside ).toBe( 0 );
+
+	await narrow.getByRole( 'checkbox' ).focus();
+	for ( let index = 0; index < 5; index++ ) {
+		await page.keyboard.press( 'Tab' );
+		const link = roomy.getByRole( 'link' ).nth( index );
+		await expect( link ).toBeFocused();
+		await expect
+			.poll( () =>
+				link.evaluate( ( element ) => {
+					const box = element.getBoundingClientRect();
+					const view = element
+						.closest( '.wp-block-simple-logo-gallery__viewport' )
+						.getBoundingClientRect();
+					return box.left >= view.left && box.right <= view.right;
+				} )
+			)
+			.toBe( true );
+	}
+} );
+
 test( 'a stray speck does not change the size of a logo', async ( {
 	page,
 } ) => {
