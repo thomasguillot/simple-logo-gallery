@@ -22,7 +22,9 @@ import {
 	logosFromMedia,
 } from '../src/utils';
 import {
+	findInk,
 	hasSolidEdges,
+	includeInk,
 	metricsFromDimensions,
 	metricsFromNormalized,
 } from '../src/metrics';
@@ -152,6 +154,48 @@ describe( 'hasSolidEdges', () => {
 	it( 'accepts rounded corners', () => {
 		const corners = ( x, y ) => ( x && x < 19 ) || ( y && y < 19 );
 		expect( hasSolidEdges( pixels( 20, corners ), 20, 20 ) ).toBe( true );
+	} );
+} );
+
+describe( 'artwork that the small copy of an image loses', () => {
+	const size = 20;
+	const data = new Uint8ClampedArray( size * size * 4 );
+	const paint = ( x, y, alpha ) =>
+		( data[ ( y * size + x ) * 4 + 3 ] = alpha );
+	paint( 4, 4, 255 );
+	paint( 15, 9, 255 );
+	paint( 19, 19, 20 );
+
+	it( 'is found, and what is too faint to see is not', () => {
+		expect( findInk( data, size, size ) ).toEqual( {
+			left: 0.2,
+			top: 0.2,
+			right: 0.8,
+			bottom: 0.5,
+		} );
+		expect( findInk( new Uint8ClampedArray( 16 ), 2, 2 ) ).toBeNull();
+	} );
+
+	it( 'is taken into the crop without resizing the rest', () => {
+		const logo = {
+			normalizedWidth: 1000,
+			normalizedHeight: 500,
+			originalWidth: 100,
+			originalHeight: 100,
+			contentBox: { x: 20, y: 20, width: 40, height: 20 },
+			visualCenter: { offsetY: 0 },
+		};
+		const grown = includeInk( logo, findInk( data, size, size ) );
+		expect( grown.contentBox ).toEqual( {
+			x: 20,
+			y: 20,
+			width: 60,
+			height: 30,
+		} );
+		expect( grown.normalizedWidth ).toBe( 1500 );
+		expect( grown.normalizedHeight ).toBe( 750 );
+		expect( grown.visualCenter.offsetY ).toBe( -5 );
+		expect( includeInk( logo, null ) ).toBe( logo );
 	} );
 } );
 
