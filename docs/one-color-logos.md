@@ -8,7 +8,7 @@ This page is for site owners and editors. The tool is WordPress's **Duotone**, w
 
 1. Click the gallery.
 2. Choose **Apply duotone filter** in the toolbar.
-3. Choose **Black and white**. The logos turn to shades of gray.
+3. Choose **Grayscale** or **Black and white**. Your theme decides which one is there. The logos turn to shades of gray.
 
 ## White logos on a dark section
 
@@ -25,7 +25,7 @@ This works for single-color logos with a transparent background. A logo with a s
 The gallery has no background color of its own.
 
 1. Click the gallery, open **Options** and choose **Group**.
-2. With the Group selected, choose **Color** under **Background** in the sidebar and pick a dark color.
+2. With the Group selected, choose **Color** under **Background** in the sidebar and pick a dark color. In WordPress 7.0, it is **Background** under **Color**.
 
 <!-- site: Shot name="one-color-logos-2" alt="A public page with a dark section that holds a row of white logos." -->
 

@@ -27,7 +27,7 @@ For **Marquee**, see [Set up a marquee](marquee.md).
 
 ## Make the gallery wider
 
-1. Click the gallery and choose **Align block** in the toolbar.
+1. Click the gallery and choose **Align block** in the toolbar. In WordPress 7.0, it is called **Align**.
 2. Choose **Wide width** or **Full width**. There is now room for more logos on each row.
 
 ## Move the logos left, center or right
