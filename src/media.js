@@ -13,6 +13,18 @@ export const getMediaQuery = ( id ) => [
 ];
 
 /**
+ * Arguments that select the items of all logos at once, for getEntityRecords().
+ *
+ * @param {number[]} ids Attachment IDs.
+ * @return {Array} The arguments.
+ */
+export const getMediaListQuery = ( ids ) => [
+	'postType',
+	'attachment',
+	{ include: ids, per_page: -1, context: 'view' },
+];
+
+/**
  * Load the Media Library items of a gallery's logos, again when they are
  * already there: the media window changes them without telling the editor.
  *
@@ -23,11 +35,7 @@ export function loadMedia( registry, ids ) {
 	if ( ! ids.length ) {
 		return;
 	}
-	const query = [
-		'postType',
-		'attachment',
-		{ include: ids, per_page: -1, context: 'view' },
-	];
+	const query = getMediaListQuery( ids );
 	registry
 		.dispatch( 'core' )
 		.invalidateResolution( 'getEntityRecords', query );

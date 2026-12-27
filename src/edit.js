@@ -42,7 +42,7 @@ import { store as noticesStore } from '@wordpress/notices';
  */
 import icon from './icon';
 import { measureLogos } from './measure';
-import { loadMedia } from './media';
+import { getMediaListQuery, loadMedia } from './media';
 import { useAutomaticChange } from './use-automatic-change';
 import {
 	GAP,
@@ -53,6 +53,7 @@ import {
 	clampNumber,
 	getLayout,
 	getWrapperStyle,
+	isMediaOf,
 	logosFromMedia,
 } from './utils';
 
@@ -139,11 +140,10 @@ export default function Edit( {
 
 	// A Gallery made from the logos takes their alt texts from the Media
 	// Library, as the site does, and a transform cannot wait for them to load.
-	const refreshMedia = () =>
-		loadMedia(
-			registry,
-			logoBlocks.map( ( { attributes: { id } } ) => id ).filter( Boolean )
-		);
+	const mediaIds = logoBlocks
+		.map( ( { attributes: { id } } ) => id )
+		.filter( Boolean );
+	const refreshMedia = () => loadMedia( registry, mediaIds );
 	const mediaKey = JSON.stringify(
 		logoBlocks.map( ( { attributes: { id, alt } } ) => [ id, alt ] )
 	);
@@ -151,6 +151,36 @@ export default function Edit( {
 		refreshMedia();
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [ isSelected, mediaKey ] );
+
+	const { mediaItems, isLoadingMedia } = useSelect(
+		( select ) => {
+			if ( ! mediaIds.length ) {
+				return {};
+			}
+			const { getEntityRecords, hasFinishedResolution } =
+				select( 'core' );
+			const query = getMediaListQuery( mediaIds );
+			const records = getEntityRecords( ...query );
+			return {
+				mediaItems: records,
+				isLoadingMedia:
+					! records &&
+					! hasFinishedResolution( 'getEntityRecords', query ),
+			};
+		},
+		// mediaKey changes whenever the IDs do.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+		[ mediaKey ]
+	);
+	// Content copied from another site has IDs that mean nothing here, or
+	// belong to other images.
+	const isAttached = ( { id, url } ) =>
+		!! mediaItems?.some(
+			( item ) => item.id === id && isMediaOf( item, url )
+		);
+	const attachedIds = logoBlocks
+		.filter( ( block ) => isAttached( block.attributes ) )
+		.map( ( block ) => block.attributes.id );
 
 	const gap = clampNumber( gapAttr, GAP );
 	const baseSize = clampNumber( baseSizeAttr, SIZE );
@@ -189,7 +219,8 @@ export default function Edit( {
 			toBlocks(
 				logosFromMedia(
 					media,
-					logoBlocks.map( ( block ) => block.attributes )
+					logoBlocks.map( ( block ) => block.attributes ),
+					isAttached
 				)
 			),
 			false
@@ -355,11 +386,12 @@ export default function Edit( {
 							allowedTypes={ [ 'image' ] }
 							multiple
 							gallery
-							value={ logoBlocks
-								.map( ( block ) => block.attributes.id )
-								.filter( Boolean ) }
+							value={ attachedIds }
 							render={ ( { open } ) => (
-								<ToolbarButton onClick={ open }>
+								<ToolbarButton
+									onClick={ open }
+									disabled={ isLoadingMedia }
+								>
 									{ __( 'Add logos', 'simple-logo-gallery' ) }
 								</ToolbarButton>
 							) }

@@ -256,24 +256,32 @@ function updateLogo( previous, logo ) {
  * block keep their link, and their measurement when the file is the same. The
  * Media Library can't return logos without an attachment, so those stay, first.
  *
- * @param {Array|Object} media    Selected media item or items.
- * @param {Array}        existing Attributes of the current logos.
+ * @param {Array|Object}              media      Selected media item or items.
+ * @param {Array}                     existing   Attributes of the current logos.
+ * @param {function(Object): boolean} isAttached Whether a logo's ID is its attachment here.
  * @return {Array} Attributes for the new logos, in the order selected.
  */
-export function logosFromMedia( media, existing = [] ) {
+export function logosFromMedia(
+	media,
+	existing = [],
+	isAttached = ( logo ) => !! logo.id
+) {
 	const items = Array.isArray( media ) ? media : [ media ];
 	const selected = items.map( logoFromMedia ).filter( Boolean );
 	const current = ( existing || [] ).filter( ( logo ) => logo?.url );
+	const isSelected = ( logo, item ) =>
+		isAttached( logo ) ? isSameLogo( item, logo ) : item.url === logo.url;
 	const unattached = current.filter(
 		( logo ) =>
-			! logo.id && ! selected.some( ( item ) => isSameLogo( item, logo ) )
+			! isAttached( logo ) &&
+			! selected.some( ( item ) => isSelected( logo, item ) )
 	);
 
 	return [
 		...unattached,
 		...selected.flatMap( ( logo ) => {
 			const matches = current.filter( ( item ) =>
-				isSameLogo( item, logo )
+				isSelected( item, logo )
 			);
 			return matches.length
 				? matches.map( ( item ) => updateLogo( item, logo ) )

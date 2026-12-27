@@ -299,6 +299,22 @@ describe( 'logosFromMedia', () => {
 		] );
 	} );
 
+	it( 'keeps a logo whose ID is not its attachment here as it is', () => {
+		const copied = {
+			id: 1,
+			url: 'c.png',
+			alt: 'C',
+			href: 'https://c.test',
+		};
+		expect(
+			logosFromMedia(
+				[ { id: 1, url: 'a.png', alt: 'A' } ],
+				[ copied ],
+				() => false
+			)
+		).toEqual( [ copied, { id: 1, url: 'a.png', alt: 'A' } ] );
+	} );
+
 	it( 'skips a file that is still uploading', () => {
 		expect(
 			logosFromMedia( [

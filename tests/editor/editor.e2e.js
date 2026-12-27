@@ -824,6 +824,46 @@ test( 'measuring again keeps the sizes of images that cannot load', async ( {
 	expect( await save( page ) ).not.toContain( '"w":1,' );
 } );
 
+test( 'adding logos keeps those whose ID means another image here', async ( {
+	page,
+} ) => {
+	const size = { w: 1, h: 1 };
+	const own = await upload( page, wide );
+	const other = await upload( page, square );
+	const elsewhere = '/wp-content/plugins/simple-logo-gallery/logo.png';
+	const logos = [
+		{ id: 999999, url: elsewhere, alt: 'Unknown', ...size },
+		{
+			id: other.id,
+			url: `${ elsewhere }?copied`,
+			alt: 'Copied',
+			href: 'https://a.example/',
+			...size,
+		},
+		{ ...own, alt: 'Own', ...size },
+	];
+	await openPost(
+		page,
+		block(
+			GALLERY,
+			{},
+			logos.map( ( logo ) => block( LOGO, logo ) ).join( '' )
+		)
+	);
+	await selectFirst( page, GALLERY );
+	await page
+		.getByRole( 'toolbar', { name: 'Block tools' } )
+		.getByRole( 'button', { name: 'Add logos' } )
+		.click();
+	await page.getByRole( 'button', { name: 'Update gallery' } ).click();
+
+	await expect
+		.poll( async () =>
+			( await getLogos( page ) ).map( ( { id, url } ) => [ id, url ] )
+		)
+		.toEqual( logos.map( ( { id, url } ) => [ id, url ] ) );
+} );
+
 test( 'logos can be added, replaced and linked inside a pattern', async ( {
 	page,
 } ) => {
