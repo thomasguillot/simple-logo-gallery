@@ -374,6 +374,8 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 		$items = simple_logo_gallery_astra_css( '.entry-content ul li,.entry-content ol li{margin-bottom:10px}' );
 		$this->assertStringContainsString( $item, $items );
 		$this->assertStringNotContainsString( $list, $items );
+
+		$this->assertNull( simple_logo_gallery_astra_css( null ) );
 	}
 
 	/**

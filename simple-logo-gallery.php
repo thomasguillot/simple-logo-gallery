@@ -44,10 +44,13 @@ add_action( 'init', 'simple_logo_gallery_register_block' );
  * that beat them would also beat a site's own CSS, so each is added only
  * next to the rule it answers.
  *
- * @param string $css Astra's inline CSS.
- * @return string
+ * @param mixed $css Astra's inline CSS. Another plugin's filter can make it something else.
+ * @return mixed
  */
-function simple_logo_gallery_astra_css( string $css ): string {
+function simple_logo_gallery_astra_css( $css ) {
+	if ( ! is_string( $css ) ) {
+		return $css;
+	}
 	if ( preg_match( '/\.entry-content ul\s*,\s*\.entry-content ol\s*\{/', $css ) ) {
 		$css .= '.entry-content .wp-block-simple-logo-gallery__list{margin:calc(var(--slg-current-gap) / -2);padding:0;}';
 	}
