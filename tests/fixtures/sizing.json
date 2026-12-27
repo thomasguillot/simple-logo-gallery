@@ -22,7 +22,7 @@
 				],
 				"dy": -0.052
 			},
-			"item": "--slg-w:2.0361;--slg-h:0.4911;--slg-dy:-0.052;--slg-bleed:0.0391;",
+			"item": "--slg-w:2.0361;--slg-h:0.4911;--slg-dy:-0.052;",
 			"image": "width:125%;height:250%;left:-12.5%;top:-62.5%;"
 		},
 		{
@@ -37,7 +37,7 @@
 					0.3
 				]
 			},
-			"item": "--slg-w:1;--slg-h:1;--slg-bleed:0.0494;",
+			"item": "--slg-w:1;--slg-h:1;",
 			"image": "width:149.993%;height:333.333%;left:0%;top:-111.1%;"
 		},
 		{

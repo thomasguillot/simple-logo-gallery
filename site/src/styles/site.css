@@ -106,7 +106,6 @@ a {
 .is-same-height .wp-block-simple-logo-gallery__logo {
 	overflow: visible;
 	clip-path: none;
-	contain: none;
 }
 
 .is-same-height .wp-block-simple-logo-gallery__image {

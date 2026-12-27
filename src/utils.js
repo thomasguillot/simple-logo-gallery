@@ -85,13 +85,6 @@ export function getItemStyle( logo ) {
 	if ( typeof logo.dy === 'number' && logo.dy !== 0 ) {
 		style[ '--slg-dy' ] = logo.dy;
 	}
-	if ( hasCrop( logo ) ) {
-		// The same sum as simple_logo_gallery_get_bleed() in PHP.
-		const [ , , width, height ] = logo.crop;
-		style[ '--slg-bleed' ] = round(
-			Math.sqrt( ( logo.w * logo.h ) / ( width * height * 2048 ) )
-		);
-	}
 	return style;
 }
 

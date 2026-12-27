@@ -71,8 +71,13 @@
 	transform: translateY(calc(var(--slg-dy, 0) * -100%));
 
 	&.is-cropped {
-		contain: layout;
-		clip-path: inset(calc(-1px - var(--slg-current-size) * var(--slg-bleed, 0)));
+		overflow: clip;
+		overflow-clip-margin: 1.5px;
+
+		@supports not (overflow-clip-margin: 1px) {
+			overflow: visible;
+			clip-path: inset(-1.5px);
+		}
 	}
 }
 

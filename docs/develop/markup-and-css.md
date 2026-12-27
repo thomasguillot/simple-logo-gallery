@@ -44,7 +44,7 @@ All names below start with `wp-block-simple-logo-gallery`.
 | `is-justified-left`, `is-justified-center`, `is-justified-right` | On the gallery |
 | `is-single-row` | The **One row** layout |
 | `is-layout-marquee`, `is-marquee-reverse` | The **Marquee** layout and its direction |
-| `is-cropped` | On `__logo`: transparent space is cut away |
+| `is-cropped` | On `__logo`: transparent space is cut away, except for 1.5px on each side. Browsers round the edge of a crop to whole pixels and would cut into the logo |
 | `is-unmeasured` | On `__item`: no size is known |
 
 The gallery and each logo also take the classes typed under **Advanced**, **Additional CSS class(es)**.
@@ -59,7 +59,6 @@ The gallery and each logo also take the classes typed under **Advanced**, **Addi
 | `--slg-count` | Gallery, inline | Number of logos |
 | `--slg-w`, `--slg-h` | Logo, inline | Width and height, as multiples of the size |
 | `--slg-dy` | Logo, inline | Move up, as a share of the height |
-| `--slg-bleed` | Logo, inline | How far past its crop a logo may show, as a multiple of the size. There is always 1px more |
 | `--slg-fade` | Marquee | Width of the fade at each end, 1.5 times the size |
 | `--slg-marquee-duration`, `--slg-marquee-repeat` | Marquee, inline | Seconds for one loop, and copies in each half |
 

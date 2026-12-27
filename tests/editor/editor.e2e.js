@@ -933,141 +933,194 @@ test( 'measuring again does not replace a size read from pixels with one from di
 } );
 
 /**
- * Count the pixels of artwork that the crop of each logo takes away: those a
- * much larger clip shows and the page's own clip does not.
+ * Draw black rectangles on a transparent PNG and upload it.
  *
- * @param {Object} page  Takes the screenshots.
- * @param {Object} frame Holds the logos: the editor canvas or the page.
- * @return {Promise<number[]>} Pixels lost, logo by logo.
+ * @param {import('@playwright/test').Page} page
+ * @param {number}                          size  Width and height of the file.
+ * @param {number[][]}                      rects x, y, width and height of each.
+ * @return {Promise<{id: number, url: string, alt: string}>} Logo attributes.
  */
-async function lostPixels( page, frame ) {
-	const items = await frame
-		.locator( '.wp-block-simple-logo-gallery__item' )
-		.all();
-	const shown = [];
-	const whole = [];
-	for ( const item of items ) {
-		// Off the edge of the screen there is nothing to compare.
-		await item.evaluate( ( element ) =>
-			element.scrollIntoView( { block: 'center' } )
-		);
-		const { x, y, width, height } = await item.boundingBox();
-		const clip = {
-			x: x - 6,
-			y: y - 6,
-			width: width + 12,
-			height: height + 12,
-		};
-		shown.push( await page.screenshot( { clip } ) );
-		const style = await frame.addStyleTag( {
-			content:
-				'.wp-block-simple-logo-gallery__logo{overflow:visible!important;clip-path:inset(-60px)!important}',
-		} );
-		whole.push( await page.screenshot( { clip } ) );
-		await style.evaluate( ( element ) => element.remove() );
-	}
-
-	return page.evaluate(
-		async ( [ clipped, complete ] ) => {
-			const read = async ( data ) => {
-				const img = new window.Image();
-				img.src = `data:image/png;base64,${ data }`;
-				await img.decode();
-				const canvas = document.createElement( 'canvas' );
-				canvas.width = img.width;
-				canvas.height = img.height;
-				const context = canvas.getContext( '2d' );
-				context.drawImage( img, 0, 0 );
-				return context.getImageData( 0, 0, img.width, img.height ).data;
-			};
-			return Promise.all(
-				clipped.map( async ( data, index ) => {
-					const [ a, b ] = await Promise.all( [
-						read( data ),
-						read( complete[ index ] ),
-					] );
-					let lost = 0;
-					for ( let i = 0; i < a.length; i += 4 ) {
-						if ( Math.abs( a[ i ] - b[ i ] ) > 40 ) {
-							lost++;
-						}
-					}
-					return lost;
-				} )
-			);
-		},
-		[ shown, whole ].map( ( shots ) =>
-			shots.map( ( shot ) => shot.toString( 'base64' ) )
-		)
-	);
-}
-
-test.describe( 'crops', () => {
-	test.use( { deviceScaleFactor: 2 } );
-
-	test( 'no visible pixel of the artwork is cut off', async ( { page } ) => {
-		// A disc whose edge is 0.04545 of the image away from each side. A PNG,
-		// because Chromium draws an SVG a little differently under another clip.
-		const url = await page.evaluate( async () => {
+const uploadRectangles = ( page, size, rects ) =>
+	page.evaluate(
+		async ( [ side, shapes ] ) => {
 			const canvas = document.createElement( 'canvas' );
-			canvas.width = 440;
-			canvas.height = 440;
+			canvas.width = side;
+			canvas.height = side;
 			const context = canvas.getContext( '2d' );
-			context.arc( 220, 220, 200, 0, 2 * Math.PI );
-			context.fill();
+			shapes.forEach( ( shape ) => context.fillRect( ...shape ) );
 			const blob = await new Promise( ( resolve ) =>
 				canvas.toBlob( resolve )
 			);
 			const body = new window.FormData();
-			body.append( 'file', new window.File( [ blob ], 'disc.png' ) );
+			body.append( 'file', new window.File( [ blob ], 'drawing.png' ) );
 			const media = await window.wp.apiFetch( {
 				path: '/wp/v2/media',
 				method: 'POST',
 				body,
 			} );
-			return media.source_url;
-		} );
-		const logos = [
-			// As saved by the editor: a hair outside the circle.
-			[ 0.0409, 0.9182 ],
-			// Measured on a small copy: a little inside it.
-			[ 0.056, 0.888 ],
-		]
-			.map( ( [ start, size ] ) =>
-				block( LOGO, {
-					url,
-					alt: 'Disc',
-					w: 0.819,
-					h: 0.819,
-					crop: [ start, start, size, size ],
-				} )
-			)
-			.join( '' );
-		await openPost(
-			page,
-			[ 16, 32, 57, 72, 200 ]
-				.map( ( baseSize ) => block( GALLERY, { baseSize }, logos ) )
-				.join( '' )
-		);
-		const canvas = page.frame( { name: 'editor-canvas' } );
-		const pictures = canvas.locator(
-			'.wp-block-simple-logo-gallery__image'
-		);
-		await expect( pictures ).toHaveCount( 10 );
-		// The block's stylesheet can arrive after the logos.
-		await expect( pictures.first() ).toHaveCSS( 'position', 'absolute' );
-		const none = Array( 10 ).fill( 0 );
-		expect( await lostPixels( page, canvas ) ).toEqual( none );
+			return { id: media.id, url: media.source_url, alt: 'Drawing' };
+		},
+		[ size, rects ]
+	);
 
-		await page.goto(
-			await page.evaluate( () =>
-				window.wp.data.select( 'core/editor' ).getPermalink()
-			)
-		);
-		await page.waitForLoadState( 'networkidle' );
-		expect( await lostPixels( page, page ) ).toEqual( none );
+/**
+ * Find the pixels around a logo that some CSS changes.
+ *
+ * @param {import('@playwright/test').Page}    page
+ * @param {import('@playwright/test').Locator} logo
+ * @param {string}                             css
+ * @return {Promise<Object>} How many change, and how far they reach past each
+ *                           side of the logo, in pixels of the page.
+ */
+async function changedBy( page, logo, css ) {
+	await logo.evaluate( ( element ) =>
+		element.scrollIntoView( { block: 'center' } )
+	);
+	const box = await logo.boundingBox();
+	const clip = {
+		x: Math.floor( box.x ) - 10,
+		y: Math.floor( box.y ) - 10,
+		width: Math.ceil( box.width ) + 21,
+		height: Math.ceil( box.height ) + 21,
+	};
+	const before = await page.screenshot( { clip } );
+	const style = await logo.evaluateHandle( ( element, content ) => {
+		const tag = element.ownerDocument.createElement( 'style' );
+		tag.textContent = content;
+		element.ownerDocument.head.append( tag );
+		return tag;
+	}, css );
+	const after = await page.screenshot( { clip } );
+	await style.evaluate( ( element ) => element.remove() );
+
+	const changed = await page.evaluate(
+		async ( [ shots, width ] ) => {
+			const [ a, b ] = await Promise.all(
+				shots.map( async ( data ) => {
+					const img = new window.Image();
+					img.src = `data:image/png;base64,${ data }`;
+					await img.decode();
+					const canvas = document.createElement( 'canvas' );
+					canvas.width = img.width;
+					canvas.height = img.height;
+					const context = canvas.getContext( '2d' );
+					context.drawImage( img, 0, 0 );
+					return context.getImageData( 0, 0, img.width, img.height );
+				} )
+			);
+			const scale = a.width / width;
+			const xs = [];
+			const ys = [];
+			for ( let i = 0; i < a.data.length; i += 4 ) {
+				const isChanged = [ i, i + 1, i + 2 ].some(
+					( j ) => Math.abs( a.data[ j ] - b.data[ j ] ) > 25
+				);
+				if ( isChanged ) {
+					xs.push( ( i / 4 ) % a.width );
+					ys.push( Math.floor( i / 4 / a.width ) );
+				}
+			}
+			return {
+				count: xs.length,
+				left: Math.min( ...xs ) / scale,
+				top: Math.min( ...ys ) / scale,
+				right: ( Math.max( ...xs ) + 1 ) / scale,
+				bottom: ( Math.max( ...ys ) + 1 ) / scale,
+			};
+		},
+		[
+			[ before, after ].map( ( shot ) => shot.toString( 'base64' ) ),
+			clip.width,
+		]
+	);
+
+	return {
+		count: changed.count,
+		past: [
+			box.x - clip.x - changed.left,
+			box.y - clip.y - changed.top,
+			clip.x + changed.right - box.x - box.width,
+			clip.y + changed.bottom - box.y - box.height,
+		],
+	};
+}
+
+const viewPost = async ( page ) => {
+	await page.goto(
+		await page.evaluate( () =>
+			window.wp.data.select( 'core/editor' ).getPermalink()
+		)
+	);
+	await page.waitForLoadState( 'networkidle' );
+};
+
+for ( const deviceScaleFactor of [ 1, 2 ] ) {
+	test.describe( `crops at a screen scale of ${ deviceScaleFactor }`, () => {
+		test.use( { deviceScaleFactor } );
+
+		test( 'a crop takes no artwork away and brings no more than a pixel or two back', async ( {
+			page,
+		} ) => {
+			const { url } = await uploadRectangles( page, 440, [
+				[ 20, 20, 400, 400 ],
+			] );
+			const alt = 'Square';
+			const size = { w: 0.819, h: 0.819 };
+			const exact = block( LOGO, {
+				url,
+				alt,
+				...size,
+				crop: [ 0.0455, 0.0455, 0.9091, 0.9091 ],
+			} );
+			const tight = block( LOGO, {
+				url,
+				alt,
+				...size,
+				crop: [ 0.4, 0.4, 0.2, 0.2 ],
+			} );
+			await openPost(
+				page,
+				[ 16, 33, 57, 72, 200 ]
+					.map( ( baseSize ) =>
+						block( GALLERY, { baseSize, gap: 40 }, exact + tight )
+					)
+					.join( '' )
+			);
+
+			const check = async ( frame ) => {
+				const logos = frame.locator(
+					'.wp-block-simple-logo-gallery__logo'
+				);
+				await expect( logos ).toHaveCount( 10 );
+				// The block's stylesheet can arrive after the logos.
+				await expect(
+					frame
+						.locator( '.wp-block-simple-logo-gallery__image' )
+						.first()
+				).toHaveCSS( 'position', 'absolute' );
+
+				for ( let index = 0; index < 10; index += 2 ) {
+					const { count } = await changedBy(
+						page,
+						logos.nth( index ),
+						'.wp-block-simple-logo-gallery__logo{overflow:clip!important;overflow-clip-margin:6px!important}'
+					);
+					expect( count ).toBe( 0 );
+
+					const { past } = await changedBy(
+						page,
+						logos.nth( index + 1 ),
+						'.wp-block-simple-logo-gallery__image{visibility:hidden}'
+					);
+					expect( Math.max( ...past ) ).toBeLessThanOrEqual( 2 );
+				}
+			};
+			await check( page.frame( { name: 'editor-canvas' } ) );
+			await viewPost( page );
+			await check( page );
+		} );
 	} );
-} );
+}
 
 test( 'logos can be added, replaced and linked inside a pattern', async ( {
 	page,
