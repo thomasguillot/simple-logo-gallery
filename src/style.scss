@@ -89,6 +89,7 @@
 	transform: translateY(calc(var(--slg-dy, 0) * -100%));
 
 	&.is-cropped {
+		overflow: hidden;
 		overflow: clip;
 		overflow-clip-margin: 1.5px;
 
