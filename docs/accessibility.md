@@ -9,7 +9,7 @@ This page is for everyone.
 - The logos are a list, so a screen reader can say how many there are.
 - A logo without a link and without alternative text is skipped by screen readers.
 - A marquee repeats the logos to make its loop. The copies are hidden from screen readers and from the Tab key.
-- A marquee has a [pause button](marquee.md#the-pause-button) for the keyboard and screen readers. Its name is **Pause logos**. Others see it only when you turn it on.
+- A marquee has a [pause button](marquee.md#the-pause-button) for the keyboard and screen readers. Its name is **Pause logos**. In a gallery that you add in the editor, others see it only when you turn it on.
 - Visitors who ask for less motion get [rows that stand still](marquee.md#visitors-who-ask-for-less-motion).
 
 ## What is up to you

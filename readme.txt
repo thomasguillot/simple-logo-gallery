@@ -69,13 +69,13 @@ One small stylesheet, and it loads only on pages that use the block. There is no
 
 = Does the marquee need JavaScript? =
 
-No. It is a CSS animation. The logos pause while the pointer is over them. A pause button stops them until it is used again. In a new gallery it shows only when someone reaches it with the Tab key, unless you turn on "Show pause button". When someone tabs to a linked logo, the scrolling stops and that logo is brought into view. Visitors whose device asks for reduced motion get the normal wrapping row instead, without the button.
+No. It is a CSS animation. The logos pause while the pointer is over them. A pause button stops them until it is used again. In a gallery that you add in the editor it shows only when someone reaches it with the Tab key, unless you turn on "Show pause button". When someone tabs to a linked logo, the scrolling stops and that logo is brought into view. Visitors whose device asks for reduced motion get the normal wrapping row instead, without the button.
 
 = Should I show the pause button? =
 
 Turn on "Show pause button" in the block's settings if your site has to meet accessibility rules. Some visitors cannot read or use a page while something on it keeps moving, and WCAG 2.2.2 asks for a way to stop it. The button is small and sits at the end of the row.
 
-When it is off, which is how a new gallery starts, people who use a keyboard or a screen reader can still reach the button. People who use touch cannot stop the logos then. Galleries made before 1.5.1 keep showing the button unless you turned it off.
+When it is off, which is how a gallery that you add in the editor starts, people who use a keyboard or a screen reader can still reach the button. People who use touch cannot stop the logos then. A gallery saved without this setting, such as one you already have or one written by code, shows the button until you turn it off.
 
 = Can each logo link somewhere? =
 
@@ -102,6 +102,7 @@ Yes. Select a logo and use the link button in its toolbar. The gallery's setting
 * Make the pause button of a marquee smaller and place it at the end of the row. It no longer adds height, and no longer follows the alignment
 * Hide the pause button of new marquees until someone reaches it with the keyboard. Turn on "Show pause button" to show it to everybody. Galleries you already have keep showing it, unless you turned it off
 * Let keyboard and screen reader users pause a marquee whose pause button is hidden
+* Bring each linked logo of a marquee fully into view when tabbing, if it fits
 
 = 1.5.0 =
 
