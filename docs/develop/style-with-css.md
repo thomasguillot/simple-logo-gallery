@@ -58,3 +58,21 @@ Put it on `__item`, which is as big as the logo. A shadow on `__image` does not 
 ## Change the output in PHP
 
 The plugin has no hooks of its own. WordPress's [`render_block`](https://developer.wordpress.org/reference/hooks/render_block/) filters apply, such as `render_block_simple-logo-gallery/logo-gallery`.
+
+### Show the pause button on every marquee
+
+To change a setting, change the attribute before the block is printed, with [`render_block_data`](https://developer.wordpress.org/reference/hooks/render_block_data/). Add this to a plugin, or to the `functions.php` of a child theme:
+
+```php
+add_filter(
+	'render_block_data',
+	function ( $block ) {
+		if ( 'simple-logo-gallery/logo-gallery' === $block['blockName'] ) {
+			$block['attrs']['marqueePauseButton'] = true;
+		}
+		return $block;
+	}
+);
+```
+
+Every marquee then shows the button to everybody, also one whose author turned **Show pause button** off. The code cannot tell that apart from the setting a new gallery starts with. Nothing saved changes: the editor still shows the setting as it was, and without the code each gallery is as before. Galleries in other layouts have no button.
