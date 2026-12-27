@@ -13,7 +13,8 @@ name: Deploy to WordPress.org
 # The plugin files always come from the latest stable tag, whichever branch a
 # manual run is started from. The deploy script and the listing images come
 # from the branch the run was started from, so a manual run from `main`
-# publishes main's images without waiting for a release.
+# publishes main's images without waiting for a release. The blueprint in
+# .wordpress-org/blueprints/ comes from the tag, like the plugin files.
 
 on:
   workflow_call:
@@ -77,6 +78,13 @@ jobs:
             exit 1
           fi
           git checkout --detach "$tag"
+          # The blueprint of the Live Preview is the exception to taking the
+          # listing files from this ref: the release writes its own tag into it,
+          # in a commit made after the one that started this run.
+          if [ -d .wordpress-org/blueprints ]; then
+            rm -rf "$RUNNER_TEMP/wporg/assets/blueprints"
+            cp -R .wordpress-org/blueprints "$RUNNER_TEMP/wporg/assets/"
+          fi
           echo "version=$tag" >> "$GITHUB_OUTPUT"
           echo "::notice::Deploying $tag."
 
