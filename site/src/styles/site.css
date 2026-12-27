@@ -134,7 +134,7 @@ a {
 }
 
 .more svg {
-	animation: nudge 1.6s var(--ease-in-out) 2.4s infinite alternate;
+	animation: nudge 1.6s var(--ease-in-out) 2.4s 2 alternate;
 }
 
 .js .more {

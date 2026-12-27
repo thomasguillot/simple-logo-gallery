@@ -128,7 +128,9 @@
 						arrive( entry.target );
 					}
 				} ),
-			{ threshold: 0.2 }
+			// A share of the section would never be on screen when the page is
+			// zoomed far enough, so measure from the edge of the window.
+			{ rootMargin: '0px 0px -10% 0px' }
 		);
 		sections.forEach( ( section ) => observer.observe( section ) );
 	} else {
