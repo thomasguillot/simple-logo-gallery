@@ -70,6 +70,17 @@
 	}
 }
 
+.wp-theme-twentytwentyone .wp-block-simple-logo-gallery-logo-gallery .wp-block-simple-logo-gallery__link:focus-visible {
+
+	&:has(.is-cropped) {
+		outline: 2px dotted currentcolor;
+	}
+
+	.is-cropped .wp-block-simple-logo-gallery__image {
+		outline: 0;
+	}
+}
+
 .wp-block-simple-logo-gallery__logo {
 	position: relative;
 	display: block;
