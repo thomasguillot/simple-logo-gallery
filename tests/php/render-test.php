@@ -347,6 +347,16 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Without an attachment, the saved file names the link.
+	 */
+	public function test_names_a_linked_logo_outside_the_media_library() {
+		$logo = array( 'url' => 'https://cdn.example/quillby-300x75.png' );
+		$html = $this->render( array( $logo, $logo + array( 'href' => 'https://a.example/' ) ) );
+
+		$this->assertSame( array( '', 'quillby' ), $this->attributes_of( $html, 'wp-block-simple-logo-gallery__image', 'alt' ) );
+	}
+
+	/**
 	 * A logo hidden in the editor is neither printed nor counted.
 	 */
 	public function test_leaves_out_a_hidden_logo() {

@@ -306,6 +306,11 @@ function simple_logo_gallery_get_logo_data( array $logo ): array {
 		}
 	}
 
+	if ( '' === $alt && $href ) {
+		$name = simple_logo_gallery_get_file_name( $src );
+		$alt  = '' !== $name ? $name : (string) wp_parse_url( $href, PHP_URL_HOST );
+	}
+
 	return compact( 'src', 'srcset', 'alt', 'href', 'metrics' );
 }
 
