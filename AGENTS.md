@@ -116,6 +116,8 @@ In one pull request:
 - Docs say how things are now, not what changed.
 - Docs are in US English, in short and plain sentences, with labels exactly as they are on the screen. No em dashes and no praise.
 - The website is https://simple-logo-gallery.space.fast. It shows `docs/` of the latest release, with pictures of its own. It has [a repository of its own](https://github.com/thomasguillot/simple-logo-gallery-site), with the scripts that take its pictures. It follows after a release, so the docs of your change go live with your change.
+- The website also writes every page as Markdown, and [llms.txt](https://simple-logo-gallery.space.fast/llms.txt) to find them, for programs that read the docs. Its build makes them from the pages, so there is nothing to write by hand.
+- The website refuses a page in `docs/` that hides something: tag characters, marks that turn the direction of text, or a link without words. They can carry text that nobody sees in a review. Take them out. To check a page, run `npm run docs` in [the folder of the website](#take-a-picture), after `npm run sources`. It names the page and the line.
 
 ## Pictures
 
@@ -207,7 +209,7 @@ npm run build
 - When the script still has another size or format than the rules above, change it for your picture.
 - `git restore generated` takes back the note of your branch. Without it the build fails.
 - The last line of the build has to say 0 problems.
-- npm 12 refuses packages from GitHub. Use `npm ci --allow-git=root` there.
+- The package of the website comes from GitHub. npm 12 takes it because of the `.npmrc` there.
 - The sites use port 9474. Set `PORT` for another one.
 
 ### Check a picture
