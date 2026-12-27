@@ -624,6 +624,16 @@ test( 'the outline of a selected logo holds its artwork', async ( {
 	expect( artwork.height ).toBeCloseTo( outline.height, 0 );
 	// The nudge itself stays: a fifth of the height.
 	expect( gallery.y - artwork.y ).toBeCloseTo( artwork.height / 5, 0 );
+
+	await selectFirst( page, LOGO );
+	await expect( item ).toHaveClass( /is-selected/ );
+	const line = await changedBy(
+		page,
+		item.locator( '.wp-block-simple-logo-gallery__logo' ),
+		'.wp-block-simple-logo-gallery__item::after{display:none!important}'
+	);
+	expect( line.count ).toBeGreaterThan( 0 );
+	expect( line.inside ).toBe( 0 );
 } );
 
 test( 'a marquee has a pause button that can be turned off', async ( {

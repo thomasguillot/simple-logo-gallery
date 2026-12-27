@@ -5,6 +5,10 @@
 	.wp-block-simple-logo-gallery__logo {
 		transform: none;
 	}
+
+	&::after {
+		margin: -4px;
+	}
 }
 
 .wp-block-simple-logo-gallery-logo-gallery.is-single-row .wp-block-simple-logo-gallery__item {
