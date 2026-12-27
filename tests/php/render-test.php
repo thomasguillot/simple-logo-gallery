@@ -424,9 +424,10 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Galleries saved before the setting existed have the pause button as well.
+	 * Everybody keeps seeing the button of galleries saved before new ones
+	 * started without it. Where it is off, the keyboard can still reach it.
 	 */
-	public function test_marquee_has_a_pause_button_unless_it_is_turned_off() {
+	public function test_marquee_shows_its_pause_button_unless_it_is_turned_off() {
 		$logos = array( array( 'url' => 'https://example.org/a.png' ) );
 		$old   = $this->render( $logos, array( 'layout' => 'marquee' ) );
 		$off   = $this->render(
@@ -441,8 +442,7 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 		$this->assertCount( 1, $this->attributes_of( $old, 'wp-block-simple-logo-gallery__pause-icon', 'class' ) );
 		$this->assertCount( 1, $this->attributes_of( $old, 'wp-block-simple-logo-gallery__play-icon', 'class' ) );
 		$this->assertCount( 1, $this->attributes_of( $off, 'is-layout-marquee', 'class' ) );
-		$this->assertStringNotContainsString( 'checkbox', $off );
-		$this->assertStringNotContainsString( '__pause', $off );
+		$this->assertStringContainsString( '<label class="wp-block-simple-logo-gallery__pause is-focus-only"><input type="checkbox" aria-label="Pause logos" />', $off );
 		$this->assertStringNotContainsString( 'checkbox', $this->render( $logos, array( 'layout' => 'wrap' ) ) );
 	}
 

@@ -509,7 +509,7 @@ export default function Edit( {
 									'simple-logo-gallery'
 								) }
 								help={ __(
-									'Visitors need a way to stop moving content, so leave this on unless the page offers another.',
+									'Some visitors cannot read or use a page while something on it keeps moving. Accessibility rules such as WCAG 2.2.2 ask for a way to stop it.',
 									'simple-logo-gallery'
 								) }
 								checked={ marqueePauseButton }

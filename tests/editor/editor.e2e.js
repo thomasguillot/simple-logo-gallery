@@ -265,7 +265,7 @@ test( 'a solid background is shown whole and transparent margins are cropped', a
 	expect( white.w / 2 / clear.w ).toBeLessThan( 1.15 );
 } );
 
-test( 'a new gallery starts with more spacing, and an older one keeps its own', async ( {
+test( 'a new gallery starts with more spacing and no pause button, and an older one keeps its own', async ( {
 	page,
 } ) => {
 	const logo = {
@@ -304,7 +304,7 @@ test( 'a new gallery starts with more spacing, and an older one keeps its own', 
 	const content = await save( page );
 	expect( content.match( /<!-- wp:[a-z-]+\/logo-gallery.*?-->/g ) ).toEqual( [
 		'<!-- wp:simple-logo-gallery/logo-gallery -->',
-		'<!-- wp:simple-logo-gallery/logo-gallery {"gap":32} /-->',
+		'<!-- wp:simple-logo-gallery/logo-gallery {"gap":32,"marqueePauseButton":false} /-->',
 	] );
 } );
 
@@ -735,16 +735,29 @@ test( 'the pause button stops the marquee and turns into a play button', async (
 	await expect( playIcon ).toBeHidden();
 	await expectState( first, 'running' );
 	const before = await label.boundingBox();
-	expect( before.width ).toBeGreaterThanOrEqual( 40 );
-	expect( before.height ).toBeGreaterThanOrEqual( 40 );
-	expect( before.x ).toBeCloseTo( ( await first.boundingBox() ).x, 0 );
+	expect( before.width ).toBeGreaterThanOrEqual( 24 );
+	expect( before.height ).toBeGreaterThanOrEqual( 24 );
 	const getEnd = async ( locator ) => {
 		const { x, width } = await locator.boundingBox();
 		return x + width;
 	};
-	expect(
-		await getEnd( third.locator( '.wp-block-simple-logo-gallery__pause' ) )
-	).toBeCloseTo( await getEnd( third ), 0 );
+	// At the end of the row, whatever the alignment, and beside the logos.
+	for ( const gallery of [ first, third ] ) {
+		const button = gallery.locator(
+			'.wp-block-simple-logo-gallery__pause'
+		);
+		expect( await getEnd( button ) ).toBeCloseTo(
+			await getEnd( gallery ),
+			0
+		);
+		expect( ( await button.boundingBox() ).x ).toBeGreaterThanOrEqual(
+			await getEnd(
+				gallery.locator( '.wp-block-simple-logo-gallery__viewport' )
+			)
+		);
+	}
+	const height = ( await second.boundingBox() ).height;
+	expect( ( await first.boundingBox() ).height ).toBe( height );
 
 	await checkbox.focus();
 	await page.keyboard.press( 'Space' );
@@ -761,7 +774,26 @@ test( 'the pause button stops the marquee and turns into a play button', async (
 	await expect( checkbox ).not.toBeChecked();
 	await expectState( first, 'running' );
 
-	await expect( second.getByRole( 'checkbox' ) ).toHaveCount( 0 );
+	// Turned off, only the keyboard finds the button.
+	const hidden = second.locator( '.wp-block-simple-logo-gallery__pause' );
+	await expect( hidden ).toHaveCSS( 'opacity', '0' );
+	await expect( hidden ).toHaveCSS( 'pointer-events', 'none' );
+	await second.getByRole( 'link' ).last().focus();
+	await page.keyboard.press( 'Tab' );
+	await expect(
+		second.getByRole( 'checkbox', { name: 'Pause logos' } )
+	).toBeFocused();
+	await expect( hidden ).toHaveCSS( 'opacity', '1' );
+	expect( ( await second.boundingBox() ).height ).toBe( height );
+	await page.keyboard.press( 'Space' );
+	await expectState( second, 'paused' );
+	await page.keyboard.press( 'Tab' );
+	await expectState( second, 'paused' );
+	await expect( hidden ).toHaveCSS( 'opacity', '1' );
+	await page.keyboard.press( 'Shift+Tab' );
+	await page.keyboard.press( 'Space' );
+	await page.keyboard.press( 'Tab' );
+	await expect( hidden ).toHaveCSS( 'opacity', '0' );
 	await expectState( second, 'running' );
 	await second.locator( '.wp-block-simple-logo-gallery__viewport' ).hover();
 	await expectState( second, 'paused' );

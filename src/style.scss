@@ -198,11 +198,13 @@
 
 .wp-block-simple-logo-gallery-logo-gallery .wp-block-simple-logo-gallery__pause {
 	position: relative;
+	grid-area: 1 / 2;
 	place-items: center;
 	box-sizing: border-box;
-	width: 44px;
-	height: 44px;
-	margin: 12px auto 0;
+	width: 32px;
+	height: 32px;
+	margin-block: -16px;
+	margin-inline: 8px 0;
 	padding: 0;
 	border: 0;
 	border-radius: 50%;
@@ -223,6 +225,21 @@
 		outline-offset: -2px;
 	}
 
+	&.is-focus-only {
+		grid-area: 1 / 1;
+		justify-self: end;
+
+		&:not(:focus-within) {
+			opacity: 0;
+			pointer-events: none;
+		}
+
+		&:has(:checked) {
+			opacity: 1;
+			pointer-events: auto;
+		}
+	}
+
 	input {
 		position: absolute;
 		inset: 0;
@@ -236,8 +253,8 @@
 	svg {
 		display: block;
 		grid-area: 1 / 1;
-		width: 24px;
-		height: 24px;
+		width: 20px;
+		height: 20px;
 		fill: none;
 		pointer-events: none;
 	}
@@ -248,14 +265,6 @@
 	}
 }
 
-.wp-block-simple-logo-gallery-logo-gallery.is-justified-left .wp-block-simple-logo-gallery__pause {
-	margin-left: 0;
-}
-
-.wp-block-simple-logo-gallery-logo-gallery.is-justified-right .wp-block-simple-logo-gallery__pause {
-	margin-right: 0;
-}
-
 @media (prefers-reduced-motion: no-preference) {
 
 	.is-layout-flex > .wp-block-simple-logo-gallery-logo-gallery.is-layout-marquee {
@@ -264,14 +273,25 @@
 
 	.wp-block-simple-logo-gallery-logo-gallery.is-layout-marquee {
 		--slg-fade: calc(var(--slg-current-size) * 1.5);
+		--slg-end: 0px;
 
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: center;
 		container-type: inline-size;
 
+		&:has(.is-focus-only :focus-visible),
+		&:has(.is-focus-only :checked) {
+			--slg-end: 40px;
+		}
+
 		.wp-block-simple-logo-gallery__viewport {
+			grid-area: 1 / 1;
+			min-width: 0;
 			overflow-x: clip;
 			margin-block: calc(var(--slg-current-size) / -4);
 			padding-block: calc(var(--slg-current-size) / 4);
-			mask-image: linear-gradient(to right, transparent, #000 var(--slg-fade), #000 calc(100% - var(--slg-fade)), transparent);
+			mask-image: linear-gradient(to right, transparent, #000 var(--slg-fade), #000 calc(100% - var(--slg-end) - var(--slg-fade)), transparent calc(100% - var(--slg-end)));
 			mask-clip: no-clip;
 
 			&:has(:focus-visible) {
@@ -279,8 +299,8 @@
 				margin: calc(var(--slg-current-size) / -4 - 8px) -8px;
 				padding: calc(var(--slg-current-size) / 4 + 8px) 8px;
 				scrollbar-width: none;
-				scroll-padding-inline: var(--slg-fade);
-				mask-image: none;
+				scroll-padding-inline: var(--slg-fade) calc(var(--slg-end) + var(--slg-fade));
+				mask-image: linear-gradient(to right, #000 calc(100% - var(--slg-end)), transparent 0);
 
 				.wp-block-simple-logo-gallery__track {
 					animation: none;

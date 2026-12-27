@@ -98,7 +98,8 @@
 			"title": "Simple Logo Gallery",
 			"isDefault": true,
 			"attributes": {
-				"gap": 32
+				"gap": 32,
+				"marqueePauseButton": false
 			}
 		}
 	],
