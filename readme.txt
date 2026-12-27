@@ -49,7 +49,7 @@ The block shows the whole picture, background included, and sizes it by the artw
 
 = My logos are dark and so is my section. =
 
-Open Styles, choose Duotone and set both colors to white. It works on single-color logos with a transparent background.
+Select the gallery, choose "Apply duotone filter" in its toolbar and set both Shadows and Highlights to white. It works on single-color logos with a transparent background.
 
 = I already have a Gallery of logos. Do I need to start again? =
 
@@ -57,7 +57,7 @@ No. Select the Gallery, or several Image blocks, click the block's icon in the t
 
 = Why do my logos wrap onto two rows? =
 
-The row is as wide as your content area. When the logos don't fit, they wrap, and the rows are filled evenly so one logo is never left on its own. To give them more room, set the block to wide or full width, reduce the size or spacing, or set the layout to "One row" to make the logos shrink instead of wrapping, or to "Marquee" to scroll them. "One row" is best with a few logos: many logos in a narrow column get very small.
+The row is as wide as your content area. When the logos don't fit, they wrap, and the browser evens out the rows. A gallery long enough for many rows can still end with a single logo. To give them more room, set the block to wide or full width, reduce the size or spacing, or set the layout to "One row" to make the logos shrink instead of wrapping, or to "Marquee" to scroll them. "One row" is best with a few logos: many logos in a narrow column get very small.
 
 = I replaced a logo's file and it looks the wrong size. =
 
