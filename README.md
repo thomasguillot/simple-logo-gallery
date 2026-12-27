@@ -8,7 +8,7 @@ Put a wide wordmark next to a square badge and one of them always looks wrong. T
 
 ## Documentation
 
-[The documentation](docs/README.md) covers [installing](docs/install.md), [your first gallery](docs/first-gallery.md), [layouts](docs/layouts.md), [sizing](docs/sizing.md) and [common problems](docs/common-problems.md). Developers will find the [markup and CSS](docs/develop/markup-and-css.md) and the [stored data](docs/develop/data.md).
+[The documentation](docs/README.md) covers [installing](docs/install.md), [your first gallery](docs/first-gallery.md), [layouts](docs/layouts.md), [size and spacing](docs/sizing.md) and [common problems](docs/common-problems.md). Developers will find the [markup and CSS](docs/develop/markup-and-css.md) and the [stored data](docs/develop/data.md).
 
 ## Install
 

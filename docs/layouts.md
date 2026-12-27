@@ -1,8 +1,15 @@
-# Layouts
+# Choose a layout
 
-Wrapping rows, one row or a scrolling marquee, and how each behaves on a phone.
+Wrapping rows, one row or a marquee, and where the logos sit.
 
-This page is for site owners and editors. Click the gallery and choose a **Layout** in the sidebar.
+This page is for site owners and editors.
+
+## Pick a layout
+
+1. Click the gallery.
+2. Open the settings sidebar, with the **Settings** button at the top of the editor.
+3. Under **Layout**, choose **Wrap**, **One row** or **Marquee**.
+4. Save, and look at the page.
 
 | Layout | When the logos do not fit | Good for |
 | --- | --- | --- |
@@ -10,45 +17,28 @@ This page is for site owners and editors. Click the gallery and choose a **Layou
 | **One row** | They all shrink | A few logos that must stay together |
 | **Marquee** | They scroll in a loop | Many logos in little height |
 
-## Wrap
+<!-- site: Shot name="layouts-1" alt="The same eight logos shown three times on a page: wrapped onto rows, shrunk onto one row, and in a marquee with a pause button." -->
 
-The default. The row is as wide as the content around it. Logos that do not fit go onto the next row, and the browser evens out the rows.
+**Wrap** is the default. The row is as wide as the content around it, and the browser evens out the rows.
 
-To get fewer rows, choose **Wide width** or **Full width** under **Align block**, or lower [**Size** or **Spacing**](sizing.md).
+With **One row**, logos and spacing shrink together. With many logos on a phone they get very small. Choose **Wrap** or **Marquee** then.
 
-## One row
+For **Marquee**, see [Set up a marquee](marquee.md).
 
-The logos stay on one row. When there is not enough room, they shrink together, and so does the space between them. With many logos on a phone, they get very small. Choose **Wrap** or **Marquee** then.
+## Make the gallery wider
 
-## Marquee
+1. Click the gallery and choose **Align block** in the toolbar.
+2. Choose **Wide width** or **Full width**. There is now room for more logos on each row.
 
-The logos scroll on the site in an endless loop, and fade out at both ends. In the editor they stay still, so that you can click them.
+## Move the logos left, center or right
 
-| Setting | What it does |
-| --- | --- |
-| **Speed** | About this many pixels per second, from 10 to 200. It starts at 40 |
-| **Reverse direction** | The logos move to the right instead of the left |
-| **Show pause button** | On by default. See below |
+1. Click the gallery and choose **Change items justification** in the toolbar.
+2. Choose **Justify items left**, **Justify items center** or **Justify items right**. Center is the default.
 
-A few logos repeat to fill the loop. In a very wide gallery with only a few logos, the space between them can be larger than **Spacing**.
+In a marquee this places the pause button, and the logos of visitors who ask for less motion.
 
-### Pause the logos
+## On a phone
 
-A button below the logos stops them and starts them again, by touch, mouse or keyboard. The logos also stop:
+On screens up to 600px wide, logos and spacing are [a little smaller](sizing.md#on-small-screens). The layout stays the one you chose.
 
-- while the pointer of a mouse or trackpad is over them;
-- when someone reaches a linked logo with the Tab key. That logo is brought into view.
-
-People need a way to stop things that move. Leave the button on unless your page offers another way.
-
-### Visitors who ask for less motion
-
-Some people set their device to reduce motion. They see the logos in wrapping rows, standing still, with no button. Feed readers get wrapping rows too.
-
-## Left, center or right
-
-**Change items justification** in the toolbar places the rows. The default is center. In a marquee it places the pause button, and the logos of visitors who ask for less motion.
-
-## Small screens
-
-On screens up to 600px wide, logos and spacing are [a little smaller](sizing.md#small-screens). The layout stays the one you chose.
+<!-- site: Shot name="layouts-2" alt="A wrapping gallery on a phone, with the logos on evened rows." -->

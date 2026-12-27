@@ -2,7 +2,7 @@
 
 What the block prints, and the classes and custom properties you can style.
 
-This page is for developers and for people who build sites with the block. Names of classes and properties can change between versions, so look at the [changelog](../../CHANGELOG.md) before you update.
+This page is for developers and for people who build sites with the block. [Style with CSS](style-with-css.md) has examples. Names of classes and properties can change between versions, so look at the [changelog](../../CHANGELOG.md) before you update.
 
 ## Markup
 
@@ -63,32 +63,3 @@ The gallery and each logo also take the classes typed under **Advanced**, **Addi
 | `--slg-marquee-duration`, `--slg-marquee-repeat` | Marquee, inline | Seconds for one loop, and copies in each half |
 
 An inline value beats your stylesheet unless you use `!important`. To change sizes by screen width, set `--slg-current-size` and `--slg-current-gap` in your own media query.
-
-## Where to put your CSS
-
-In a block theme, go to **Appearance**, **Editor**, **Styles**, open the **More** menu and choose **Additional CSS**. You can also use your theme's stylesheet.
-
-## Make one logo bigger
-
-Click the logo, open **Advanced** in the sidebar and type `is-larger` under **Additional CSS class(es)**. Then add:
-
-```css
-.wp-block-simple-logo-gallery__item.is-larger {
-	scale: 1.3;
-}
-```
-
-The logo grows in place. The others do not move to make room, so keep the number small.
-## Remove the fade of a marquee
-
-Give the gallery the class `no-fade`, then add:
-
-```css
-.wp-block-simple-logo-gallery-logo-gallery.is-layout-marquee.no-fade {
-	--slg-fade: 0px;
-}
-```
-
-## Change the output in PHP
-
-The plugin has no hooks of its own. WordPress's [`render_block`](https://developer.wordpress.org/reference/hooks/render_block/) filters apply, such as `render_block_simple-logo-gallery/logo-gallery`.

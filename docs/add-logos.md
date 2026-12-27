@@ -1,0 +1,27 @@
+# Add more logos and order them
+
+Put new logos in a gallery and set the order.
+
+This page is for editors.
+
+## Add logos
+
+1. Click the gallery. Its toolbar appears.
+2. Choose **Add logos**. A WordPress window opens, called **Edit gallery**.
+3. Choose **Add to gallery** on its left.
+4. Pick logos, or upload them under **Upload files**.
+5. Choose the **Add to gallery** button. You return to **Edit gallery**, with the new logos in the list.
+6. Choose **Update gallery**. The logos show on the page.
+
+<!-- site: Shot name="add-logos-1" alt="The Edit gallery window of WordPress, listing the logos of the gallery, with Add to gallery on the left and the Update gallery button." -->
+
+The window can also drag logos into another order and remove them. Captions that you type there do not show.
+
+## Move one logo
+
+1. Click the logo you want to move.
+2. Choose **Move left** or **Move right** in its toolbar, or drag the logo. It takes its new place at once.
+
+<!-- site: Shot name="add-logos-2" alt="One logo selected in a gallery, with its toolbar showing the Move left and Move right arrows." -->
+
+Save the page when the order is right.

@@ -1,38 +1,34 @@
-# Patterns and other blocks
+# Use a gallery on several pages
 
-Turn a Gallery into logos and back, and reuse a gallery on several pages.
+Save a gallery as a WordPress pattern and add it wherever you need it.
 
-This page is for editors. The plugin does not add patterns of its own.
+This page is for editors. The plugin does not come with patterns of its own.
 
-## Start from a gallery you have
-
-1. Click a Gallery block. To use separate Image blocks, select them all.
-2. Click the first icon in the toolbar, which shows the block's type.
-3. Under **Transform to**, choose **Simple Logo Gallery**.
-
-The order, links and alternative text stay. Captions do not come along. Wide and full width stay. If every link opened in a new tab, they still do.
-
-Where the Media Library has [another text](alt-text.md#logos-from-a-gallery) for an image, visitors get that one.
-
-A Gallery that WordPress fills by itself, with dynamic content, cannot be turned into logos.
-
-## Turn logos back into a Gallery
-
-Click the gallery, click its icon in the toolbar and choose **Gallery**. Order, links, alternative text and the gallery's wide or full width stay. Sizes, spacing and layout do not.
-
-## Reuse a gallery
-
-Save it as a pattern:
+## Save it as a pattern
 
 1. Click the gallery and open **Options**, the three dots in the toolbar.
-2. Choose **Create pattern** and give it a name.
-3. Decide about **Synced**, then choose **Add**.
+2. Choose **Create pattern**. A window called **Add Pattern** opens.
+3. Give it a name, such as Our sponsors.
+4. Leave **Synced** on for the same logos everywhere. Turn it off for a starting point that each page changes.
+5. Choose **Add**.
 
-| | Synced on | Synced off |
-| --- | --- | --- |
-| **Use it for** | The same logos everywhere, such as your sponsors | A starting point that each page changes |
-| **When you change a logo** | Every page follows | Only that page changes |
+<!-- site: Shot name="patterns-1" alt="The Add Pattern window with the name Our sponsors and the Synced switch turned on." -->
 
-## Change the logos inside a pattern
+## Add it to another page
 
-In a pattern that is not synced, the editor keeps the design in place. You can still replace, link and move logos, and use **Add logos**. For **Layout**, **Size** and the other settings, choose **Edit pattern** in the sidebar.
+1. Open the page and choose the plus button.
+2. Choose **Patterns**, then **Site patterns**.
+3. Click your pattern.
+
+## Change a synced pattern
+
+1. Click the pattern on any page.
+2. Choose **Edit original** in the toolbar.
+3. Change the logos and choose **Save**. Every page with the pattern shows the change.
+4. Choose **Back** to return to your page.
+
+<!-- site: Shot name="patterns-2" alt="A synced pattern of logos selected on a page, with the Edit original button." -->
+
+## Change a pattern that is not synced
+
+Each page has its own copy, and the editor keeps the design in place. You can replace, link and move logos, and use **Add logos**. For **Layout**, **Size** and the other settings, choose **Edit pattern** in the sidebar.
