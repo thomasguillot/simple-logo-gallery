@@ -62,15 +62,11 @@
 .wp-block-simple-logo-gallery__link {
 	position: relative;
 	z-index: 1;
-	display: block;
+	display: flow-root;
 	transform: translateY(calc(var(--slg-dy, 0) * -100%));
 
 	&:focus-visible {
 		z-index: 2;
-	}
-
-	.wp-block-simple-logo-gallery__image {
-		pointer-events: none;
 	}
 }
 
@@ -80,11 +76,6 @@
 	width: 100%;
 	aspect-ratio: var(--slg-w, 1) / var(--slg-h, 1);
 	transform: translateY(calc(var(--slg-dy, 0) * -100%));
-
-	.wp-block-simple-logo-gallery__link & {
-		z-index: -1;
-		transform: none;
-	}
 
 	&.is-cropped {
 		overflow: clip;
@@ -96,9 +87,24 @@
 		}
 
 		@supports not (overflow-clip-margin: 1px) {
-			overflow: visible;
-			clip-path: inset(-1.5px);
+			display: grid;
+			grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+			justify-items: left;
+			box-sizing: content-box;
+			margin: -1.5px;
+			padding: 1.5px;
+			transform: translateY(calc(var(--slg-dy, 0) * (3px - 100%)));
+
+			.wp-block-simple-logo-gallery__image {
+				position: relative;
+			}
 		}
+	}
+
+	.wp-block-simple-logo-gallery__link & {
+		z-index: -1;
+		transform: none;
+		pointer-events: none;
 	}
 }
 
