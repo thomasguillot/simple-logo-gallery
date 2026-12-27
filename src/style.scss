@@ -100,14 +100,13 @@
 		@supports not (overflow-clip-margin: 1px) {
 			display: grid;
 			grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-			justify-items: left;
 			box-sizing: content-box;
 			margin: -1.5px;
 			padding: 1.5px;
 			transform: translateY(calc(var(--slg-dy, 0) * (3px - 100%)));
 
 			.wp-block-simple-logo-gallery__image {
-				position: relative;
+				grid-area: 1 / 1 / 2 / 2;
 			}
 		}
 	}
