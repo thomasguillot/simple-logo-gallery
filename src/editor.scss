@@ -11,11 +11,7 @@
 	margin: 0;
 }
 
-.wp-block-simple-logo-gallery-logo-gallery {
-	overflow-x: visible;
-
-	.wp-block-simple-logo-gallery__pause {
-		display: grid;
-		pointer-events: none;
-	}
+.wp-block-simple-logo-gallery-logo-gallery .wp-block-simple-logo-gallery__pause {
+	display: grid;
+	pointer-events: none;
 }

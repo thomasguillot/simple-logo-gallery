@@ -1122,6 +1122,57 @@ for ( const deviceScaleFactor of [ 1, 2 ] ) {
 	} );
 }
 
+test( 'the focus ring of a linked logo is complete and goes around the logo', async ( {
+	page,
+} ) => {
+	const padded = await uploadRectangles( page, 1000, [
+		[ 400, 440, 200, 120 ],
+	] );
+	const solid = await uploadRectangles( page, 400, [ [ 0, 0, 400, 400 ] ] );
+	const href = 'https://example.com';
+	const logos = [
+		{ ...padded, crop: [ 0.4, 0.44, 0.2, 0.12 ], w: 1.3, h: 0.78 },
+		{ ...solid, crop: [ 0.3, 0.38, 0.4, 0.24 ], w: 1.3, h: 0.78 },
+		{ ...padded, crop: [ 0.4, 0.44, 0.2, 0.12 ], w: 1.3, h: 0.78 },
+	].map( ( logo ) => block( LOGO, { ...logo, href, dy: 0.1 } ) );
+	await openPost(
+		page,
+		[ 'wrap', 'marquee' ]
+			.map( ( layout ) =>
+				block(
+					GALLERY,
+					{ layout, gap: 0, justification: 'left', baseSize: 60 },
+					logos.join( '' )
+				)
+			)
+			.join( '' )
+	);
+	await viewPost( page );
+
+	const links = page.locator(
+		'[role="list"] .wp-block-simple-logo-gallery__link'
+	);
+	// The browser's own ring, and a theme's right against the logo.
+	for ( const outline of [ 'revert', '3px solid #c00' ] ) {
+		await page.addStyleTag( {
+			content: `a:focus-visible{outline:${ outline }!important;outline-offset:0!important}`,
+		} );
+		for ( let index = 0; index < 2 * logos.length; index++ ) {
+			const link = links.nth( index );
+			await link.focus();
+			const { count, past } = await changedBy(
+				page,
+				link.locator( '.wp-block-simple-logo-gallery__logo' ),
+				'a.wp-block-simple-logo-gallery__link:focus-visible{outline:0!important}'
+			);
+			const box = await link.boundingBox();
+			expect( Math.min( ...past ) ).toBeGreaterThan( 0 );
+			expect( Math.max( ...past ) ).toBeLessThan( 6 );
+			expect( count ).toBeGreaterThan( 2 * ( box.width + box.height ) );
+		}
+	}
+} );
+
 test( 'a stray speck does not change the size of a logo', async ( {
 	page,
 } ) => {

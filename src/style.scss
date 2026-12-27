@@ -12,7 +12,7 @@
 
 	box-sizing: border-box;
 	display: flow-root;
-	overflow-x: clip;
+	contain: layout;
 
 	@media (max-width: 600px) {
 		--slg-current-size: var(--slg-size-sm, calc(var(--slg-size) * 0.8));
@@ -60,7 +60,18 @@
 }
 
 .wp-block-simple-logo-gallery__link {
+	position: relative;
+	z-index: 1;
 	display: block;
+	transform: translateY(calc(var(--slg-dy, 0) * -100%));
+
+	&:focus-visible {
+		z-index: 2;
+	}
+
+	.wp-block-simple-logo-gallery__image {
+		pointer-events: none;
+	}
 }
 
 .wp-block-simple-logo-gallery__logo {
@@ -69,6 +80,11 @@
 	width: 100%;
 	aspect-ratio: var(--slg-w, 1) / var(--slg-h, 1);
 	transform: translateY(calc(var(--slg-dy, 0) * -100%));
+
+	.wp-block-simple-logo-gallery__link & {
+		z-index: -1;
+		transform: none;
+	}
 
 	&.is-cropped {
 		overflow: clip;
@@ -111,7 +127,6 @@
 }
 
 .wp-block-simple-logo-gallery-logo-gallery.is-single-row {
-	overflow-x: visible;
 
 	.wp-block-simple-logo-gallery__list {
 		display: flex;
@@ -229,7 +244,6 @@
 		--slg-fade: calc(var(--slg-current-size) * 1.5);
 
 		container-type: inline-size;
-		overflow-x: visible;
 
 		.wp-block-simple-logo-gallery__viewport {
 			overflow-x: clip;
@@ -240,6 +254,8 @@
 
 			&:has(:focus-visible) {
 				overflow: auto hidden;
+				margin: calc(var(--slg-current-size) / -4 - 8px) -8px;
+				padding: calc(var(--slg-current-size) / 4 + 8px) 8px;
 				scrollbar-width: none;
 				scroll-padding-inline: var(--slg-fade);
 				mask-image: none;
