@@ -88,6 +88,14 @@ Yes. Select a logo and use the link button in its toolbar. The gallery's setting
 
 == Changelog ==
 
+= 1.5.1 =
+
+* Fix the position of galleries under Astra and Kadence. Kadence still adds 8px below some
+* Keep logos copied from another site when choosing "Add logos"
+* Measure the file the Media Library has now with "Measure logos again", also after you edit an image there
+* Keep a measured size when the editor cannot read an image
+* Give a linked logo without alt text a name for screen readers
+
 = 1.5.0 =
 
 * Replace the marquee's "Pause logos" checkbox with a pause button that becomes a play button
