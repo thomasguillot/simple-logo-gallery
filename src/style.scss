@@ -20,7 +20,7 @@
 	}
 }
 
-.wp-block-simple-logo-gallery-logo-gallery .wp-block-simple-logo-gallery__list {
+.wp-block-simple-logo-gallery__list {
 	display: block;
 	margin: calc(var(--slg-current-gap) / -2);
 	padding: 0;
@@ -29,17 +29,17 @@
 	line-height: 0;
 	text-align: center;
 	text-wrap: balance;
+
+	.wp-block-simple-logo-gallery-logo-gallery.is-justified-left & {
+		text-align: left;
+	}
+
+	.wp-block-simple-logo-gallery-logo-gallery.is-justified-right & {
+		text-align: right;
+	}
 }
 
-.wp-block-simple-logo-gallery-logo-gallery.is-justified-left .wp-block-simple-logo-gallery__list {
-	text-align: left;
-}
-
-.wp-block-simple-logo-gallery-logo-gallery.is-justified-right .wp-block-simple-logo-gallery__list {
-	text-align: right;
-}
-
-.wp-block-simple-logo-gallery-logo-gallery .wp-block-simple-logo-gallery__item {
+.wp-block-simple-logo-gallery__item {
 	display: inline-block;
 	box-sizing: border-box;
 	width: calc(var(--slg-current-size) * var(--slg-w, 1));
@@ -52,6 +52,20 @@
 	&::marker {
 		content: none;
 	}
+}
+
+:where(body[class*=" ast-"]) .entry-content .wp-block-simple-logo-gallery__list {
+	margin: calc(var(--slg-current-gap) / -2);
+	padding: 0;
+}
+
+.single-content .wp-block-simple-logo-gallery__list {
+	margin: calc(var(--slg-current-gap) / -2);
+	padding-left: 0;
+}
+
+:where(body[class*=" ast-"]) .entry-content .wp-block-simple-logo-gallery__item {
+	margin-bottom: calc(var(--slg-current-gap) / 2);
 }
 
 .wp-block-simple-logo-gallery__link {
