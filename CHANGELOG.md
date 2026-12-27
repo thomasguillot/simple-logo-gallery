@@ -1,5 +1,28 @@
 # Changelog
 
+## [1.5.1](https://github.com/thomasguillot/simple-logo-gallery/compare/1.5.0...1.5.1) (2026-12-27)
+
+### Bug Fixes
+
+* accept a missing value from other filters on Astra CSS ([652303d](https://github.com/thomasguillot/simple-logo-gallery/commit/652303d476a0e8fa4377e856cca68d1a3a401d13))
+* **demo:** pin the Live Preview content to the released tag ([e1efc15](https://github.com/thomasguillot/simple-logo-gallery/commit/e1efc15597312d867b9bf0274dd9c9554dd8050a))
+* keep a measured size when the pixels cannot be read ([8e4cb34](https://github.com/thomasguillot/simple-logo-gallery/commit/8e4cb34e7ee7ffa581f437c009123fd07d0593ce))
+* keep cropping logos in browsers without overflow clip ([38eddde](https://github.com/thomasguillot/simple-logo-gallery/commit/38edddee30a0ef744b7a47494d6e20a05cf19152))
+* keep logos from another site when adding logos ([e9515d3](https://github.com/thomasguillot/simple-logo-gallery/commit/e9515d3dd4688c37c9d20a272d5b9cdfd4d19f82))
+* keep logos in a narrow marquee in view and off the button ([7a5c6d6](https://github.com/thomasguillot/simple-logo-gallery/commit/7a5c6d6517fcd98a98a2b6e979b45fde7dc1d294))
+* keep shadows set on a logo whole in Safari ([4b3e33b](https://github.com/thomasguillot/simple-logo-gallery/commit/4b3e33b1b563da795e5c5c61e643ca211c780f1e))
+* keep the gallery's spacing under themes that style lists ([85a6fb5](https://github.com/thomasguillot/simple-logo-gallery/commit/85a6fb57e2098e6238b11a6a00e25729f16513c3))
+* keep the image shadow of a theme off cropped logos ([0e123cb](https://github.com/thomasguillot/simple-logo-gallery/commit/0e123cbfbee892c17f74c315aa9f9ef5e3c34626))
+* keep the margin around a crop to what browsers round ([4bbf921](https://github.com/thomasguillot/simple-logo-gallery/commit/4bbf92152f0dc4559e6bfec1ee0a6b9d121859c5))
+* keep the outline of a selected logo off its artwork ([7c75527](https://github.com/thomasguillot/simple-logo-gallery/commit/7c75527d1a5337c42e843a3ff425b072743c7538))
+* measure the file the Media Library has now ([fe434d8](https://github.com/thomasguillot/simple-logo-gallery/commit/fe434d88c778c4f9c2a4ab3e5ec089eca5f5483b))
+* name a linked logo that has no alt text ([1aa5c63](https://github.com/thomasguillot/simple-logo-gallery/commit/1aa5c63bb7306b2f3ac59757ee06fc543f3e7ab7))
+* show the focus ring of Twenty Twenty-One around logos ([be60f5e](https://github.com/thomasguillot/simple-logo-gallery/commit/be60f5ebe31b0e7b890569c56de3ed27ba8ad0f7))
+* show the whole focus ring of a linked logo ([08af19c](https://github.com/thomasguillot/simple-logo-gallery/commit/08af19c06b5dc4509aa59e9cf436896bc6c8f891))
+* **site:** show every section and stop the arrow ([fe04243](https://github.com/thomasguillot/simple-logo-gallery/commit/fe04243551a8b0589b5208b7078d502a79074cd9))
+* stop cutting the edges of logos ([efd1694](https://github.com/thomasguillot/simple-logo-gallery/commit/efd1694aaefbcc93347ffe94167305d8c9a85aa3))
+* tuck the pause button away at the end of a marquee ([3030db5](https://github.com/thomasguillot/simple-logo-gallery/commit/3030db57d053a95042ee1f506588d246c2793381))
+
 ## [1.5.0](https://github.com/thomasguillot/simple-logo-gallery/compare/1.4.0...1.5.0) (2026-12-26)
 
 ### Features
