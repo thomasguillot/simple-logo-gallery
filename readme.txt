@@ -90,7 +90,7 @@ Yes. Select a logo and use the link button in its toolbar. The gallery's setting
 
 = 1.5.1 =
 
-* Stop trimming the edges of logos, which showed most on round ones. Logos you already have need no changes
+* Stop trimming the soft edges of logos, which showed most on round ones. Logos you already have need no changes
 * Show the whole focus ring of a linked logo, also next to other logos, at the edge of a gallery and in a marquee
 * Fix the position of galleries under Astra and Kadence. Kadence still adds 8px below some
 * Keep logos copied from another site when choosing "Add logos"

@@ -26,6 +26,24 @@ You can also use your theme's stylesheet.
 
 The logo grows in place. The others do not move to make room, so keep the number small.
 
+## Change a linked logo on hover
+
+Use the link in your selector. The image inside a link does not take the pointer, so `__image:hover` does nothing there. This shows linked logos in gray until someone points at them:
+
+```css
+.wp-block-simple-logo-gallery__link .wp-block-simple-logo-gallery__image {
+	filter: grayscale(1);
+}
+
+.wp-block-simple-logo-gallery__link:hover .wp-block-simple-logo-gallery__image {
+	filter: none;
+}
+```
+
+## Add a shadow or a border
+
+Put it on `__item`, which is as big as the logo. A shadow on `__image` does not show on a logo with transparent space cut away.
+
 ## Remove the fade of a marquee
 
 1. Click the gallery and give it the class `no-fade` under **Advanced**.
