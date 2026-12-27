@@ -125,6 +125,9 @@ These are the same for Gunnr, Gaffr and its extensions, Base Layr, Plastc and Si
 
 - Show the product as it is on your branch, in WordPress 7.2, in US English.
 - Use light mode and the default style, unless the page is about another one.
+- One size for all: a window of 1280 x 900, and 390 x 844 for a phone, both at density 2. When something is higher than the window, make the window higher, never wider. When something is small, crop closer.
+- PNG for the editor and WP Admin. JPEG, quality 86, for public pages with photos or drawings, and PNG for the others.
+- Many pictures are older than these two rules. When you retake one, use the size and format above, whatever it had.
 - Take public pages signed out. Take the editor and WP Admin signed in, without the admin bar.
 - When the admin bar has to show, the user is James Smith, with a plain blue dot (`#003da5`) as avatar. Only the listing on WordPress.org shows it, because those pictures are of a whole window.
 - When an author shows, it is one of the demo. Never your own name or face.
@@ -135,9 +138,8 @@ These are the same for Gunnr, Gaffr and its extensions, Base Layr, Plastc and Si
 - Point something out with WordPress itself: select the block, open the menu or hover over the choice. Draw no arrow, circle, number or highlight, and blur nothing.
 - Leave out the browser window, the cursor, notices, welcome guides, plugin offers and the messages at the bottom of the editor. A message shows only when the page is about it.
 - Add no border, shadow, background or rounded corner. The website adds its own frame.
-- Do not scale a picture after you took it. Change the window or the density.
+- Do not scale a picture after you took it.
 - Wait for typefaces and images, and ask for reduced motion.
-- PNG for the editor and WP Admin.
 - Retake only the pictures that your change makes untrue.
 - The page has to make sense without the picture. A picture shows no fact that the text leaves out.
 
@@ -160,15 +162,15 @@ Alternative text:
 - **Media Library:** WordPress refuses SVG files, so upload PNG copies of the logos there.
 - **Settings:** the defaults of a new gallery, Size 48 and Spacing 32, unless the page is about them.
 - **A marquee** is taken with its motion on, after three seconds, with the pointer away.
-- **Format:** PNG, density 2.
+- **Format:** PNG, because logos are flat.
 
 | Shows | Window | Crop |
 | --- | --- | --- |
-| A gallery in the editor | 1000 x 900 | The gallery with its toolbar and menus, 24 pixels around |
-| Settings in the sidebar | 1280 x 1000 | The panel or the settings, to the edges of the sidebar |
-| A window, such as the Media Library | 1000 to 1200 wide | The window, or the window over the dimmed gallery |
-| A public page | 800 or 960 wide | All of the width, 32 pixels above and below, without header and footer |
-| A phone | 390 wide | The same |
+| A gallery in the editor | 1280 x 900 | The gallery with its toolbar and menus, 24 pixels around |
+| Settings in the sidebar | 1280 x 900, higher when they do not fit | The panel or the settings, to the edges of the sidebar |
+| A window, such as the Media Library | 1280 x 900 | The window, or the window over the dimmed gallery |
+| A public page | 1280 x 900 | The galleries with their headings, 32 pixels around, without header and footer |
+| A phone | 390 x 844 | All of the width, 32 pixels above and below, without header and footer |
 
 The docs name a picture in a comment that GitHub hides, on a line of its own, below the step it belongs to and indented like that step:
 
@@ -295,7 +297,7 @@ Run `npm run build` first, because the site shows what is in `build/`. Attach th
 2. Compare every label with the text of the page and with the alternative text.
 3. Go through the rules above, from the first to the last.
 4. Compare the size: `file release/first-gallery-1.png` says how many pixels it has. The width of the window times the density is the most it can be.
-5. Put it beside its neighbors on the same page of the website. Same window, same style, same people.
+5. Put it beside its neighbors on the same page of the website. Same style, same site, same people.
 
 ### For maintainers
 
@@ -318,14 +320,14 @@ They are in `.wordpress-org/`, and `readme.txt` has a line for each under Screen
 | `icon*.png`, `banner-*.png`, `screenshot-1.png` | The icon, the banners, and the eight logos without and with the plugin | `node bin/make-wporg-assets.js` |
 | `screenshot-2.png` | The page Clients of the demo in the editor, with the gallery selected | With the script above |
 | `screenshot-3.png` | The same page, with the logo Quillby selected | With the script above |
-| `screenshot-4.png` | The page Clients on a phone, signed out, 390 x 780, density 2 | With the script above |
+| `screenshot-4.png` | The page Clients on a phone, signed out, 390 x 844 | With the script above |
 
 For 2 and 3, the whole window shows, with the admin bar and James Smith. Find the number of the page with `curl -s -b playground_auto_login_already_happened=1 'http://127.0.0.1:9486/?rest_route=/wp/v2/pages&slug=clients&_fields=id'`, and use these values:
 
 ```js
 const path = '/wp-admin/post.php?post=<number>&action=edit';
 const file = '.wordpress-org/screenshot-2.png';
-const [ width, height, scale ] = [ 1400, 900, 1 ];
+const [ width, height, scale ] = [ 1280, 900, 2 ];
 const show = [];
 const insert = '';
 const select = 'simple-logo-gallery/logo-gallery'; // For 3: 'simple-logo-gallery/logo Quillby'.
