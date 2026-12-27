@@ -90,6 +90,11 @@
 		overflow: clip;
 		overflow-clip-margin: 1.5px;
 
+		.wp-block-simple-logo-gallery__image {
+			outline: 0;
+			box-shadow: none;
+		}
+
 		@supports not (overflow-clip-margin: 1px) {
 			overflow: visible;
 			clip-path: inset(-1.5px);

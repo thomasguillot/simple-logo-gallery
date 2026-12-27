@@ -1200,6 +1200,44 @@ test( 'the focus ring of a linked logo is complete and goes around the logo', as
 	}
 } );
 
+test( 'the shadow a theme puts on images stays off a cropped logo', async ( {
+	page,
+} ) => {
+	// The file ends right at the artwork, so all around it is the shadow.
+	const { url } = await uploadRectangles( page, 400, [ [ 2, 2, 396, 396 ] ] );
+	const crop = [ 0.005, 0.005, 0.985, 0.985 ];
+	const logo = { url, alt: 'Square', w: 1, h: 1 };
+	const href = 'https://example.com';
+	await openPost(
+		page,
+		block(
+			GALLERY,
+			{ gap: 40 },
+			block( LOGO, { ...logo, crop } ) +
+				block( LOGO, { ...logo, crop, href } ) +
+				block( LOGO, logo )
+		)
+	);
+	await viewPost( page );
+	// Astra's selector, with a shadow that is easier to see.
+	await page.addStyleTag( {
+		content: '.single img:not(figure img){box-shadow:0 0 0 6px red}',
+	} );
+
+	const logos = page.locator( '.wp-block-simple-logo-gallery__logo' );
+	const shadows = [];
+	for ( let index = 0; index < 3; index++ ) {
+		const { count } = await changedBy(
+			page,
+			logos.nth( index ),
+			'.wp-block-simple-logo-gallery__image{box-shadow:none!important}'
+		);
+		shadows.push( count > 0 );
+	}
+	// A logo without a crop keeps it: it can be there on purpose.
+	expect( shadows ).toEqual( [ false, false, true ] );
+} );
+
 test( 'a stray speck does not change the size of a logo', async ( {
 	page,
 } ) => {
