@@ -26,7 +26,7 @@ Download `simple-logo-gallery.zip` from the [latest release](https://github.com/
 
 It installs the plugin from the latest GitHub release and takes the demo content from `main`.
 
-`.wordpress-org/blueprints/blueprint.json` is the copy behind the Live Preview button on WordPress.org. It installs the plugin from the WordPress.org directory, so it works once the plugin is listed there.
+`.wordpress-org/blueprints/blueprint.json` is the copy behind the Live Preview button on WordPress.org. It installs the plugin from the WordPress.org directory, so it works once the plugin is listed there. It takes the demo content from the tag of the latest version, which the release writes into the file.
 
 ## How it works
 

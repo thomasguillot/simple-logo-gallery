@@ -140,10 +140,18 @@ function main() {
 	);
 
 	// WordPress.org only serves stable versions, so a pre-release leaves the
-	// stable tag and the public changelog alone.
+	// stable tag, the public changelog and the Live Preview alone.
 	if ( version.includes( '-' ) ) {
 		return;
 	}
+
+	// The Live Preview installs the released plugin, so it takes the demo
+	// content of the same version.
+	update(
+		'.wordpress-org/blueprints/blueprint.json',
+		/("ref": ")[^"]+(",\s+"refType": "tag")/,
+		`$1${ version }$2`
+	);
 
 	const lines = notesToReadmeLines(
 		changelogSection(

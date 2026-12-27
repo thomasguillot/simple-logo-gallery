@@ -48,8 +48,8 @@
 			"filesTree": {
 				"resource": "git:directory",
 				"url": "https://github.com/thomasguillot/simple-logo-gallery",
-				"ref": "main",
-				"refType": "branch",
+				"ref": "1.5.0",
+				"refType": "tag",
 				"path": "demo"
 			}
 		},

@@ -37,6 +37,7 @@
 			{
 				"assets": [
 					"CHANGELOG.md",
+					".wordpress-org/blueprints/blueprint.json",
 					"package.json",
 					"package-lock.json",
 					"readme.txt",
