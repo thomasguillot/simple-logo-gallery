@@ -38,6 +38,28 @@ function simple_logo_gallery_register_block(): void {
 add_action( 'init', 'simple_logo_gallery_register_block' );
 
 /**
+ * Keep Astra's list styles off the gallery.
+ *
+ * Astra prints them only for some setups and pages. The stronger selectors
+ * that beat them would also beat a site's own CSS, so each is added only
+ * next to the rule it answers.
+ *
+ * @param string $css Astra's inline CSS.
+ * @return string
+ */
+function simple_logo_gallery_astra_css( string $css ): string {
+	if ( preg_match( '/\.entry-content ul\s*,\s*\.entry-content ol\s*\{/', $css ) ) {
+		$css .= '.entry-content .wp-block-simple-logo-gallery__list{margin:calc(var(--slg-current-gap) / -2);padding:0;}';
+	}
+	if ( preg_match( '/\.entry-content ul li\s*,\s*\.entry-content ol li\s*\{/', $css ) ) {
+		$css .= '.entry-content .wp-block-simple-logo-gallery__item{margin-bottom:calc(var(--slg-current-gap) / 2);}';
+	}
+	return $css;
+}
+// After Astra's own callbacks, so that its rules are there to see.
+add_filter( 'astra_dynamic_theme_css', 'simple_logo_gallery_astra_css', 100 );
+
+/**
  * Clamp a block attribute to a range.
  *
  * @param mixed $value    Attribute value.

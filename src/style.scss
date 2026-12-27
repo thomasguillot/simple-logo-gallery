@@ -54,18 +54,9 @@
 	}
 }
 
-:where(body[class*=" ast-"]) .entry-content .wp-block-simple-logo-gallery__list {
-	margin: calc(var(--slg-current-gap) / -2);
-	padding: 0;
-}
-
-.single-content .wp-block-simple-logo-gallery__list {
+:where(.wp-theme-kadence) .single-content .wp-block-simple-logo-gallery__list {
 	margin: calc(var(--slg-current-gap) / -2);
 	padding-left: 0;
-}
-
-:where(body[class*=" ast-"]) .entry-content .wp-block-simple-logo-gallery__item {
-	margin-bottom: calc(var(--slg-current-gap) / 2);
 }
 
 .wp-block-simple-logo-gallery__link {

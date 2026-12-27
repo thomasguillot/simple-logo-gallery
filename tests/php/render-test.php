@@ -357,6 +357,26 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Astra does not print its list rules for every site or page, and a site's
+	 * own CSS must keep winning where it prints none.
+	 */
+	public function test_answers_only_the_list_rules_astra_prints() {
+		$list = '.entry-content .wp-block-simple-logo-gallery__list{';
+		$item = '.entry-content .wp-block-simple-logo-gallery__item{';
+
+		$none = simple_logo_gallery_astra_css( '.entry-content p { margin: 0; }' );
+		$this->assertSame( '.entry-content p { margin: 0; }', $none );
+
+		$lists = simple_logo_gallery_astra_css( '.entry-content ul, .entry-content ol { margin: revert; }' );
+		$this->assertStringContainsString( $list, $lists );
+		$this->assertStringNotContainsString( $item, $lists );
+
+		$items = simple_logo_gallery_astra_css( '.entry-content ul li,.entry-content ol li{margin-bottom:10px}' );
+		$this->assertStringContainsString( $item, $items );
+		$this->assertStringNotContainsString( $list, $items );
+	}
+
+	/**
 	 * A logo hidden in the editor is neither printed nor counted.
 	 */
 	public function test_leaves_out_a_hidden_logo() {
