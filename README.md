@@ -6,19 +6,13 @@ Put a wide wordmark next to a square badge and one of them always looks wrong. T
 
 ![The same eight logos at one height, and in a Simple Logo Gallery block](.wordpress-org/screenshot-1.png)
 
-## Features
+## Documentation
 
-- **No front-end JavaScript.** Logos are measured once, in the editor, with [logo-soup](https://github.com/sanity-labs/logo-soup). Visitors get plain images and a small stylesheet.
-- **Responsive.** Logos wrap onto evenly filled rows, or shrink together to stay on one row. A separate size applies on screens up to 600px wide.
-- **Marquee.** A third layout scrolls the logos in a seamless loop with CSS only. A pause button below the logos stops it by touch, mouse or keyboard, and becomes a play button. It is a checkbox styled with CSS, and a setting hides it. It also pauses while the pointer is over the logos, and a logo link that gets keyboard focus is brought into view. It falls back to the wrapping row under `prefers-reduced-motion`.
-- **Simple controls.** Size, spacing and alignment. Each logo is its own block: move, replace, link or remove it right in the editor, like images in the core Gallery block.
-- **Alt text from the Media Library.** It follows changes made there.
-- **Transforms.** A core Gallery or several Image blocks become a logo gallery, and a logo gallery becomes a Gallery.
-- **Theme-friendly.** Wide and full alignment, margin, padding and duotone filters.
+[The documentation](docs/README.md) covers [installing](docs/install.md), [your first gallery](docs/first-gallery.md), [layouts](docs/layouts.md), [sizing](docs/sizing.md) and [common problems](docs/common-problems.md). Developers will find the [markup and CSS](docs/develop/markup-and-css.md) and the [stored data](docs/develop/data.md).
 
 ## Install
 
-Download `simple-logo-gallery.zip` from the [latest release](https://github.com/thomasguillot/simple-logo-gallery/releases/latest) and upload it under Plugins > Add Plugin > Upload Plugin.
+Needs WordPress 7.0 and PHP 8.3 or later. Download `simple-logo-gallery.zip` from the [latest release](https://github.com/thomasguillot/simple-logo-gallery/releases/latest) and upload it under Plugins > Add Plugin > Upload Plugin. [More on installing and updating](docs/install.md).
 
 ## Try it in Playground
 
@@ -27,18 +21,6 @@ Download `simple-logo-gallery.zip` from the [latest release](https://github.com/
 It installs the plugin from the latest GitHub release and takes the demo content from `main`.
 
 `.wordpress-org/blueprints/blueprint.json` is the copy behind the Live Preview button on WordPress.org. It installs the plugin from the WordPress.org directory, so it works once the plugin is listed there. It takes the demo content from the tag of the latest version, which the release writes into the file.
-
-## How it works
-
-When a logo is added, the editor measures it and stores three things on the block: a width and height as multiples of the block's base size, the box that contains the artwork, and a small vertical offset that puts the logo's visual center on the row's center line.
-
-A logo on a solid background is shown whole: its size still comes from the artwork, but there is no box to crop to and no offset, because the edges of the background would show both.
-
-PHP prints each logo as an `<img>` inside a box sized with CSS custom properties (`simple_logo_gallery_render()` in `simple-logo-gallery.php`). Because every size is a multiple of one base size, changing `--slg-size` resizes the whole row, which is all the small-screen media query does.
-
-Each logo stores its attachment ID, its URL and its alt text. PHP prefers the attachment, so a change in the Media Library shows without a new save. The saved alt text counts only when the attachment never had one. The attachment is used only when it matches the saved URL: the same address, or the same file name once the folder, host, format, size (`-300x75`), `-scaled`, `-rotated` and edit marks are left out. Files that were moved, offloaded, resized, converted or replaced under the same name match. Anything else, such as an ID that belongs to an unrelated image after content was copied from another site, falls back to the saved URL and alt text. A file replaced under a new name has to be chosen again in the editor.
-
-Blocks saved with version 1 have no stored measurements. They are sized from the attachment's pixel dimensions until the post is next saved in the editor.
 
 ## Development
 
@@ -62,6 +44,7 @@ npm run lint          # JavaScript, CSS and PHP
 | `tests/` | JavaScript and PHP tests. `fixtures/sizing.json` is read by both, so the editor and the site size logos alike. |
 | `bin/` | Release and asset scripts. |
 | `.wordpress-org/` | WordPress.org listing images. |
+| `docs/` | Documentation. Not shipped with the plugin. |
 | `site/` | The one-page demo site (Astro). Not shipped with the plugin. |
 | `demo/` | Demo content for a WordPress site. Not shipped with the plugin. |
 
