@@ -943,20 +943,22 @@ test( 'measuring again does not replace a size read from pixels with one from di
 } );
 
 /**
- * Draw black rectangles on a transparent PNG and upload it.
+ * Draw rectangles on a transparent PNG and upload it.
  *
  * @param {import('@playwright/test').Page} page
  * @param {number}                          size  Width and height of the file.
  * @param {number[][]}                      rects x, y, width and height of each.
+ * @param {string}                          color
  * @return {Promise<{id: number, url: string, alt: string}>} Logo attributes.
  */
-const uploadRectangles = ( page, size, rects ) =>
+const uploadRectangles = ( page, size, rects, color = '#000' ) =>
 	page.evaluate(
-		async ( [ side, shapes ] ) => {
+		async ( [ side, shapes, fill ] ) => {
 			const canvas = document.createElement( 'canvas' );
 			canvas.width = side;
 			canvas.height = side;
 			const context = canvas.getContext( '2d' );
+			context.fillStyle = fill;
 			shapes.forEach( ( shape ) => context.fillRect( ...shape ) );
 			const blob = await new Promise( ( resolve ) =>
 				canvas.toBlob( resolve )
@@ -970,7 +972,7 @@ const uploadRectangles = ( page, size, rects ) =>
 			} );
 			return { id: media.id, url: media.source_url, alt: 'Drawing' };
 		},
-		[ size, rects ]
+		[ size, rects, color ]
 	);
 
 /**
@@ -980,8 +982,9 @@ const uploadRectangles = ( page, size, rects ) =>
  * @param {import('@playwright/test').Locator} logo
  * @param {string}                             css
  * @return {Promise<Object>} How many change, how many of them are inside the
- *                           logo's box, and how far they reach past each side
- *                           of it, in pixels of the page.
+ *                           logo's box, how far they reach past each side of
+ *                           it, and the longest stretch of each side where none
+ *                           change, in pixels of the page.
  */
 async function changedBy( page, logo, css ) {
 	await logo.evaluate( async ( element ) => {
@@ -1042,8 +1045,40 @@ async function changedBy( page, logo, css ) {
 					ys.push( Math.floor( i / 4 / a.width ) );
 				}
 			}
+			// A side is the edge of the box: from 2px inside it outward.
+			const [ left, top, right, bottom ] = [
+				inner.left,
+				inner.top,
+				inner.right,
+				inner.bottom,
+			].map( ( edge ) => Math.round( edge * scale ) );
+			const near = 2 * scale;
+			const longestGap = ( along, isOnSide, start, end ) => {
+				const seen = new Set(
+					along.filter( ( _, index ) => isOnSide( index ) )
+				);
+				let gap = 0;
+				let longest = 0;
+				for ( let position = start; position < end; position++ ) {
+					gap = seen.has( position ) ? 0 : gap + 1;
+					longest = Math.max( longest, gap );
+				}
+				return longest / scale;
+			};
+			const gaps = [
+				longestGap( ys, ( i ) => xs[ i ] < left + near, top, bottom ),
+				longestGap( xs, ( i ) => ys[ i ] < top + near, left, right ),
+				longestGap( ys, ( i ) => xs[ i ] >= right - near, top, bottom ),
+				longestGap(
+					xs,
+					( i ) => ys[ i ] >= bottom - near,
+					left,
+					right
+				),
+			];
 			return {
 				count: xs.length,
+				gaps,
 				inside: xs.filter(
 					( x, index ) =>
 						x >= inner.left * scale &&
@@ -1072,6 +1107,7 @@ async function changedBy( page, logo, css ) {
 	return {
 		count: changed.count,
 		inside: changed.inside,
+		gaps: changed.gaps,
 		past: [
 			box.x - clip.x - changed.left,
 			box.y - clip.y - changed.top,
@@ -1162,10 +1198,21 @@ for ( const deviceScaleFactor of [ 1, 2 ] ) {
 test( 'the focus ring of a linked logo is complete and goes around the logo', async ( {
 	page,
 } ) => {
-	const padded = await uploadRectangles( page, 1000, [
-		[ 400, 440, 200, 120 ],
-	] );
-	const solid = await uploadRectangles( page, 400, [ [ 0, 0, 400, 400 ] ] );
+	// The browser's own ring is blue on a Mac, and black with a white line on
+	// Linux. All of them show on orange.
+	const orange = '#f90';
+	const padded = await uploadRectangles(
+		page,
+		1000,
+		[ [ 400, 440, 200, 120 ] ],
+		orange
+	);
+	const solid = await uploadRectangles(
+		page,
+		400,
+		[ [ 0, 0, 400, 400 ] ],
+		orange
+	);
 	const href = 'https://example.com';
 	const logos = [
 		{ ...padded, crop: [ 0.4, 0.44, 0.2, 0.12 ], w: 1.3, h: 0.78 },
@@ -1197,15 +1244,14 @@ test( 'the focus ring of a linked logo is complete and goes around the logo', as
 		for ( let index = 0; index < 2 * logos.length; index++ ) {
 			const link = links.nth( index );
 			await link.focus();
-			const { count, past } = await changedBy(
+			const { gaps, past } = await changedBy(
 				page,
 				link.locator( '.wp-block-simple-logo-gallery__logo' ),
 				'a.wp-block-simple-logo-gallery__link:focus-visible{outline:0!important}'
 			);
-			const box = await link.boundingBox();
 			expect( Math.min( ...past ) ).toBeGreaterThan( 0 );
 			expect( Math.max( ...past ) ).toBeLessThan( 6 );
-			expect( count ).toBeGreaterThan( 2 * ( box.width + box.height ) );
+			expect( Math.max( ...gaps ) ).toBeLessThanOrEqual( 2 );
 		}
 	}
 } );
