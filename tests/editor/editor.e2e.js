@@ -864,6 +864,45 @@ test( 'adding logos keeps those whose ID means another image here', async ( {
 		.toEqual( logos.map( ( { id, url } ) => [ id, url ] ) );
 } );
 
+test( 'measuring again follows a file edited in the Media Library', async ( {
+	page,
+} ) => {
+	const logo = await upload( page, wide );
+	const edited = logo.url.replace( '.png', '-e1767225600123.png' );
+	await openPost(
+		page,
+		block( GALLERY, {}, block( LOGO, { ...logo, w: 2, h: 0.5 } ) )
+	);
+	await selectFirst( page, GALLERY );
+	await openBlockSettings( page );
+	await page.getByRole( 'button', { name: 'Logos', exact: true } ).click();
+
+	// The item now has another file, a square one.
+	await page.route( `**/${ path.basename( edited ) }*`, ( route ) =>
+		route.fulfill( { path: path.join( images, square ) } )
+	);
+	await page.route(
+		( url ) => decodeURIComponent( url.href ).includes( '/wp/v2/media?' ),
+		async ( route ) => {
+			const response = await route.fetch();
+			await route.fulfill( {
+				response,
+				json: ( await response.json() ).map( ( item ) => ( {
+					...item,
+					source_url: edited,
+				} ) ),
+			} );
+		}
+	);
+	await page.getByRole( 'button', { name: 'Measure logos again' } ).click();
+
+	await expect
+		.poll( async () => ( await getLogos( page ) )[ 0 ].url )
+		.toBe( edited );
+	const [ measured ] = await getLogos( page );
+	expect( measured.w / measured.h ).toBeCloseTo( 1, 0 );
+} );
+
 test( 'logos can be added, replaced and linked inside a pattern', async ( {
 	page,
 } ) => {

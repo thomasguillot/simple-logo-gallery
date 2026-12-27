@@ -290,19 +290,49 @@ export default function Edit( {
 	};
 
 	const measureAgain = async () => {
-		const results = await measureLogos(
-			logoBlocks.map( ( block ) => block.attributes.url )
+		// The site prints the file the Media Library has now, which an edit
+		// there renames. The store keeps the items as they were loaded, so ask
+		// with a query it has not seen.
+		const items = mediaIds.length
+			? await registry
+					.resolveSelect( 'core' )
+					.getEntityRecords( 'postType', 'attachment', {
+						...getMediaListQuery( mediaIds )[ 2 ],
+						requested: Date.now(),
+					} )
+					.catch( () => [] )
+			: [];
+		const targets = logoBlocks.map(
+			( { clientId: logoId, attributes: logo } ) => {
+				const item = items?.find( ( { id } ) => id === logo.id );
+				return {
+					logoId,
+					logo,
+					url: isMediaOf( item, logo.url )
+						? item.source_url
+						: logo.url,
+				};
+			}
 		);
+		const results = await measureLogos( targets.map( ( { url } ) => url ) );
 		// Logos can be replaced or removed while they are measured.
-		const blocks = getBlocks( clientId ).filter( ( block ) =>
-			results.has( block.attributes.url )
-		);
+		const measured = getBlocks( clientId ).flatMap( ( block ) => {
+			const target = targets.find(
+				( { logoId, logo } ) =>
+					logoId === block.clientId &&
+					logo.url === block.attributes.url
+			);
+			return target && results.has( target.url )
+				? [ { logoId: block.clientId, url: target.url } ]
+				: [];
+		} );
 
 		registry.batch( () => {
-			blocks.forEach( ( block ) => {
-				const metrics = results.get( block.attributes.url );
+			measured.forEach( ( { logoId, url } ) => {
+				const metrics = results.get( url );
 				if ( metrics ) {
-					updateBlockAttributes( block.clientId, {
+					updateBlockAttributes( logoId, {
+						url,
 						crop: undefined,
 						dy: undefined,
 						...metrics,
@@ -311,8 +341,8 @@ export default function Edit( {
 			} );
 		} );
 
-		const failures = blocks.filter(
-			( block ) => ! results.get( block.attributes.url )
+		const failures = measured.filter(
+			( { url } ) => ! results.get( url )
 		).length;
 		if ( failures ) {
 			createErrorNotice(
@@ -328,7 +358,7 @@ export default function Edit( {
 				),
 				{ type: 'snackbar' }
 			);
-		} else if ( blocks.length ) {
+		} else if ( measured.length ) {
 			createSuccessNotice(
 				__( 'Logos measured.', 'simple-logo-gallery' ),
 				{ type: 'snackbar' }
