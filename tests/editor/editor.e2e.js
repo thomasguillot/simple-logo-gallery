@@ -1122,6 +1122,30 @@ for ( const deviceScaleFactor of [ 1, 2 ] ) {
 	} );
 }
 
+test( 'a stray speck does not change the size of a logo', async ( {
+	page,
+} ) => {
+	const artwork = [ 700, 900, 600, 150 ];
+	const logos = [
+		await uploadRectangles( page, 2000, [ artwork ] ),
+		await uploadRectangles( page, 2000, [ artwork, [ 30, 30, 2, 2 ] ] ),
+	];
+	await openPost(
+		page,
+		block(
+			GALLERY,
+			{},
+			logos.map( ( logo ) => block( LOGO, logo ) ).join( '' )
+		)
+	);
+	await waitForSizes( page );
+	const [ clean, speck ] = ( await getLogos( page ) ).map(
+		( { w, h, crop } ) => ( { w, h, crop } )
+	);
+	expect( clean.crop[ 3 ] ).toBeLessThan( 0.15 );
+	expect( speck ).toEqual( clean );
+} );
+
 test( 'logos can be added, replaced and linked inside a pattern', async ( {
 	page,
 } ) => {
