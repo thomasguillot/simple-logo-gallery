@@ -8,9 +8,7 @@ import { createLogoSoup } from '@sanity-labs/logo-soup';
  */
 import {
 	REFERENCE_SIZE,
-	findInk,
 	hasSolidEdges,
-	includeInk,
 	metricsFromDimensions,
 	metricsFromNormalized,
 } from './metrics';
@@ -35,48 +33,38 @@ function measureDimensionsOnly( url ) {
 }
 
 /**
- * Draw an image on a canvas of at most a number of pixels and read them.
- *
- * @param {HTMLImageElement} img
- * @param {number}           budget
- * @return {Array} Arguments for hasSolidEdges() and findInk().
- */
-function readPixels( img, budget ) {
-	const { naturalWidth, naturalHeight } = img;
-	const scale = Math.min(
-		1,
-		Math.sqrt( budget / ( naturalWidth * naturalHeight ) )
-	);
-	const canvas = document.createElement( 'canvas' );
-	canvas.width = Math.max( 1, Math.round( naturalWidth * scale ) );
-	canvas.height = Math.max( 1, Math.round( naturalHeight * scale ) );
-	const { width, height } = canvas;
-	const context = canvas.getContext( '2d' );
-	context.imageSmoothingQuality = 'high';
-	context.drawImage( img, 0, 0, width, height );
-	return [ context.getImageData( 0, 0, width, height ).data, width, height ];
-}
-
-/**
- * Look for what logo-soup doesn't report: a solid background, and without one
- * the box around all of the artwork. logo-soup has already read the pixels of
- * the image, so the canvas can read them too.
+ * Look for a solid background. logo-soup has already read the pixels of the
+ * image, so the canvas can read them too.
  *
  * @param {string} url
- * @return {Promise<{isSolid: boolean, ink: Object|null}>} What was found.
+ * @return {Promise<boolean>} True when the image has a solid background.
  */
-function inspect( url ) {
+function hasSolidBackground( url ) {
 	return new Promise( ( resolve ) => {
 		const img = new window.Image();
 		img.crossOrigin = 'anonymous';
 		img.onload = () => {
-			const isSolid = hasSolidEdges( ...readPixels( img, 2048 ) );
-			resolve( {
-				isSolid,
-				ink: isSolid ? null : findInk( ...readPixels( img, 1000000 ) ),
-			} );
+			const { naturalWidth, naturalHeight } = img;
+			const scale = Math.min(
+				1,
+				Math.sqrt( 2048 / ( naturalWidth * naturalHeight ) )
+			);
+			const canvas = document.createElement( 'canvas' );
+			canvas.width = Math.max( 1, Math.round( naturalWidth * scale ) );
+			canvas.height = Math.max( 1, Math.round( naturalHeight * scale ) );
+			const { width, height } = canvas;
+			const context = canvas.getContext( '2d' );
+			context.imageSmoothingQuality = 'high';
+			context.drawImage( img, 0, 0, width, height );
+			resolve(
+				hasSolidEdges(
+					context.getImageData( 0, 0, width, height ).data,
+					width,
+					height
+				)
+			);
 		};
-		img.onerror = () => resolve( { isSolid: false, ink: null } );
+		img.onerror = () => resolve( false );
 		img.src = url;
 	} );
 }
@@ -109,16 +97,13 @@ export function measureLogos( urls, needPixels = new Set() ) {
 			engine.destroy();
 			const results = new Map(
 				await Promise.all(
-					state.normalizedLogos.map( async ( logo ) => {
-						const { isSolid, ink } = await inspect( logo.src );
-						return [
-							logo.src,
-							metricsFromNormalized(
-								includeInk( logo, ink ),
-								isSolid
-							),
-						];
-					} )
+					state.normalizedLogos.map( async ( logo ) => [
+						logo.src,
+						metricsFromNormalized(
+							logo,
+							await hasSolidBackground( logo.src )
+						),
+					] )
 				)
 			);
 
