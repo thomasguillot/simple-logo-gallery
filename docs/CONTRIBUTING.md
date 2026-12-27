@@ -21,6 +21,8 @@ Every page is a file in `docs/`. Write short sentences in US English, and use th
 
 Before a larger change, open an issue. It saves you work that may not fit.
 
+[AGENTS.md](../AGENTS.md) has all the rules in one place, for people and for coding agents: which files are written by scripts, what changes together, and how to take a picture.
+
 The [README](../README.md#development) says how to build the plugin, run the checks and find your way around the code.
 
 ## Commit messages
