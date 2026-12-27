@@ -59,6 +59,7 @@ The gallery and each logo also take the classes typed under **Advanced**, **Addi
 | `--slg-count` | Gallery, inline | Number of logos |
 | `--slg-w`, `--slg-h` | Logo, inline | Width and height, as multiples of the size |
 | `--slg-dy` | Logo, inline | Move up, as a share of the height |
+| `--slg-bleed` | Logo, inline | How far past its crop a logo may show, as a multiple of the size. There is always 1px more |
 | `--slg-fade` | Marquee | Width of the fade at each end, 1.5 times the size |
 | `--slg-marquee-duration`, `--slg-marquee-repeat` | Marquee, inline | Seconds for one loop, and copies in each half |
 

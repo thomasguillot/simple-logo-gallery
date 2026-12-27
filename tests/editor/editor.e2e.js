@@ -932,6 +932,143 @@ test( 'measuring again does not replace a size read from pixels with one from di
 	expect( ( await getLogos( page ) )[ 0 ] ).toMatchObject( cropped );
 } );
 
+/**
+ * Count the pixels of artwork that the crop of each logo takes away: those a
+ * much larger clip shows and the page's own clip does not.
+ *
+ * @param {Object} page  Takes the screenshots.
+ * @param {Object} frame Holds the logos: the editor canvas or the page.
+ * @return {Promise<number[]>} Pixels lost, logo by logo.
+ */
+async function lostPixels( page, frame ) {
+	const items = await frame
+		.locator( '.wp-block-simple-logo-gallery__item' )
+		.all();
+	const shown = [];
+	const whole = [];
+	for ( const item of items ) {
+		// Off the edge of the screen there is nothing to compare.
+		await item.evaluate( ( element ) =>
+			element.scrollIntoView( { block: 'center' } )
+		);
+		const { x, y, width, height } = await item.boundingBox();
+		const clip = {
+			x: x - 6,
+			y: y - 6,
+			width: width + 12,
+			height: height + 12,
+		};
+		shown.push( await page.screenshot( { clip } ) );
+		const style = await frame.addStyleTag( {
+			content:
+				'.wp-block-simple-logo-gallery__logo{overflow:visible!important;clip-path:inset(-60px)!important}',
+		} );
+		whole.push( await page.screenshot( { clip } ) );
+		await style.evaluate( ( element ) => element.remove() );
+	}
+
+	return page.evaluate(
+		async ( [ clipped, complete ] ) => {
+			const read = async ( data ) => {
+				const img = new window.Image();
+				img.src = `data:image/png;base64,${ data }`;
+				await img.decode();
+				const canvas = document.createElement( 'canvas' );
+				canvas.width = img.width;
+				canvas.height = img.height;
+				const context = canvas.getContext( '2d' );
+				context.drawImage( img, 0, 0 );
+				return context.getImageData( 0, 0, img.width, img.height ).data;
+			};
+			return Promise.all(
+				clipped.map( async ( data, index ) => {
+					const [ a, b ] = await Promise.all( [
+						read( data ),
+						read( complete[ index ] ),
+					] );
+					let lost = 0;
+					for ( let i = 0; i < a.length; i += 4 ) {
+						if ( Math.abs( a[ i ] - b[ i ] ) > 40 ) {
+							lost++;
+						}
+					}
+					return lost;
+				} )
+			);
+		},
+		[ shown, whole ].map( ( shots ) =>
+			shots.map( ( shot ) => shot.toString( 'base64' ) )
+		)
+	);
+}
+
+test.describe( 'crops', () => {
+	test.use( { deviceScaleFactor: 2 } );
+
+	test( 'no visible pixel of the artwork is cut off', async ( { page } ) => {
+		// A disc whose edge is 0.04545 of the image away from each side. A PNG,
+		// because Chromium draws an SVG a little differently under another clip.
+		const url = await page.evaluate( async () => {
+			const canvas = document.createElement( 'canvas' );
+			canvas.width = 440;
+			canvas.height = 440;
+			const context = canvas.getContext( '2d' );
+			context.arc( 220, 220, 200, 0, 2 * Math.PI );
+			context.fill();
+			const blob = await new Promise( ( resolve ) =>
+				canvas.toBlob( resolve )
+			);
+			const body = new window.FormData();
+			body.append( 'file', new window.File( [ blob ], 'disc.png' ) );
+			const media = await window.wp.apiFetch( {
+				path: '/wp/v2/media',
+				method: 'POST',
+				body,
+			} );
+			return media.source_url;
+		} );
+		const logos = [
+			// As saved by the editor: a hair outside the circle.
+			[ 0.0409, 0.9182 ],
+			// Measured on a small copy: a little inside it.
+			[ 0.056, 0.888 ],
+		]
+			.map( ( [ start, size ] ) =>
+				block( LOGO, {
+					url,
+					alt: 'Disc',
+					w: 0.819,
+					h: 0.819,
+					crop: [ start, start, size, size ],
+				} )
+			)
+			.join( '' );
+		await openPost(
+			page,
+			[ 16, 32, 57, 72, 200 ]
+				.map( ( baseSize ) => block( GALLERY, { baseSize }, logos ) )
+				.join( '' )
+		);
+		const canvas = page.frame( { name: 'editor-canvas' } );
+		const pictures = canvas.locator(
+			'.wp-block-simple-logo-gallery__image'
+		);
+		await expect( pictures ).toHaveCount( 10 );
+		// The block's stylesheet can arrive after the logos.
+		await expect( pictures.first() ).toHaveCSS( 'position', 'absolute' );
+		const none = Array( 10 ).fill( 0 );
+		expect( await lostPixels( page, canvas ) ).toEqual( none );
+
+		await page.goto(
+			await page.evaluate( () =>
+				window.wp.data.select( 'core/editor' ).getPermalink()
+			)
+		);
+		await page.waitForLoadState( 'networkidle' );
+		expect( await lostPixels( page, page ) ).toEqual( none );
+	} );
+} );
+
 test( 'logos can be added, replaced and linked inside a pattern', async ( {
 	page,
 } ) => {

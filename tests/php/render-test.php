@@ -117,7 +117,7 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 		$this->assertStringEndsWith(
 			'>' .
 				'<ul class="wp-block-simple-logo-gallery__list" role="list">' .
-					'<li class="wp-block-simple-logo-gallery__item my-logo" style="--slg-w:2;--slg-h:0.5;--slg-dy:0.05;">' .
+					'<li class="wp-block-simple-logo-gallery__item my-logo" style="--slg-w:2;--slg-h:0.5;--slg-dy:0.05;--slg-bleed:0.0391;">' .
 						'<a class="wp-block-simple-logo-gallery__link" href="https://a.example/" target="_blank" rel="noopener">' .
 							'<span class="wp-block-simple-logo-gallery__logo is-cropped">' .
 								'<img class="wp-block-simple-logo-gallery__image" src="https://example.org/a.png" alt="A &amp; B" loading="lazy" decoding="async" style="width:125%;height:250%;left:-12.5%;top:-62.5%;" />' .

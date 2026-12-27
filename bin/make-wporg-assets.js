@@ -56,7 +56,9 @@ function gallery( items, size, gap ) {
 				logo.w
 			};--slg-h:${ logo.h };--slg-dy:${
 				logo.dy || 0
-			}"><span class="wp-block-simple-logo-gallery__logo is-cropped"><img class="wp-block-simple-logo-gallery__image" src="${ dataUri(
+			};--slg-bleed:${ Math.sqrt(
+				( logo.w * logo.h ) / ( w * h * 2048 )
+			) }"><span class="wp-block-simple-logo-gallery__logo is-cropped"><img class="wp-block-simple-logo-gallery__image" src="${ dataUri(
 				logo.src
 			) }" style="${ img }" alt=""></span></li>`;
 		} )

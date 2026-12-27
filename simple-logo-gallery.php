@@ -155,6 +155,20 @@ function simple_logo_gallery_get_metrics( array $logo, int $attachment_id ): ?ar
 }
 
 /**
+ * How far around its crop box a logo may show, as a multiple of the base size.
+ *
+ * A crop box is found on a copy of the image with 2048 pixels, so artwork can
+ * reach one of those pixels past it. The editor does the same sum, in
+ * getItemStyle() in src/utils.js.
+ *
+ * @param array $metrics Size data with a crop, see simple_logo_gallery_get_metrics().
+ * @return float
+ */
+function simple_logo_gallery_get_bleed( array $metrics ): float {
+	return sqrt( $metrics['w'] * $metrics['h'] / ( $metrics['crop'][2] * $metrics['crop'][3] * 2048 ) );
+}
+
+/**
  * Collect the logos a gallery prints.
  *
  * Logos are inner blocks. A block last saved with version 1 has none and
@@ -408,6 +422,9 @@ function simple_logo_gallery_render_logo( array $parsed_logo, array $data, array
 		);
 		if ( 0.0 !== (float) $data['metrics']['dy'] ) {
 			$style .= sprintf( '--slg-dy:%s;', simple_logo_gallery_css_number( $data['metrics']['dy'], 3 ) );
+		}
+		if ( $data['metrics']['crop'] ) {
+			$style .= sprintf( '--slg-bleed:%s;', simple_logo_gallery_css_number( simple_logo_gallery_get_bleed( $data['metrics'] ) ) );
 		}
 		$style = ' style="' . $style . '"';
 	} else {
