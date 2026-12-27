@@ -903,6 +903,35 @@ test( 'measuring again follows a file edited in the Media Library', async ( {
 	expect( measured.w / measured.h ).toBeCloseTo( 1, 0 );
 } );
 
+test( 'measuring again does not replace a size read from pixels with one from dimensions', async ( {
+	page,
+} ) => {
+	// Another host that sends no CORS headers: the canvas can't read the file.
+	const url = 'https://images.example/logo.png';
+	await page.route( url, ( route ) =>
+		route.fulfill( {
+			path: path.join( images, wide ),
+			headers: { 'Access-Control-Allow-Origin': 'https://other.example' },
+		} )
+	);
+	const cropped = { w: 2, h: 0.4, crop: [ 0.1, 0.1, 0.8, 0.8 ] };
+	await openPost(
+		page,
+		block( GALLERY, {}, block( LOGO, { url, ...cropped } ) )
+	);
+	await selectFirst( page, GALLERY );
+	await openBlockSettings( page );
+	await page.getByRole( 'button', { name: 'Logos', exact: true } ).click();
+	await page.getByRole( 'button', { name: 'Measure logos again' } ).click();
+
+	await expect(
+		page
+			.getByTestId( 'snackbar' )
+			.getByText( '1 logo could not be measured' )
+	).toBeVisible();
+	expect( ( await getLogos( page ) )[ 0 ] ).toMatchObject( cropped );
+} );
+
 test( 'logos can be added, replaced and linked inside a pattern', async ( {
 	page,
 } ) => {

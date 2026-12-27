@@ -89,6 +89,20 @@ export function getItemStyle( logo ) {
 }
 
 /**
+ * Whether a stored size was read from the image's pixels. A size from the
+ * dimensions alone has no crop or nudge and always covers an area of 1.
+ *
+ * @param {Object} logo
+ * @return {boolean} True when the dimensions alone would not give this size.
+ */
+export function isFromPixels( logo ) {
+	return (
+		isMeasured( logo ) &&
+		( !! logo.crop || !! logo.dy || Math.abs( logo.w * logo.h - 1 ) > 0.01 )
+	);
+}
+
+/**
  * Whether a logo has a valid crop box.
  *
  * @param {Object} logo

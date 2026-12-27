@@ -53,6 +53,7 @@ import {
 	clampNumber,
 	getLayout,
 	getWrapperStyle,
+	isFromPixels,
 	isMediaOf,
 	logosFromMedia,
 } from './utils';
@@ -314,7 +315,17 @@ export default function Edit( {
 				};
 			}
 		);
-		const results = await measureLogos( targets.map( ( { url } ) => url ) );
+		const results = await measureLogos(
+			targets.map( ( { url } ) => url ),
+			new Set(
+				targets
+					.filter(
+						( { logo, url } ) =>
+							url === logo.url && isFromPixels( logo )
+					)
+					.map( ( { url } ) => url )
+			)
+		);
 		// Logos can be replaced or removed while they are measured.
 		const measured = getBlocks( clientId ).flatMap( ( block ) => {
 			const target = targets.find(

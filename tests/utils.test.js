@@ -16,6 +16,7 @@ import {
 	getLogoLabel,
 	getWrapperStyle,
 	hasCrop,
+	isFromPixels,
 	isMeasured,
 	isMediaOf,
 	logosFromMedia,
@@ -169,6 +170,19 @@ describe( 'styles', () => {
 			expect( toCSS( getWrapperStyle( attributes ) ) ).toBe( style );
 		}
 	);
+} );
+
+describe( 'isFromPixels', () => {
+	it( 'tells a measured size from one the dimensions give', () => {
+		expect( isFromPixels( metricsFromDimensions( 400, 100 ) ) ).toBe(
+			false
+		);
+		expect( isFromPixels( { w: 2, h: 0.5, crop: [ 0, 0, 1, 1 ] } ) ).toBe(
+			true
+		);
+		expect( isFromPixels( { w: 1.4, h: 0.4 } ) ).toBe( true );
+		expect( isFromPixels( {} ) ).toBe( false );
+	} );
 } );
 
 describe( 'getFileName', () => {
