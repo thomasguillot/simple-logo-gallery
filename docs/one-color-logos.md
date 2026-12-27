@@ -18,7 +18,7 @@ This page is for site owners and editors. The tool is WordPress's **Duotone**, w
 
 <!-- site: Shot name="one-color-logos-1" alt="The duotone menu of the gallery with Shadows and Highlights open and white picked in both." -->
 
-This works for single-color logos with a transparent background. A logo with a solid background turns into a white box. Your theme decides which colors are on offer, and whether **Shadows** and **Highlights** are there at all.
+This works for single-color logos with a transparent background. A logo with a solid background turns into a white box. White details inside a dark shape, such as a letter on a round badge, take the same color as the shape and disappear. Your theme decides which colors are on offer, and whether **Shadows** and **Highlights** are there at all.
 
 ## The dark section itself
 
