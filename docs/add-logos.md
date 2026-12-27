@@ -17,6 +17,8 @@ This page is for editors.
 
 The window can also drag logos into another order and remove them. Captions that you type there do not show.
 
+A logo whose file is not in this site's Media Library, such as one in content copied from another site, is not listed in the window. It stays in the gallery, ahead of the listed logos. Move or remove it on the page.
+
 ## Move one logo
 
 1. Click the logo you want to move.

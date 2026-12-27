@@ -62,4 +62,6 @@ The gallery and each logo also take the classes typed under **Advanced**, **Addi
 | `--slg-fade` | Marquee | Width of the fade at each end, 1.5 times the size |
 | `--slg-marquee-duration`, `--slg-marquee-repeat` | Marquee, inline | Seconds for one loop, and copies in each half |
 
+Astra and Kadence style every list in a post, so the plugin uses two classes there for the margin and padding of `__list`, and under Astra for the bottom margin of `__item`. To change those under these themes, use a selector with at least two classes.
+
 An inline value beats your stylesheet unless you use `!important`. To change sizes by screen width, set `--slg-current-size` and `--slg-current-gap` in your own media query.

@@ -45,7 +45,7 @@ A number outside its limits is brought to the nearest one.
 
 ## Measuring
 
-The editor measures a logo with [logo-soup](https://github.com/sanity-labs/logo-soup) when it has no size, and again on **Measure logos again**. An image with a solid background gets no `crop` and no `dy`. If the browser may not read the pixels of an image, only its width and height are used. A size that was measured from the pixels before is kept. **Measure logos again** measures the file that the Media Library has now.
+The editor measures a logo with [logo-soup](https://github.com/sanity-labs/logo-soup) when it has no size, and again on **Measure logos again**. An image with a solid background gets no `crop` and no `dy`. If the browser may not read the pixels of an image, only its width and height are used. **Measure logos again** measures the file that the Media Library has now. While the address of a file stays the same, a size that was measured from its pixels is not replaced by one from its width and height.
 
 Galleries saved by version 1 have no measurements. They are sized from the dimensions of the attachment until the post is saved in the editor.
 

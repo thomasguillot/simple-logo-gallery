@@ -10,7 +10,7 @@ This page is for site owners and editors. The text of a logo comes from the Medi
 
 <!-- site: Shot name="alt-text-1" alt="The attachment details of a logo in the Media Library, with the Alternative Text field filled in with the name of the organization." -->
 
-The site uses the new text at once. You do not need to edit the page again. To check, click the logo in the editor: the sidebar shows the text that visitors get.
+The site uses the new text at once. You do not need to edit the page again. To check, click the logo in the editor: the sidebar shows its text. For a linked logo with none, see [Linked logos](#linked-logos).
 
 ## Logos from a Gallery
 
