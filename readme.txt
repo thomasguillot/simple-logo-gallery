@@ -91,7 +91,7 @@ Yes. Select a logo and use the link button in its toolbar. The gallery's setting
 = 1.5.1 =
 
 * Stop trimming the edges of logos, which showed most on round ones. Logos you already have need no changes
-* Keep small dots and thin lines in the logo when measuring, also in Firefox. To update logos you already have, use "Measure logos again"
+* Show the whole focus ring of a linked logo, also next to other logos, at the edge of a gallery and in a marquee
 * Fix the position of galleries under Astra and Kadence. Kadence still adds 8px below some
 * Keep logos copied from another site when choosing "Add logos"
 * Measure the file the Media Library has now with "Measure logos again", also after you edit an image there
