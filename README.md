@@ -98,7 +98,7 @@ npm run build   # writes site/dist/
 
 The site is not part of the plugin: `bin/build-archive.js` copies only a fixed list of plugin files into the release, so nothing in `site/` reaches the zip or WordPress.org.
 
-The page's typeface is Bricolage Grotesque, cut down to the characters the page uses and kept in `site/public/fonts/`. It is licensed under the SIL Open Font License 1.1.
+The page's typeface is Inter, cut down to Latin characters and kept in `site/public/fonts/`. It is licensed under the SIL Open Font License 1.1.
 
 ## Demo content
 

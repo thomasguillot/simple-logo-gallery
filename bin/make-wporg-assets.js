@@ -89,12 +89,10 @@ const pick = ( ...names ) =>
 const base = `
 	*{box-sizing:border-box}
 	html,body{margin:0}
-	@font-face{font-family:"Bricolage Grotesque";font-weight:200 800;src:url(data:font/woff2;base64,${ fs
-		.readFileSync(
-			path.join( site, 'public', 'fonts', 'bricolage-grotesque.woff2' )
-		)
+	@font-face{font-family:"Inter Variable";font-weight:100 900;src:url(data:font/woff2;base64,${ fs
+		.readFileSync( path.join( site, 'public', 'fonts', 'inter.woff2' ) )
 		.toString( 'base64' ) }) format("woff2")}
-	body{font-family:"Bricolage Grotesque",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+	body{font-family:"Inter Variable",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 	.dark{background:${ DARK };color:${ LIGHT }}
 	.dark img{filter:invert(1)}
 	${ blockCss }
@@ -117,8 +115,8 @@ const banner = ( scale ) => `
 	}px;display:flex;align-items:center;gap:${ 40 * scale }px;padding:0 ${
 		48 * scale
 	}px;overflow:hidden">
-		<div style="flex:0 0 ${ 320 * scale }px">
-			<div style="font-weight:600;font-size:${ 34 * scale }px;line-height:1.05;letter-spacing:-0.03em">Simple Logo Gallery</div>
+		<div style="flex:0 0 ${ 340 * scale }px">
+			<div style="font-weight:900;font-size:${ 32 * scale }px;line-height:1.05;letter-spacing:-0.02em;white-space:nowrap">Simple Logo Gallery</div>
 			<div style="margin-top:${ 12 * scale }px;font-weight:500;font-size:${
 				15 * scale
 			}px;line-height:1.35;opacity:.5;text-wrap:balance">Logos that look balanced next to each other.</div>
@@ -142,13 +140,9 @@ const comparison = () => {
 		`<div style="font-weight:500;font-size:17px;opacity:.6;margin-bottom:36px">${ text }</div>`;
 	return `
 	<div style="width:1280px;height:480px;padding:0 32px;display:grid;align-content:center;gap:48px;background:#fcfcfc;color:${ DARK }">
-		<div>${ label( 'Every logo at the same height' ) }${ sameHeight(
-			logos,
-			56,
-			24
-		) }</div>
+		<div>${ label( 'Without the plugin' ) }${ sameHeight( logos, 56, 24 ) }</div>
 		<div style="border-top:1px solid #0000001a;padding-top:48px">${ label(
-			'Simple Logo Gallery'
+			'With the plugin'
 		) }${ gallery( logos, 56, 32 ) }</div>
 	</div>`;
 };
@@ -195,7 +189,7 @@ const shots = [
 			`<style>${ base }</style><body>${ shot.html }</body>`
 		);
 		await page.evaluate( () =>
-			document.fonts.load( '600 34px "Bricolage Grotesque"' )
+			document.fonts.load( '900 34px "Inter Variable"' )
 		);
 		await page.screenshot( { path: path.join( out, shot.file ) } );
 		await page.close();
