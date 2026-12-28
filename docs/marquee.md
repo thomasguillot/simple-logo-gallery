@@ -25,6 +25,8 @@ A few logos repeat to fill the loop. In a very wide gallery with only a few logo
 
 A small button at the end of the row stops the logos and starts them again, by touch, mouse or keyboard. On right-to-left sites it is at the left.
 
+The row is a little shorter then, so that no logo runs behind the button. In a gallery with **Full width**, the button keeps the distance to the edge of the screen that your theme keeps, or at least 16 pixels. **Padding** that you set under **Styles** takes the place of that distance.
+
 It has the color of your text. When you pick a [background color](one-color-logos.md#the-dark-section-itself) on the gallery itself, the button is black or white, whichever is easier to see. It keeps the color of the text when that background is more than half transparent, when the color comes from the Styles of your site, and in old browsers. Check then that it can be seen.
 
 A gallery that you add in the editor does not show it. Turn on **Show pause button** to show it to everybody. Some visitors cannot read or use a page while something on it keeps moving, and accessibility rules such as [WCAG 2.2.2](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html) ask for a way to stop it.

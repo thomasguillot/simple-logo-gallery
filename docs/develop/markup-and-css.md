@@ -65,10 +65,13 @@ The gallery and each logo also take the classes typed under **Advanced**, **Addi
 | `--slg-background` | Gallery, inline | Its background color, for the pause button. Absent without one, and when the color is more than half transparent |
 | `--slg-w`, `--slg-h` | Logo, inline | Width and height, as multiples of the size |
 | `--slg-dy` | Logo, inline | Move up, as a share of the height |
+| `--slg-edge` | Full-width marquee with a visible pause button | What the theme keeps to the edge of the screen: the larger of `--wp--style--root--padding-left` and `--wp--style--root--padding-right` |
 | `--slg-fade` | Marquee | Width of the fade at each end, 1.5 times the size |
 | `--slg-marquee-duration`, `--slg-marquee-repeat` | Marquee, inline | Seconds for one loop, and copies in each half |
 
 With a background color, the gallery has the padding of WordPress's Group block: `1.25em 2.375em`, or `--wp--style--block-background-padding` where that is set. The rule has no specificity, so the padding of the block and of the theme win.
+
+A full-width marquee with a visible pause button has padding at its end: `--slg-edge`, the safe area of the screen or 16px, whichever is the largest. This rule has no specificity either, so padding of the block, of the theme or for a background color replaces it. In other widths, the button ends where the content ends. Between the logos and the button there are 16px.
 
 The pause button has the color of the text. With `--slg-background` it is black or white instead, in browsers with [`contrast-color()`](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/contrast-color) or [relative colors](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_colors/Relative_colors). Its hover and its focus ring follow.
 

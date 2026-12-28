@@ -2264,6 +2264,109 @@ test( 'a logo can have a duotone of its own, in the editor and on the page', asy
 	await check( page );
 } );
 
+test( 'the pause button of a full-width marquee keeps away from the edge of the screen', async ( {
+	page,
+} ) => {
+	const logo = block( LOGO, {
+		url: '/wp-content/plugins/simple-logo-gallery/logo.png',
+		w: 2,
+		h: 0.6,
+	} ).repeat( 8 );
+	const marquee = { layout: 'marquee', gap: 32 };
+	await openPost(
+		page,
+		[
+			{ align: 'full' },
+			{
+				align: 'full',
+				style: { spacing: { padding: { right: '9px' } } },
+			},
+			{},
+			{ align: 'full', marqueePauseButton: false },
+		]
+			.map( ( attributes ) =>
+				block( GALLERY, { ...marquee, ...attributes }, logo )
+			)
+			.join( '' )
+	);
+	const read = ( frame ) =>
+		frame
+			.locator( '.wp-block-simple-logo-gallery-logo-gallery' )
+			.evaluateAll( ( galleries ) =>
+				galleries.map( ( gallery ) => {
+					const outer = gallery.getBoundingClientRect();
+					const find = ( name ) =>
+						gallery
+							.querySelector(
+								`.wp-block-simple-logo-gallery__${ name }`
+							)
+							?.getBoundingClientRect();
+					const [ button, row ] = [
+						find( 'pause' ),
+						find( 'viewport' ),
+					];
+					const isMirrored =
+						window.getComputedStyle( gallery ).direction === 'rtl';
+					const from = ( inner, side ) =>
+						Math.round(
+							isMirrored
+								? inner[ side === 'right' ? 'left' : 'right' ] -
+										outer.left
+								: outer.right - inner[ side ]
+						);
+					return {
+						after: button && from( button, 'right' ),
+						before:
+							button &&
+							from( row, 'right' ) - from( button, 'left' ),
+						size: button && button.width,
+						row: from( row, 'right' ),
+					};
+				} )
+			);
+	const getRoot = ( frame ) =>
+		frame.locator( 'body' ).evaluate( ( body ) => {
+			const probe = document.createElement( 'div' );
+			probe.style.width = 'var(--wp--style--root--padding-right)';
+			body.append( probe );
+			const { width } = probe.getBoundingClientRect();
+			probe.remove();
+			return Math.round( width );
+		} );
+
+	const canvas = page.frame( { name: 'editor-canvas' } );
+	await expect
+		.poll( async () =>
+			( await read( canvas ) ).map( ( { after } ) => after )
+		)
+		.toEqual( [ await getRoot( canvas ), 9, 0, undefined ] );
+
+	await viewPost( page );
+	for ( const direction of [ 'ltr', 'rtl' ] ) {
+		await page.evaluate( ( value ) => {
+			document.documentElement.dir = value;
+		}, direction );
+		const root = await getRoot( page );
+		expect( root ).toBeGreaterThan( 16 );
+		const [ full, own, normal, without ] = await read( page );
+		const button = { before: 16, size: 32 };
+		expect( full ).toEqual( { ...button, after: root, row: root + 48 } );
+		if ( direction === 'ltr' ) {
+			expect( own ).toEqual( { ...button, after: 9, row: 57 } );
+		}
+		expect( normal ).toEqual( { ...button, after: 0, row: 48 } );
+		expect( without.row ).toBe( 0 );
+	}
+
+	// A theme that keeps nothing, or says so without a unit.
+	for ( const value of [ '0', '0px', 'initial' ] ) {
+		await page.addStyleTag( {
+			content: `body, body * { --wp--style--root--padding-left: ${ value }; --wp--style--root--padding-right: ${ value }; }`,
+		} );
+		expect( ( await read( page ) )[ 0 ].after ).toBe( 16 );
+	}
+} );
+
 test( 'one link can open in a new tab, and the gallery sets all of them', async ( {
 	page,
 } ) => {

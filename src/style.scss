@@ -204,7 +204,7 @@
 	width: 32px;
 	height: 32px;
 	margin-block: -16px;
-	margin-inline: 8px 0;
+	margin-inline: 16px 0;
 	padding: 0;
 	border: 0;
 	border-radius: 50%;
@@ -262,6 +262,21 @@
 	input:checked ~ .wp-block-simple-logo-gallery__pause-icon,
 	input:not(:checked) ~ .wp-block-simple-logo-gallery__play-icon {
 		display: none;
+	}
+}
+
+@property --slg-edge {
+	syntax: "<length-percentage>";
+	inherits: false;
+	initial-value: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+	:where(.wp-block-simple-logo-gallery-logo-gallery.is-layout-marquee.alignfull:has(> .wp-block-simple-logo-gallery__pause:not(.is-focus-only))) {
+		--slg-edge: max(var(--wp--style--root--padding-left, 0px), var(--wp--style--root--padding-right, 0px));
+
+		padding-inline-end: max(16px, var(--slg-edge), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
 	}
 }
 

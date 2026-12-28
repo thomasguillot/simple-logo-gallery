@@ -98,6 +98,7 @@ Yes. Select a logo and use the link button in its toolbar. The gallery's setting
 
 * A marquee scrolls in the editor too, as on your site. While you select the gallery or one of its logos, you see all of them in rows, without the fade and the pause button
 * Give the gallery a background color. The pause button of a marquee is then black or white, whichever is easier to see
+* Give the pause button of a marquee more room. In a full-width gallery it keeps away from the edge of the screen, and the row of logos is a little shorter
 * Give a logo a duotone of its own, for example to correct its color. It takes the place of the one of the gallery
 * Edit the alt text of a logo in the sidebar, as for an image in the core Gallery block. New logos copy it from the Media Library. Logos you already have keep following the Media Library until you change their text
 * Add logos with a menu that has Upload too. The Media Library opens on "Add to gallery", ready to pick from
