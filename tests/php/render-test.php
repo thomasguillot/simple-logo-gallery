@@ -311,6 +311,45 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A text that belongs to the block wins over the Media Library, also when it
+	 * is empty. Only a link then still needs a name.
+	 */
+	public function test_uses_the_alt_text_of_the_block() {
+		$logo = array(
+			'id'        => $this->create_image( '2026/01/a.png', 'From the Media Library' ),
+			'url'       => 'https://example.org/wp-content/uploads/2026/01/a.png',
+			'hasOwnAlt' => true,
+		);
+		$link = array( 'href' => 'https://a.example/' );
+		$html = $this->render(
+			array(
+				$logo + array( 'alt' => 'Typed' ),
+				$logo,
+				$logo + array( 'alt' => 'Typed' ) + $link,
+				$logo + $link,
+				array( 'hasOwnAlt' => 'yes' ) + $logo,
+			)
+		);
+
+		$this->assertSame(
+			array( 'Typed', '', 'Typed', 'Client name', 'From the Media Library' ),
+			$this->attributes_of( $html, 'wp-block-simple-logo-gallery__image', 'alt' )
+		);
+	}
+
+	/**
+	 * The editor needs to know whether an empty text was cleared.
+	 */
+	public function test_tells_the_editor_whether_an_image_had_an_alt_text() {
+		$id  = $this->create_image( '2026/01/a.png' );
+		$get = static fn() => rest_do_request( new WP_REST_Request( 'GET', "/wp/v2/media/$id" ) )->get_data()['simple_logo_gallery_has_alt'];
+
+		$this->assertTrue( $get() );
+		delete_post_meta( $id, '_wp_attachment_image_alt' );
+		$this->assertFalse( $get() );
+	}
+
+	/**
 	 * Browsers pick a file for the largest size the whole image has, which counts
 	 * the part a crop hides and a gallery that is larger on small screens.
 	 */

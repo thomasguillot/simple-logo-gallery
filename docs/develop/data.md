@@ -10,11 +10,11 @@ A gallery is a block with one inner block for each logo:
 
 ```html
 <!-- wp:simple-logo-gallery/logo-gallery {"gap":32} -->
-<!-- wp:simple-logo-gallery/logo {"id":10,"url":"https://example.com/wp-content/uploads/quillby.png","w":2.208,"h":0.44,"crop":[0.1613,0.32,0.6775,0.36]} /-->
+<!-- wp:simple-logo-gallery/logo {"id":10,"url":"https://example.com/wp-content/uploads/quillby.png","alt":"Quillby","hasOwnAlt":true,"w":2.208,"h":0.44,"crop":[0.1613,0.32,0.6775,0.36]} /-->
 <!-- /wp:simple-logo-gallery/logo-gallery -->
 ```
 
-Only these comments are saved, so nothing shows without the plugin. The plugin adds no options, tables or post meta.
+Only these comments are saved, so nothing shows without the plugin. The plugin adds no options, tables or post meta. It adds one read-only field to images in the REST API, for the editor: `simple_logo_gallery_has_alt` says whether the image has or had an alternative text.
 
 ## Gallery attributes
 
@@ -40,7 +40,8 @@ A number outside its limits is brought to the nearest one.
 | Attribute | Value |
 | --- | --- |
 | `id`, `url` | The image. A logo without a `url` is not printed |
-| `alt` | Used when the image never had an alternative text in the Media Library |
+| `alt` | The alternative text. Absent when it is empty |
+| `hasOwnAlt` | `true` when `alt` belongs to the logo, also when it is empty. Without it, see [Alternative text](#alternative-text) |
 | `href` | The link |
 | `w`, `h` | Size as multiples of `baseSize` |
 | `crop` | Box around the artwork: x, y, width and height as shares of the image |
@@ -52,9 +53,19 @@ The editor measures a logo with [logo-soup](https://github.com/sanity-labs/logo-
 
 Galleries saved by version 1 have no measurements. They are sized from the dimensions of the attachment until the post is saved in the editor.
 
+## Alternative text
+
+A logo that is added, replaced or made from an Image block is saved with `hasOwnAlt`, and so is one whose text is changed in the sidebar. Its `alt` is what visitors get.
+
+A logo saved before 1.6.0 has no `hasOwnAlt`. The text of its image in the Media Library wins over its `alt`, also when it was cleared there. The `alt` counts when the image never had a text, or when there is [no matching image](#finding-the-image). Opening or saving the post does not add `hasOwnAlt`. The logos in the attribute `logos` of version 1 work the same way.
+
+Without a text, a linked logo is named after the title of the image, its file or the host of the link.
+
+Code that writes logos sets both: `"alt":"Quillby","hasOwnAlt":true`. Versions before 1.6.0 ignore `hasOwnAlt`, follow the Media Library, and drop it when the post is saved in the editor.
+
 ## Finding the image
 
-PHP prefers the attachment to the saved values, so a change in the Media Library shows without a new save. The attachment is used only when it matches the saved `url`: the same address, or the same file name once the folder, format, size (`-300x75`), `-scaled`, `-rotated` and edit marks are left out. Anything else, such as an ID that belongs to an unrelated image after content was copied from another site, falls back to the saved `url` and `alt`.
+PHP prefers the file of the attachment to the saved `url`, so a new file in the Media Library shows without a new save. The attachment is used only when it matches the saved `url`: the same address, or the same file name once the folder, format, size (`-300x75`), `-scaled`, `-rotated` and edit marks are left out. Anything else, such as an ID that belongs to an unrelated image after content was copied from another site, falls back to the saved `url` and `alt`.
 
 ## Compatibility
 

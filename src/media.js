@@ -1,4 +1,12 @@
 /**
+ * WordPress dependencies
+ */
+import { createContext } from '@wordpress/element';
+
+/** The Media Library items of a gallery's logos, for the logos in it. */
+export const MediaContext = createContext( { items: [], isLoading: false } );
+
+/**
  * Arguments that select a logo's Media Library item. Everything that reads or
  * loads an item uses the same context, because the editor keeps each apart.
  *

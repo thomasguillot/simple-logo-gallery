@@ -6,123 +6,89 @@ import {
 	InspectorControls,
 	LinkControl,
 	MediaReplaceFlow,
+	MediaUpload,
+	MediaUploadCheck,
+	store as blockEditorStore,
+	useBlockEditingMode,
 	useBlockProps,
 } from '@wordpress/block-editor';
-import {
-	PanelBody,
-	Popover,
-	ToolbarButton,
-	ToolbarGroup,
-} from '@wordpress/components';
-import { useRegistry, useSelect } from '@wordpress/data';
+import { createBlock } from '@wordpress/blocks';
+import { Popover, ToolbarButton, ToolbarGroup } from '@wordpress/components';
+import { useDispatch, useSelect } from '@wordpress/data';
 import { useContext, useEffect, useState } from '@wordpress/element';
-import { __, sprintf } from '@wordpress/i18n';
+import { __ } from '@wordpress/i18n';
+import { plus } from '@wordpress/icons';
 
 /**
  * Internal dependencies
  */
-import { getMediaQuery } from '../media';
+import { MediaContext } from '../media';
 import { ScrollingContext } from '../marquee';
-import { getItemClass, getItemStyle, isMediaOf, logoFromMedia } from '../utils';
+import {
+	getItemClass,
+	getItemStyle,
+	getLogoAlt,
+	logoFromMedia,
+} from '../utils';
+import { AltTextControl } from './alt-text-control';
 import { LogoPicture } from './picture';
 import { useMeasurement } from './use-measurement';
 
 /**
- * Say which alt text visitors get, and where to change it.
+ * Add a logo after the selected one. WordPress has such a button for images in
+ * a Gallery since 7.2, but only for blocks that its inserter offers, and it adds
+ * an empty one.
  *
  * @param {Object} props
- * @param {Object} props.attributes Block attributes.
- * @return {Element} The text.
+ * @param {string} props.clientId Client ID of the selected logo.
+ * @param {string} props.name     Name of the logo block.
+ * @return {Element|null} The button, or nothing where logos cannot be added.
  */
-function AltText( { attributes } ) {
-	const { id, url, alt } = attributes;
-	const registry = useRegistry();
-	const { item, isLoading } = useSelect(
+function AddLogoButton( { clientId, name } ) {
+	const isEditingAll = useBlockEditingMode() === 'default';
+	const canAdd = useSelect(
 		( select ) => {
-			if ( ! id ) {
-				return {};
-			}
-			const { getEntityRecord, hasFinishedResolution } = select( 'core' );
-			const query = getMediaQuery( id );
-			const record = getEntityRecord( ...query );
-			return {
-				item: record,
-				isLoading:
-					! record &&
-					! hasFinishedResolution( 'getEntityRecord', query ),
-			};
+			const { canInsertBlockType, getBlockRootClientId } =
+				select( blockEditorStore );
+			return canInsertBlockType( name, getBlockRootClientId( clientId ) );
 		},
-		[ id ]
+		[ clientId, name ]
 	);
+	const { getBlockIndex, getBlockRootClientId } =
+		useSelect( blockEditorStore );
+	const { insertBlock } = useDispatch( blockEditorStore );
 
-	// The media window changes an alt text without telling the editor, so read
-	// it again each time a logo is selected or replaced.
-	useEffect( () => {
-		const query = getMediaQuery( id );
-		if (
-			registry
-				.select( 'core' )
-				?.hasFinishedResolution( 'getEntityRecord', query )
-		) {
-			registry
-				.dispatch( 'core' )
-				.invalidateResolution( 'getEntityRecord', query );
-		}
-	}, [ registry, id, alt ] );
-
-	if ( isLoading ) {
+	if ( ! isEditingAll || ! canAdd ) {
 		return null;
 	}
 
-	if ( isMediaOf( item, url ) ) {
-		if ( item.alt_text ) {
-			return (
-				<p>
-					{ sprintf(
-						/* translators: %s: alternative text of a logo. */
-						__(
-							'Alternative text: %s. Change it in the Media Library.',
-							'simple-logo-gallery'
-						),
-						item.alt_text
-					) }
-				</p>
-			);
-		}
-		// Visitors get the saved text when the Media Library never had one, but
-		// not when it was cleared there. WordPress doesn't say which it was.
-		return (
-			<p>
-				{ alt
-					? sprintf(
-							/* translators: %s: alternative text of a logo. */
-							__(
-								'Alternative text saved with this logo: %s. The Media Library has none. Add it there to make sure visitors get it.',
-								'simple-logo-gallery'
-							),
-							alt
-						)
-					: __(
-							'The Media Library has no alternative text for this logo. Add it there for screen readers.',
-							'simple-logo-gallery'
-						) }
-			</p>
-		);
-	}
-
 	return (
-		<p>
-			{ alt
-				? sprintf(
-						/* translators: %s: alternative text of a logo. */
-						__( 'Alternative text: %s.', 'simple-logo-gallery' ),
-						alt
-					)
-				: __(
-						'No alternative text. Replace this logo with one from the Media Library to add it.',
-						'simple-logo-gallery'
+		<MediaUploadCheck>
+			<BlockControls group="parent">
+				<MediaUpload
+					title={ __( 'Add logo', 'simple-logo-gallery' ) }
+					allowedTypes={ [ 'image' ] }
+					onSelect={ ( media ) => {
+						const logo = logoFromMedia( media );
+						if ( logo ) {
+							insertBlock(
+								createBlock( name, logo ),
+								getBlockIndex( clientId ) + 1,
+								getBlockRootClientId( clientId )
+							);
+						}
+					} }
+					render={ ( { open } ) => (
+						<ToolbarButton
+							icon={ plus }
+							label={ __( 'Add logo', 'simple-logo-gallery' ) }
+							aria-haspopup="dialog"
+							onClick={ open }
+						/>
 					) }
-		</p>
+				/>
+			</BlockControls>
+		</MediaUploadCheck>
 	);
 }
 
@@ -131,10 +97,18 @@ export default function LogoEdit( {
 	setAttributes,
 	clientId,
 	isSelected,
+	name,
 } ) {
-	const { id, url, alt, href } = attributes;
+	const { id, url, hasOwnAlt, href } = attributes;
 	const [ isEditingLink, setIsEditingLink ] = useState( false );
 	const [ linkAnchor, setLinkAnchor ] = useState( null );
+
+	const { items, isLoading } = useContext( MediaContext );
+	const alt = getLogoAlt(
+		attributes,
+		items?.find( ( item ) => item.id === id )
+	);
+	const isAltKnown = hasOwnAlt || ! id || ! isLoading;
 
 	useMeasurement( clientId, attributes );
 
@@ -154,6 +128,9 @@ export default function LogoEdit( {
 
 	return (
 		<>
+			{ isSelected && (
+				<AddLogoButton clientId={ clientId } name={ name } />
+			) }
 			<BlockControls group="block">
 				<ToolbarGroup>
 					<ToolbarButton
@@ -191,11 +168,17 @@ export default function LogoEdit( {
 					} }
 				/>
 			</BlockControls>
-			<InspectorControls>
-				<PanelBody>
-					<AltText attributes={ attributes } />
-				</PanelBody>
-			</InspectorControls>
+			{ isSelected && isAltKnown && (
+				<InspectorControls group="content">
+					<AltTextControl
+						value={ alt }
+						isLinked={ !! href }
+						onChange={ ( value ) =>
+							setAttributes( { alt: value, hasOwnAlt: true } )
+						}
+					/>
+				</InspectorControls>
+			) }
 			{ isSelected && isEditingLink && (
 				<Popover
 					anchor={ linkAnchor }

@@ -20,7 +20,7 @@ Simple Logo Gallery fixes that. Pick your logos from the Media Library and the b
 * **Works on every screen.** Logos wrap onto evenly filled rows, or shrink together to stay on one row. Set a separate size for small screens.
 * **Marquee.** Logos scroll in a seamless loop, at the speed and in the direction you choose. It pauses while the pointer is over the logos. A pause button shows when someone reaches it with the keyboard, and a setting shows it to everybody. Visitors who ask for reduced motion get the wrapping row instead.
 * **Simple controls.** Size, spacing and alignment. Each logo is its own block: move, replace, link or remove it right in the editor, like images in the core Gallery block.
-* **Alt text from the Media Library.** It stays up to date when you change it there.
+* **Alt text for each logo.** A new logo starts with the text of the Media Library. Change it in the logo's settings, as for an image in the core Gallery block.
 * **Coming from a Gallery?** Turn a core Gallery block, or several Image blocks, into a logo gallery from the block's toolbar, and back into a Gallery.
 * **Fits your theme.** Supports wide and full alignment, margin and padding, a background color, and duotone filters, so a set of mixed-color logos can share one look.
 
@@ -53,7 +53,11 @@ Select the gallery, choose "Apply duotone filter" in its toolbar and set both Sh
 
 = I already have a Gallery of logos. Do I need to start again? =
 
-No. Select the Gallery, or several Image blocks, click the block's icon in the toolbar and choose Simple Logo Gallery. The order, links and alt text stay. Where an image has another alt text in the Media Library, your site shows that one. Captions do not move along. The same menu turns the logos back into a Gallery.
+No. Select the Gallery, or several Image blocks, click the block's icon in the toolbar and choose Simple Logo Gallery. The order, links and alt text stay. Captions do not move along. The same menu turns the logos back into a Gallery.
+
+= Where do I change the alt text of a logo? =
+
+Select the logo and fill in "Alternative text" in the sidebar. The text belongs to that logo, and the Media Library keeps its own. A logo you added before version 1.6.0 shows the text of the Media Library until you change it in the sidebar.
 
 = Why do my logos wrap onto two rows? =
 
@@ -85,7 +89,7 @@ Yes. Select a logo and use the link button in its toolbar. The gallery's setting
 
 1. The same eight logos at one height, and in a Simple Logo Gallery block.
 2. The block in the editor, with its size, spacing and layout controls.
-3. Select a logo to move, link, replace or remove it.
+3. Select a logo to move, link, replace or remove it, or to edit its alt text.
 4. On a phone, logos wrap onto evenly filled rows.
 
 == Changelog ==
@@ -94,6 +98,8 @@ Yes. Select a logo and use the link button in its toolbar. The gallery's setting
 
 * A marquee scrolls in the editor too, as on your site. It stands still where it is while you edit it, and you can scroll it by hand to reach every logo
 * Give the gallery a background color. The pause button of a marquee is then black or white, whichever is easier to see
+* Edit the alt text of a logo in the sidebar, as for an image in the core Gallery block. New logos copy it from the Media Library. Logos you already have keep following the Media Library until you change their text
+* Add a logo after the one you select, with the plus in its toolbar
 * Drop a dragged logo where you let it go. Before, it jumped to the front of the gallery
 * Find "Measure logos again" in the settings of the gallery. The panel "Logos" is gone
 * Lay out the gallery from right to left in the editor too, on sites in such a language

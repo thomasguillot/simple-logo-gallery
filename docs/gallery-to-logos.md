@@ -14,8 +14,6 @@ This page is for editors.
 
 The order, links and alternative text stay. Captions do not come along. Wide and full width stay, and so does a background color. If every link opened in a new tab, they still do.
 
-Where the Media Library has [another text](alt-text.md#logos-from-a-gallery) for an image, visitors get that one.
-
 A Gallery that WordPress fills by itself, with dynamic content, cannot be turned into logos.
 
 ## Turn logos back into a Gallery
