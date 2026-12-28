@@ -2,20 +2,23 @@
 
 Say what each logo is, for people who cannot see it.
 
-This page is for site owners and editors. The text of a logo comes from the Media Library, not from the block.
+This page is for editors.
 
-1. In WordPress, go to **Media**, **Library**.
-2. Click the logo.
-3. Fill in **Alternative Text**, usually the name of the organization. It is saved when you leave the field.
+1. Click the logo.
+2. Open the settings sidebar, with the **Settings** button at the top of the editor.
+3. Fill in **Alternative text**, usually the name of the organization.
+4. Save the page.
 
-<!-- site: Shot name="alt-text-1" alt="The attachment details of a logo in the Media Library, with the Alternative Text field filled in with the name of the organization." -->
+<!-- site: Shot name="alt-text-2" alt="The settings of a logo in the sidebar, with the Alternative text field filled in with the name of the organization." -->
 
-The site uses the new text at once. You do not need to edit the page again. To check, click the logo in the editor: the sidebar shows its text. For a linked logo with none, see [Linked logos](#linked-logos).
+A new logo starts with the text that its image has in the Media Library. After that, the text belongs to this logo in this gallery: a change here does not change the Media Library, and a change there does not change the logo.
 
-## Logos from a Gallery
-
-A logo that came from a [Gallery or Image block](gallery-to-logos.md) can carry the text that was typed there. Visitors get it until the Media Library has a text for that image. If you clear the text in the Media Library, the logo has none.
+Leave the field empty when a logo has nothing to say. Screen readers then skip it, unless it has a link.
 
 ## Linked logos
 
-A link needs a name. If a linked logo has no alternative text, the block uses the title of the image in the Media Library, or the name of the file. Fill in the alternative text so that people hear the name of the organization.
+A link needs a name. If a linked logo has no alternative text, visitors get the title of the image in the Media Library, or the name of the file. Fill in the alternative text so that people hear the name of the organization.
+
+## Logos added before version 1.6.0
+
+They follow the Media Library: change the text there, and it changes on your site. The field shows that text. When you change it in the sidebar, the logo has a text of its own, like a new one.

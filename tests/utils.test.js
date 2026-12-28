@@ -14,6 +14,7 @@ import {
 	getImageStyle,
 	getLayout,
 	getItemStyle,
+	getLogoAlt,
 	getLogoLabel,
 	getMarqueeStyle,
 	getWrapperStyle,
@@ -268,8 +269,39 @@ describe( 'isMediaOf', () => {
 	} );
 } );
 
+describe( 'getLogoAlt', () => {
+	const old = { id: 1, url: 'https://example.org/a.png', alt: 'Saved' };
+	const own = { ...old, hasOwnAlt: true };
+	const getItem = ( text, hasAlt = true ) => ( {
+		source_url: 'https://example.org/2026/01/a.png',
+		alt_text: text,
+		simple_logo_gallery_has_alt: hasAlt,
+	} );
+
+	it( 'follows the Media Library for a logo saved before 1.6.0', () => {
+		expect( getLogoAlt( old, getItem( 'Library' ) ) ).toBe( 'Library' );
+		expect( getLogoAlt( old, getItem( '' ) ) ).toBe( '' );
+		expect( getLogoAlt( old, getItem( '', false ) ) ).toBe( 'Saved' );
+		expect( getLogoAlt( old, undefined ) ).toBe( 'Saved' );
+		expect(
+			getLogoAlt( old, {
+				...getItem( 'Another image' ),
+				source_url: 'https://example.org/b.png',
+			} )
+		).toBe( 'Saved' );
+		expect( getLogoAlt( { url: old.url } ) ).toBe( '' );
+	} );
+
+	it( 'uses the text of the block, also an empty one, for a newer logo', () => {
+		expect( getLogoAlt( own, getItem( 'Library' ) ) ).toBe( 'Saved' );
+		expect( getLogoAlt( { ...own, alt: '' }, getItem( 'Library' ) ) ).toBe(
+			''
+		);
+	} );
+} );
+
 describe( 'logosFromMedia', () => {
-	it( 'keeps the link and measurement of logos already in the block', () => {
+	it( 'keeps the link, text and measurement of logos already in the block', () => {
 		const existing = [
 			{
 				id: 1,
@@ -288,16 +320,30 @@ describe( 'logosFromMedia', () => {
 			existing
 		);
 		expect( next ).toEqual( [
-			{ id: 2, url: 'b.png', alt: 'B' },
+			{ id: 2, url: 'b.png', alt: 'B', hasOwnAlt: true },
 			{
 				id: 1,
 				url: 'a.png',
-				alt: 'A, renamed',
+				alt: 'A',
 				href: 'https://a.test',
 				w: 2,
 				h: 0.5,
 			},
 		] );
+	} );
+
+	it( 'keeps a text that was typed or emptied in the block', () => {
+		const typed = { id: 1, url: 'a.png', alt: 'Typed', hasOwnAlt: true };
+		const emptied = { id: 2, url: 'b.png', alt: '', hasOwnAlt: true };
+		expect(
+			logosFromMedia(
+				[
+					{ id: 1, url: 'a.png', alt: 'A' },
+					{ id: 2, url: 'b.png', alt: 'B' },
+				],
+				[ typed, emptied ]
+			)
+		).toEqual( [ typed, emptied ] );
 	} );
 
 	it( 'keeps every logo that uses a selected image', () => {
@@ -309,7 +355,7 @@ describe( 'logosFromMedia', () => {
 				[ { id: 1, url: 'a.png', alt: 'A' }, added ],
 				[ first, second ]
 			)
-		).toEqual( [ first, second, added ] );
+		).toEqual( [ first, second, { ...added, hasOwnAlt: true } ] );
 	} );
 
 	it( 'keeps the link but not the measurement when the file behind an ID changed', () => {
@@ -337,7 +383,7 @@ describe( 'logosFromMedia', () => {
 		);
 		expect( next ).toEqual( [
 			{ url: 'c.png', alt: 'C', href: 'https://c.test' },
-			{ id: 1, url: 'a.png', alt: 'A' },
+			{ id: 1, url: 'a.png', alt: 'A', hasOwnAlt: true },
 			{ id: 2, url: 'b.png', alt: 'B', href: 'https://b.test' },
 		] );
 	} );
@@ -355,7 +401,10 @@ describe( 'logosFromMedia', () => {
 				[ copied ],
 				() => false
 			)
-		).toEqual( [ copied, { id: 1, url: 'a.png', alt: 'A' } ] );
+		).toEqual( [
+			copied,
+			{ id: 1, url: 'a.png', alt: 'A', hasOwnAlt: true },
+		] );
 	} );
 
 	it( 'skips a file that is still uploading', () => {
@@ -364,20 +413,20 @@ describe( 'logosFromMedia', () => {
 				{ url: 'blob:https://example.test/1' },
 				{ id: 2, url: 'b.png', alt: 'B' },
 			] )
-		).toEqual( [ { id: 2, url: 'b.png', alt: 'B' } ] );
+		).toEqual( [ { id: 2, url: 'b.png', alt: 'B', hasOwnAlt: true } ] );
 	} );
 
 	it( 'accepts a single item and REST-shaped media, and skips empties', () => {
 		expect(
 			logosFromMedia( { id: 3, source_url: 'c.png', alt_text: 'C' } )
-		).toEqual( [ { id: 3, url: 'c.png', alt: 'C' } ] );
+		).toEqual( [ { id: 3, url: 'c.png', alt: 'C', hasOwnAlt: true } ] );
 		expect( logosFromMedia( [ null, { id: 4 } ] ) ).toEqual( [] );
 	} );
 } );
 
 describe( 'addUploadedLogos', () => {
-	const a = { id: 1, url: 'a.png', alt: 'A' };
-	const b = { id: 2, url: 'b.png', alt: 'B' };
+	const a = { id: 1, url: 'a.png', alt: 'A', hasOwnAlt: true };
+	const b = { id: 2, url: 'b.png', alt: 'B', hasOwnAlt: true };
 	const pending = { url: 'blob:https://example.test/1' };
 
 	it( 'collects files that are reported one at a time, each only once', () => {

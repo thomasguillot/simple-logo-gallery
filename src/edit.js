@@ -34,7 +34,7 @@ import {
 	__experimentalToggleGroupControlOption as ToggleGroupControlOption,
 } from '@wordpress/components';
 import { useDispatch, useRegistry, useSelect } from '@wordpress/data';
-import { useEffect, useState } from '@wordpress/element';
+import { useEffect, useMemo, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { pause } from '@wordpress/icons';
 import { store as noticesStore } from '@wordpress/notices';
@@ -45,7 +45,7 @@ import { store as noticesStore } from '@wordpress/notices';
 import icon from './icon';
 import { MarqueeCopies, ScrollingContext, useIsScrolling } from './marquee';
 import { measureLogos } from './measure';
-import { getMediaListQuery, loadMedia } from './media';
+import { MediaContext, getMediaListQuery, loadMedia } from './media';
 import { useAutomaticChange } from './use-automatic-change';
 import { useLogoDrop } from './use-logo-drop';
 import {
@@ -165,19 +165,37 @@ export default function Edit( {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [ hasLegacyLogos ] );
 
-	// A Gallery made from the logos takes their alt texts from the Media
-	// Library, as the site does, and a transform cannot wait for them to load.
 	const mediaIds = logoBlocks
 		.map( ( { attributes: { id } } ) => id )
 		.filter( Boolean );
-	const refreshMedia = () => loadMedia( registry, mediaIds );
-	const mediaKey = JSON.stringify(
-		logoBlocks.map( ( { attributes: { id, alt } } ) => [ id, alt ] )
+	const mediaKey = JSON.stringify( mediaIds );
+
+	// Logos saved before 1.6.0 have the texts of the Media Library, in their
+	// settings and in a Gallery made from them. The media window changes those
+	// without telling the editor, and a transform cannot wait for them to load.
+	const refreshMedia = () => {
+		if (
+			logoBlocks.some(
+				( { attributes: { id, hasOwnAlt } } ) => id && ! hasOwnAlt
+			)
+		) {
+			loadMedia( registry, mediaIds );
+		}
+	};
+	const selectedId = useSelect(
+		( select ) => {
+			const { getSelectedBlockClientId, hasSelectedInnerBlock } =
+				select( blockEditorStore );
+			return isSelected || hasSelectedInnerBlock( clientId )
+				? getSelectedBlockClientId()
+				: null;
+		},
+		[ clientId, isSelected ]
 	);
 	useEffect( () => {
 		refreshMedia();
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [ isSelected, mediaKey ] );
+	}, [ selectedId, mediaKey ] );
 
 	const { mediaItems, isLoadingMedia } = useSelect(
 		( select ) => {
@@ -198,6 +216,10 @@ export default function Edit( {
 		// mediaKey changes whenever the IDs do.
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 		[ mediaKey ]
+	);
+	const media = useMemo(
+		() => ( { items: mediaItems, isLoading: isLoadingMedia } ),
+		[ mediaItems, isLoadingMedia ]
 	);
 	// Content copied from another site has IDs that mean nothing here, or
 	// belong to other images.
@@ -263,15 +285,15 @@ export default function Edit( {
 		}
 	);
 
-	const onSelectMedia = ( media ) => {
-		if ( ! media ) {
+	const onSelectMedia = ( selection ) => {
+		if ( ! selection ) {
 			return;
 		}
 		replaceInnerBlocks(
 			clientId,
 			toBlocks(
 				logosFromMedia(
-					media,
+					selection,
 					logoBlocks.map( ( block ) => block.attributes ),
 					isAttached
 				)
@@ -282,10 +304,10 @@ export default function Edit( {
 
 	// Uploads go on after the first logo has replaced the placeholder, so read
 	// the current logos on each call.
-	const addLogos = ( media ) => {
+	const addLogos = ( items ) => {
 		const blocks = getBlocks( clientId );
 		const current = blocks.map( ( block ) => block.attributes );
-		const next = addUploadedLogos( media, current );
+		const next = addUploadedLogos( items, current );
 		if ( next === current ) {
 			return;
 		}
@@ -458,7 +480,7 @@ export default function Edit( {
 	}
 
 	return (
-		<>
+		<MediaContext.Provider value={ media }>
 			<BlockControls group="block">
 				<JustifyContentControl
 					allowedControls={ [ 'left', 'center', 'right' ] }
@@ -715,6 +737,6 @@ export default function Edit( {
 					</div>
 				) }
 			</div>
-		</>
+		</MediaContext.Provider>
 	);
 }

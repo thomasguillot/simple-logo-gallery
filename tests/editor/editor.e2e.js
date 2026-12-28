@@ -179,6 +179,55 @@ async function save( page ) {
 	);
 }
 
+/**
+ * Change an alternative text in the Media Library, as its window does: without
+ * telling the editor.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {number}                          id
+ * @param {string}                          text
+ */
+const setAlt = ( page, id, text ) =>
+	page.evaluate(
+		( [ item, altText ] ) =>
+			window.wp.apiFetch( {
+				path: `/wp/v2/media/${ item }`,
+				method: 'POST',
+				data: { alt_text: altText },
+			} ),
+		[ id, text ]
+	);
+
+/**
+ * Choose an image in the open window of the Media Library.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {number}                          id
+ */
+async function pickMedia( page, id ) {
+	const dialog = page.getByRole( 'dialog' );
+	await dialog.getByRole( 'tab', { name: 'Media Library' } ).click();
+	await dialog.locator( `[data-id="${ id }"]` ).click();
+	await dialog.getByRole( 'button', { name: 'Select', exact: true } ).click();
+}
+
+/**
+ * Open the post as a visitor, and get the alternative texts of its logos.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @return {Promise<string[]>} The texts.
+ */
+async function getPrintedAlts( page ) {
+	await page.goto(
+		await page.evaluate( () =>
+			window.wp.data.select( 'core/editor' ).getPermalink()
+		)
+	);
+	return page
+		.locator( '.wp-block-simple-logo-gallery__image' )
+		.evaluateAll( ( pictures ) => pictures.map( ( { alt } ) => alt ) );
+}
+
 test.beforeEach( async ( { page } ) => {
 	await page.goto( '/wp-admin/post-new.php' );
 	await page.waitForFunction( () => window.wp?.apiFetch );
@@ -413,23 +462,16 @@ test( 'a core Gallery becomes a logo gallery and back', async ( { page } ) => {
 	} );
 } );
 
-test( 'a Gallery made from logos has the alt texts of the Media Library', async ( {
+test( 'a Gallery made from logos has the alt texts of the site', async ( {
 	page,
 } ) => {
 	const size = { w: 1, h: 1 };
 	const added = await upload( page, wide );
 	const changed = { ...( await upload( page, square ) ), alt: 'Old' };
-	const own = { ...( await upload( page, square ) ), alt: 'Own' };
-	const setAlt = ( id, text ) =>
-		page.evaluate(
-			( [ item, altText ] ) =>
-				window.wp.apiFetch( {
-					path: `/wp/v2/media/${ item }`,
-					method: 'POST',
-					data: { alt_text: altText },
-				} ),
-			[ id, text ]
-		);
+	const never = { ...( await upload( page, square ) ), alt: 'Never' };
+	const cleared = { ...( await upload( page, square ) ), alt: 'Cleared' };
+	const typed = { ...added, alt: 'Typed', hasOwnAlt: true };
+	const emptied = { ...added, hasOwnAlt: true };
 	const getItem = ( id ) =>
 		page.evaluate(
 			( item ) =>
@@ -440,13 +482,15 @@ test( 'a Gallery made from logos has the alt texts of the Media Library', async 
 					} )?.alt_text,
 			id
 		);
-	await setAlt( added.id, 'Before' );
+	await setAlt( page, added.id, 'Before' );
+	await setAlt( page, cleared.id, 'Cleared' );
+	await setAlt( page, cleared.id, '' );
 	await openPost(
 		page,
 		block(
 			GALLERY,
 			{},
-			[ added, changed, own ]
+			[ added, changed, never, cleared, typed, emptied ]
 				.map( ( logo ) => block( LOGO, { ...logo, ...size } ) )
 				.join( '' )
 		)
@@ -454,87 +498,189 @@ test( 'a Gallery made from logos has the alt texts of the Media Library', async 
 	await expect.poll( () => getItem( added.id ) ).toBe( 'Before' );
 
 	// The media window saves an alt text without telling the editor.
-	await setAlt( added.id, 'Added' );
-	await setAlt( changed.id, 'Changed' );
+	await setAlt( page, added.id, 'Added' );
+	await setAlt( page, changed.id, 'Changed' );
 	await selectFirst( page, GALLERY );
 	await expect.poll( () => getItem( added.id ) ).toBe( 'Added' );
-	expect(
-		await page.evaluate( ( name ) => {
-			const { getBlock, getBlocksByName } =
-				window.wp.data.select( 'core/block-editor' );
-			return window.wp.blocks
-				.switchToBlockType(
-					getBlock( getBlocksByName( name )[ 0 ] ),
-					'core/gallery'
-				)[ 0 ]
-				.innerBlocks.map( ( { attributes } ) => attributes.alt );
-		}, GALLERY )
-	).toEqual( [ 'Added', 'Changed', 'Own' ] );
+	const texts = await page.evaluate( ( name ) => {
+		const { getBlock, getBlocksByName } =
+			window.wp.data.select( 'core/block-editor' );
+		return window.wp.blocks
+			.switchToBlockType(
+				getBlock( getBlocksByName( name )[ 0 ] ),
+				'core/gallery'
+			)[ 0 ]
+			.innerBlocks.map( ( { attributes } ) => attributes.alt );
+	}, GALLERY );
+	expect( texts ).toEqual( [ 'Added', 'Changed', 'Never', '', 'Typed', '' ] );
+	expect( await getPrintedAlts( page ) ).toEqual( texts );
 } );
 
-test( 'a logo says which alt text it has', async ( { page } ) => {
-	const logo = { ...( await upload( page, wide ) ), w: 3, h: 1 };
+test( 'logos made from images keep the alt texts of the images', async ( {
+	page,
+} ) => {
+	const { id, url } = await upload( page, square );
+	await setAlt( page, id, 'Library' );
+	await openPost( page, '' );
+	await page.evaluate(
+		( attributes ) => {
+			const { createBlock, switchToBlockType } = window.wp.blocks;
+			window.wp.data.dispatch( 'core/block-editor' ).resetBlocks(
+				switchToBlockType(
+					createBlock( 'core/gallery', {}, [
+						createBlock( 'core/image', {
+							...attributes,
+							alt: 'Typed',
+						} ),
+						createBlock( 'core/image', attributes ),
+					] ),
+					'simple-logo-gallery/logo-gallery'
+				)
+			);
+		},
+		{ id, url }
+	);
+	await waitForSizes( page );
+	await save( page );
+	expect( await getPrintedAlts( page ) ).toEqual( [ 'Typed', '' ] );
+} );
+
+test( 'a post saved before 1.6.0 stays as it is until a text is changed', async ( {
+	page,
+} ) => {
+	const size = { w: 1, h: 1 };
+	const followed = { ...( await upload( page, wide ) ), alt: 'Old', ...size };
+	const cleared = {
+		...( await upload( page, square ) ),
+		alt: 'Old',
+		...size,
+	};
+	const never = {
+		...( await upload( page, square ) ),
+		alt: 'Saved',
+		...size,
+	};
 	const outside = {
 		url: '/wp-content/plugins/simple-logo-gallery/logo.png',
 		alt: 'Elsewhere',
-		w: 1,
-		h: 1,
+		...size,
 	};
-	const own = {
-		...( await upload( page, square ) ),
-		alt: 'Typed',
-		w: 1,
-		h: 1,
-	};
+	await setAlt( page, followed.id, 'Library' );
+	await setAlt( page, cleared.id, '' );
+	const logos = [ followed, cleared, never, outside ].map(
+		( logo ) =>
+			`<!-- wp:simple-logo-gallery/logo ${ JSON.stringify( logo ) } /-->`
+	);
+	const saved = `<!-- wp:simple-logo-gallery/logo-gallery -->\n${ logos.join(
+		'\n\n'
+	) }\n<!-- /wp:simple-logo-gallery/logo-gallery -->`;
+	await openPost( page, saved );
+	await openBlockSettings( page );
+	const field = page.getByRole( 'textbox', { name: 'Alternative text' } );
+	const texts = [ 'Library', '', 'Saved', 'Elsewhere' ];
+	for ( const [ index, text ] of texts.entries() ) {
+		await selectNth( page, LOGO, index );
+		await expect( field ).toHaveValue( text );
+	}
+	expect( await isDirty( page ) ).toBe( false );
+
+	// The Media Library still leads.
+	await setAlt( page, followed.id, 'Renamed' );
+	await selectFirst( page, LOGO );
+	await expect( field ).toHaveValue( 'Renamed' );
+
+	await page.evaluate( () =>
+		window.wp.data
+			.dispatch( 'core/editor' )
+			.editPost( { title: 'Our clients' } )
+	);
+	expect( await save( page ) ).toBe( saved );
+	expect( await getPrintedAlts( page ) ).toEqual( [
+		'Renamed',
+		'',
+		'Saved',
+		'Elsewhere',
+	] );
+
+	await page.goBack();
+	await openBlockSettings( page );
+	await selectFirst( page, LOGO );
+	await field.fill( 'Typed' );
+	await setAlt( page, followed.id, 'Library' );
+	const content = await save( page );
+	expect( content.match( /"hasOwnAlt":true/g ) ).toHaveLength( 1 );
+	expect( await getPrintedAlts( page ) ).toEqual( [
+		'Typed',
+		'',
+		'Saved',
+		'Elsewhere',
+	] );
+} );
+
+test( 'a new logo copies the alt text of the Media Library, and keeps its own', async ( {
+	page,
+} ) => {
+	const first = await upload( page, wide );
+	const second = await upload( page, square );
+	await setAlt( page, first.id, 'Banner' );
+	await setAlt( page, second.id, 'Icon' );
 	await openPost(
 		page,
 		block(
 			GALLERY,
 			{},
-			[ logo, outside, own ]
-				.map( ( attributes ) => block( LOGO, attributes ) )
-				.join( '' )
+			block( LOGO, {
+				...first,
+				alt: 'Typed',
+				hasOwnAlt: true,
+				w: 3,
+				h: 1,
+			} )
 		)
 	);
 	const settings = page.getByRole( 'region', { name: 'Editor settings' } );
+	const field = settings.getByRole( 'textbox', { name: 'Alternative text' } );
+	const linkNote = settings.getByText( 'Without it, the link is named' );
 	await openBlockSettings( page );
 	await selectFirst( page, LOGO );
-	await expect(
-		settings.getByText(
-			'The Media Library has no alternative text for this logo.'
-		)
-	).toBeVisible();
+	await expect( field ).toHaveValue( 'Typed' );
 
-	await page.evaluate(
-		( id ) =>
-			window.wp.apiFetch( {
-				path: `/wp/v2/media/${ id }`,
-				method: 'POST',
-				data: { alt_text: 'Quillby' },
-			} ),
-		logo.id
-	);
-	await selectFirst( page, GALLERY );
+	await page
+		.getByRole( 'toolbar', { name: 'Block tools' } )
+		.getByRole( 'button', { name: 'Replace' } )
+		.click();
+	await page.getByRole( 'menuitem', { name: 'Open Media Library' } ).click();
+	await pickMedia( page, second.id );
+	await expect( field ).toHaveValue( 'Icon' );
+	await expect( linkNote ).toHaveCount( 0 );
+	await waitForSizes( page );
+
+	await field.fill( '' );
+	expect( await save( page ) ).toContain( '"hasOwnAlt":true' );
+	expect( await getPrintedAlts( page ) ).toEqual( [ '' ] );
+
+	await page.goBack();
+	await openBlockSettings( page );
 	await selectFirst( page, LOGO );
+	await expect( field ).toHaveValue( '' );
 	await expect(
-		settings.getByText(
-			'Alternative text: Quillby. Change it in the Media Library.'
-		)
+		settings.getByText( 'Leave empty if decorative.' )
 	).toBeVisible();
-
-	await selectNth( page, LOGO, 1 );
+	await page.evaluate( ( name ) => {
+		const { getBlocksByName } =
+			window.wp.data.select( 'core/block-editor' );
+		window.wp.data
+			.dispatch( 'core/block-editor' )
+			.updateBlockAttributes( getBlocksByName( name )[ 0 ], {
+				href: 'https://a.example/',
+			} );
+	}, LOGO );
+	await expect( linkNote ).toBeVisible();
 	await expect(
-		settings.getByText( 'Alternative text: Elsewhere.' )
-	).toBeVisible();
-
-	// The Media Library never had this one, so visitors get the saved text. If
-	// it had been cleared there, they would get none: the text covers both.
-	await selectNth( page, LOGO, 2 );
-	await expect(
-		settings.getByText(
-			'Alternative text saved with this logo: Typed. The Media Library has none.'
-		)
-	).toBeVisible();
+		settings.getByText( 'Leave empty if decorative.' )
+	).toHaveCount( 0 );
+	await save( page );
+	expect( await getPrintedAlts( page ) ).toEqual( [ 'icon-128×128' ] );
 } );
 
 test( 'List View tells logos apart', async ( { page } ) => {

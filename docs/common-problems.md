@@ -42,7 +42,7 @@ It can also happen when your images come from another address, such as a content
 
 ## The text for a logo is wrong
 
-Change it in the [Media Library](alt-text.md).
+Click the logo and change its [alternative text](alt-text.md) in the settings sidebar.
 
 ## The galleries are gone from the site
 

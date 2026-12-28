@@ -46,6 +46,32 @@ function simple_logo_gallery_register_block(): void {
 add_action( 'init', 'simple_logo_gallery_register_block' );
 
 /**
+ * Tell the editor whether an image ever had an alt text in the Media Library.
+ *
+ * The REST API gives an empty one for an image that never had any and for one
+ * where it was cleared. Logos saved before 1.6.0 are printed differently then,
+ * see simple_logo_gallery_get_logo_data().
+ */
+function simple_logo_gallery_register_rest_field(): void {
+	register_rest_field(
+		'attachment',
+		'simple_logo_gallery_has_alt',
+		array(
+			'get_callback' => static function ( array $item ): bool {
+				return metadata_exists( 'post', $item['id'], '_wp_attachment_image_alt' );
+			},
+			'schema'       => array(
+				'description' => __( 'Whether the image has or had an alternative text.', 'simple-logo-gallery' ),
+				'type'        => 'boolean',
+				'context'     => array( 'view', 'edit' ),
+				'readonly'    => true,
+			),
+		)
+	);
+}
+add_action( 'rest_api_init', 'simple_logo_gallery_register_rest_field' );
+
+/**
  * Keep Astra's list styles off the gallery.
  *
  * Astra prints them only for some setups and pages. The stronger selectors
@@ -359,16 +385,17 @@ function simple_logo_gallery_get_logo_data( array $logo ): array {
 	$srcset        = '';
 	$alt           = isset( $logo['alt'] ) && is_string( $logo['alt'] ) ? trim( $logo['alt'] ) : '';
 
-	// Prefer the attachment's current URL and alt text: both can change
-	// after the block is saved.
+	// Prefer the attachment's current URL, which can change after the block is
+	// saved.
 	if ( $attachment_id ) {
 		$url    = wp_get_attachment_image_url( $attachment_id, 'full' );
 		$src    = $url ? $url : $src;
 		$srcset = $metrics ? (string) wp_get_attachment_image_srcset( $attachment_id, 'full' ) : '';
 
-		// An image that never had an alt text in the Media Library, unlike one
-		// where it was cleared, can have one in a gallery that became this block.
-		if ( metadata_exists( 'post', $attachment_id, '_wp_attachment_image_alt' ) ) {
+		// Logos saved before 1.6.0 follow the Media Library. An image that never
+		// had an alt text there, unlike one where it was cleared, can have one in
+		// a gallery that became this block.
+		if ( true !== ( $logo['hasOwnAlt'] ?? false ) && metadata_exists( 'post', $attachment_id, '_wp_attachment_image_alt' ) ) {
 			$alt = trim( (string) get_post_meta( $attachment_id, '_wp_attachment_image_alt', true ) );
 		}
 

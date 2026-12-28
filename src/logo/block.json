@@ -22,6 +22,11 @@
 			"default": "",
 			"role": "content"
 		},
+		"hasOwnAlt": {
+			"type": "boolean",
+			"default": false,
+			"role": "content"
+		},
 		"href": {
 			"type": "string",
 			"role": "content"

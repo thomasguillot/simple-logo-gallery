@@ -319,11 +319,28 @@ export function isMediaOf( item, url ) {
 }
 
 /**
+ * Get the alternative text of a logo. Logos saved before 1.6.0 follow the Media
+ * Library, where a text that was cleared counts as one. PHP does the same in
+ * simple_logo_gallery_get_logo_data().
+ *
+ * @param {Object}           logo Logo attributes.
+ * @param {Object|undefined} item Media Library item of its ID, from the REST API.
+ * @return {string} The text.
+ */
+export function getLogoAlt( logo, item ) {
+	const { alt = '', hasOwnAlt, url } = logo;
+	if ( hasOwnAlt || ! isMediaOf( item, url ) ) {
+		return alt;
+	}
+	return item.alt_text || ( item.simple_logo_gallery_has_alt ? '' : alt );
+}
+
+/**
  * Turn a Media Library item into a logo's attributes. A file that is still
  * uploading only has a temporary address, so it gives no logo.
  *
  * @param {Object} item Media item, in the media modal's or the REST API's shape.
- * @return {{id: number, url: string, alt: string}|null} Attributes, or null.
+ * @return {{id: number, url: string, alt: string, hasOwnAlt: boolean}|null} Attributes, or null.
  */
 export function logoFromMedia( item ) {
 	if ( ! item ) {
@@ -333,7 +350,12 @@ export function logoFromMedia( item ) {
 	if ( ! url || isBlobURL( url ) ) {
 		return null;
 	}
-	return { id: item.id, url, alt: item.alt || item.alt_text || '' };
+	return {
+		id: item.id,
+		url,
+		alt: item.alt || item.alt_text || '',
+		hasOwnAlt: true,
+	};
 }
 
 /**
@@ -350,7 +372,7 @@ function isSameLogo( a, b ) {
 
 /**
  * Bring a logo in the block up to date with its Media Library item. It keeps
- * its link, and its measurement when the file is the same.
+ * its link and text, and its measurement when the file is the same.
  *
  * @param {Object} previous Attributes of the logo in the block.
  * @param {Object} logo     Attributes from the Media Library.
@@ -364,13 +386,13 @@ function updateLogo( previous, logo ) {
 		delete kept.crop;
 		delete kept.dy;
 	}
-	return { ...kept, ...logo, alt: logo.alt || kept.alt || '' };
+	return { ...kept, id: logo.id, url: logo.url };
 }
 
 /**
  * Build the list of logos from a Media Library selection. Logos already in the
- * block keep their link, and their measurement when the file is the same. The
- * Media Library can't return logos without an attachment, so those stay, first.
+ * block keep their link and text, and their measurement when the file is the
+ * same. The Media Library can't return logos without an attachment, so those stay, first.
  *
  * @param {Array|Object}              media      Selected media item or items.
  * @param {Array}                     existing   Attributes of the current logos.

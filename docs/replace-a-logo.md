@@ -9,7 +9,7 @@ This page is for editors.
 1. Click the logo.
 2. Choose **Replace** in its toolbar.
 3. Choose **Upload** and pick a file. Or choose **Open Media Library**, pick the logo and choose **Select**.
-4. The new logo takes the place of the old one and is measured. A link on the logo stays.
+4. The new logo takes the place of the old one and is measured. A link on the logo stays. The [alternative text](alt-text.md) is that of the new image in the Media Library, so check it.
 
 <!-- site: Shot name="replace-a-logo-1" alt="A selected logo with the Replace menu open, showing Open Media Library and Upload." -->
 

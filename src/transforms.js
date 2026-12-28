@@ -11,20 +11,18 @@ import { select } from '@wordpress/data';
 import metadata from './block.json';
 import logoMetadata from './logo/block.json';
 import { getMediaQuery } from './media';
-import { isMediaOf } from './utils';
+import { getLogoAlt } from './utils';
 
 /**
  * Get the Media Library item behind a logo, which the gallery has loaded.
  *
- * @param {number|undefined} id  Attachment ID.
- * @param {string}           url Saved URL.
+ * @param {number|undefined} id Attachment ID.
  * @return {Object|undefined} The item, as the REST API returns it.
  */
-function getMediaItem( id, url ) {
-	const item =
-		id && select( 'core' )?.getEntityRecord( ...getMediaQuery( id ) );
-	return isMediaOf( item, url ) ? item : undefined;
-}
+const getMediaItem = ( id ) =>
+	id
+		? select( 'core' )?.getEntityRecord( ...getMediaQuery( id ) )
+		: undefined;
 
 /**
  * Get the background color of a gallery, which both blocks save alike.
@@ -70,6 +68,7 @@ function createLogoGallery( images, align, attributes = {} ) {
 					...( id && { id } ),
 					url,
 					alt: alt || '',
+					hasOwnAlt: true,
 					...( href && { href } ),
 				} )
 			)
@@ -113,13 +112,13 @@ export default {
 				createBlock(
 					'core/gallery',
 					{ align, ...getBackgroundAttributes( gallery ) },
-					logos.map( ( { attributes: { id, url, alt, href } } ) =>
+					logos.map( ( { attributes: logo } ) =>
 						createBlock( 'core/image', {
-							id,
-							url,
-							alt: getMediaItem( id, url )?.alt_text || alt,
-							...( href && {
-								href,
+							id: logo.id,
+							url: logo.url,
+							alt: getLogoAlt( logo, getMediaItem( logo.id ) ),
+							...( logo.href && {
+								href: logo.href,
 								linkDestination: 'custom',
 								...( linkTarget && {
 									linkTarget,
