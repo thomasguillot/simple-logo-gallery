@@ -119,7 +119,7 @@ const banner = ( scale ) => `
 			<div style="font-weight:900;font-size:${ 32 * scale }px;line-height:1.05;letter-spacing:-0.02em;white-space:nowrap">Simple Logo Gallery</div>
 			<div style="margin-top:${ 12 * scale }px;font-weight:500;font-size:${
 				15 * scale
-			}px;line-height:1.35;opacity:.5;text-wrap:balance">Logos that look balanced next to each other.</div>
+			}px;line-height:1.35;opacity:.5;text-wrap:balance">Logos that all look equally large.</div>
 		</div>
 		<div style="flex:1 1 auto;min-width:0">${ gallery(
 			pick(
