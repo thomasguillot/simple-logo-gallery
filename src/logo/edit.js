@@ -119,7 +119,7 @@ export default function LogoEdit( {
 		}
 	}, [ isSelected ] );
 
-	// A scrolling logo can be dragged once a click has made it stand still.
+	// A scrolling logo can be dragged once a click has put it in rows.
 	const isScrolling = useContext( ScrollingContext );
 	const blockProps = useBlockProps( {
 		className: getItemClass( attributes ),

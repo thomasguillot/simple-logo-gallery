@@ -26,7 +26,7 @@ The real output has no white space between items, because they are inline boxes.
 
 A marquee wraps the list in `__viewport` and `__track`, adds copies of the list with `aria-hidden="true"`, and ends with the pause button: a `label` that holds a checkbox and two icons. It is always printed, also when only the keyboard shows it.
 
-In the editor, a marquee has the same classes and copies. For authors who ask for less motion, it looks like a wrapping one.
+In the editor, a marquee has `is-layout-marquee` and the copies only while it scrolls. While the gallery or one of its logos is selected, and for authors who ask for less motion, it looks like a wrapping one.
 
 ## Classes
 

@@ -6,11 +6,6 @@ import { useDispatch, useSelect } from '@wordpress/data';
 import { useEffect, useRef } from '@wordpress/element';
 
 /**
- * Internal dependencies
- */
-import { endDrag, followDrag, getDragged } from './row';
-
-/**
  * Drop dragged logos where the pointer is, in this gallery or from another one,
  * and files between two logos or on one, which they replace.
  *
@@ -18,13 +13,19 @@ import { endDrag, followDrag, getDragged } from './row';
  * then moves it to the front. With the inserter it would offer empty logos.
  *
  * @param {Object}                                                      props
- * @param {string}                                                      props.clientId Client ID of the gallery.
- * @param {HTMLElement|null}                                            props.area     List of the logos, or the row of a marquee.
- * @param {string}                                                      props.logoName Name of the logo block.
- * @param {(files: File[], index: number, replacedId?: string) => void} props.upload   See useUploads().
- * @param {(hasFiles: boolean) => void}                                 props.onFiles  Called with whether files are over the gallery.
+ * @param {string}                                                      props.clientId   Client ID of the gallery.
+ * @param {HTMLElement|null}                                            props.area       List of the logos, or the row of a marquee.
+ * @param {string}                                                      props.logoName   Name of the logo block.
+ * @param {(files: File[], index: number, replacedId?: string) => void} props.upload     See useUploads().
+ * @param {(isOver: boolean) => void}                                   props.onDragOver Called with whether logos or files are over the gallery.
  */
-export function useLogoDrop( { clientId, area, logoName, upload, onFiles } ) {
+export function useLogoDrop( {
+	clientId,
+	area,
+	logoName,
+	upload,
+	onDragOver: onOver,
+} ) {
 	const latestUpload = useRef( upload );
 	useEffect( () => {
 		latestUpload.current = upload;
@@ -45,7 +46,6 @@ export function useLogoDrop( { clientId, area, logoName, upload, onFiles } ) {
 		if ( ! area ) {
 			return;
 		}
-		const isRow = ! area.matches( 'ul' );
 
 		const getDraggedLogos = () => {
 			const ids = getDraggedBlockClientIds();
@@ -67,40 +67,33 @@ export function useLogoDrop( { clientId, area, logoName, upload, onFiles } ) {
 				);
 			// Hidden logos have no element. WordPress moves the dragged ones along
 			// with the pointer, and puts an empty copy beside them.
-			area.querySelectorAll( '[data-block], [data-logo]' ).forEach(
-				( element ) => {
-					if ( ! element.getClientRects().length ) {
-						return;
-					}
-					const box = element.getBoundingClientRect();
-					const movedX =
-						( parseFloat( element.style.left ) || 0 ) +
-						( element.classList.contains( 'is-dragging' )
-							? getDragged( element.parentNode )
-							: 0 );
-					const movedY = parseFloat( element.style.top ) || 0;
-					const left = box.left - movedX;
-					const right = box.right - movedX;
-					const distance = Math.hypot(
-						Math.max( left - clientX, 0, clientX - right ),
-						Math.max(
-							box.top - movedY - clientY,
-							0,
-							clientY - box.bottom + movedY
-						)
-					);
-					if ( distance < nearest ) {
-						nearest = distance;
-						const isRightHalf = clientX > ( left + right ) / 2;
-						const isAfter = isRightHalf === ( direction !== 'rtl' );
-						const { block, logo } = element.dataset;
-						index =
-							getBlockIndex( logo ?? block ) +
-							( isAfter ? 1 : 0 );
-						item = element;
-					}
+			area.querySelectorAll( '[data-block]' ).forEach( ( element ) => {
+				if ( ! element.getClientRects().length ) {
+					return;
 				}
-			);
+				const box = element.getBoundingClientRect();
+				const movedX = parseFloat( element.style.left ) || 0;
+				const movedY = parseFloat( element.style.top ) || 0;
+				const left = box.left - movedX;
+				const right = box.right - movedX;
+				const distance = Math.hypot(
+					Math.max( left - clientX, 0, clientX - right ),
+					Math.max(
+						box.top - movedY - clientY,
+						0,
+						clientY - box.bottom + movedY
+					)
+				);
+				if ( distance < nearest ) {
+					nearest = distance;
+					const isRightHalf = clientX > ( left + right ) / 2;
+					const isAfter = isRightHalf === ( direction !== 'rtl' );
+					index =
+						getBlockIndex( element.dataset.block ) +
+						( isAfter ? 1 : 0 );
+					item = element;
+				}
+			} );
 			return { index, item, isOnLogo: nearest === 0 };
 		};
 
@@ -111,11 +104,10 @@ export function useLogoDrop( { clientId, area, logoName, upload, onFiles } ) {
 
 		const getFilePlace = ( event ) => {
 			const { index, item, isOnLogo } = getDropPlace( event );
-			const id = item?.dataset.logo ?? item?.dataset.block;
+			const id = item?.dataset.block;
 			const isReplacing =
 				isOnLogo && getBlockEditingMode( id ) !== 'disabled';
 			return {
-				item,
 				index: isReplacing ? getBlockIndex( id ) : index,
 				replacedId: isReplacing ? id : undefined,
 				isAllowed:
@@ -126,12 +118,8 @@ export function useLogoDrop( { clientId, area, logoName, upload, onFiles } ) {
 		const onFilesOver = ( event ) => {
 			// Keeps the drop zone of WordPress from pointing at another place.
 			event.preventDefault();
-			onFiles( true );
-			const { index, item, replacedId, isAllowed } =
-				getFilePlace( event );
-			if ( isRow && item ) {
-				followDrag( area, item, event.clientX );
-			}
+			onOver( true );
+			const { index, replacedId, isAllowed } = getFilePlace( event );
 			if ( isAllowed ) {
 				showInsertionPoint( clientId, index, {
 					operation: replacedId ? 'replace' : 'insert',
@@ -163,12 +151,8 @@ export function useLogoDrop( { clientId, area, logoName, upload, onFiles } ) {
 				return;
 			}
 			if ( getDraggedLogos().length ) {
-				const { index, item } = getDropPlace( event );
-				if ( isRow && item ) {
-					// The copies are outside of the drop zone of WordPress.
-					event.preventDefault();
-					followDrag( area, item, event.clientX );
-				}
+				onOver( true );
+				const { index } = getDropPlace( event );
 				showInsertionPoint( clientId, index, { operation: 'insert' } );
 			}
 		};
@@ -205,18 +189,10 @@ export function useLogoDrop( { clientId, area, logoName, upload, onFiles } ) {
 			);
 		};
 
-		const onDragEnd = () => {
-			onFiles( false );
-			if ( isRow ) {
-				endDrag( area );
-			}
-		};
-		// No event says that a drag of files has ended somewhere else.
+		const onDragEnd = () => onOver( false );
+		// No event says that a drag has ended somewhere else.
 		const onDragLeave = ( event ) => {
-			if (
-				isFileDrag( event ) &&
-				! area.contains( event.relatedTarget )
-			) {
+			if ( ! area.contains( event.relatedTarget ) ) {
 				hideInsertionPoint();
 				onDragEnd();
 			}
@@ -247,7 +223,7 @@ export function useLogoDrop( { clientId, area, logoName, upload, onFiles } ) {
 		hideInsertionPoint,
 		logoName,
 		moveBlocksToPosition,
-		onFiles,
+		onOver,
 		showInsertionPoint,
 	] );
 }

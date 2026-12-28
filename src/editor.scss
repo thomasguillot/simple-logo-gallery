@@ -15,30 +15,8 @@
 	margin: 0;
 }
 
-@property --slg-fade {
-	syntax: "<length>";
-	inherits: true;
-	initial-value: 0;
-}
-
-.wp-block-simple-logo-gallery-logo-gallery.is-layout-marquee {
-
-	.wp-block-simple-logo-gallery__viewport {
-		touch-action: pan-y;
-		transition: --slg-fade 0.2s;
-	}
-
-	.block-editor-block-list__layout {
-		pointer-events: none;
-	}
-
-	.is-block-hidden {
-		position: absolute;
-	}
-
-	.is-dragging {
-		translate: var(--slg-dragged, 0) calc(var(--slg-dy, 0) * -100%);
-	}
+.wp-block-simple-logo-gallery-logo-gallery.is-layout-marquee .block-editor-block-list__layout {
+	pointer-events: none;
 }
 
 .wp-block-simple-logo-gallery-logo-gallery:has(> .wp-block-simple-logo-gallery__pause) {

@@ -96,7 +96,7 @@ Yes. Select a logo and use the link button in its toolbar. The gallery's setting
 
 = 1.6.0 =
 
-* A marquee scrolls in the editor too, as on your site. It stands still where it is while you edit it, and you can scroll it by hand to reach every logo
+* A marquee scrolls in the editor too, as on your site. While you select the gallery or one of its logos, you see all of them in rows
 * Give the gallery a background color. The pause button of a marquee is then black or white, whichever is easier to see
 * Give a logo a duotone of its own, for example to correct its color. It takes the place of the one of the gallery
 * Edit the alt text of a logo in the sidebar, as for an image in the core Gallery block. New logos copy it from the Media Library. Logos you already have keep following the Media Library until you change their text

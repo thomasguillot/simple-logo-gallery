@@ -44,8 +44,7 @@ import {
 	DuotoneContext,
 	MarqueeCopies,
 	ScrollingContext,
-	useReducedMotion,
-	useStillRow,
+	useIsScrolling,
 } from './marquee';
 import { measureLogos } from './measure';
 import { MediaContext, getMediaListQuery, loadMedia } from './media';
@@ -64,6 +63,7 @@ import {
 	getWrapperStyle,
 	isFromPixels,
 	isMediaOf,
+	isPublished,
 	logosFromMedia,
 } from './utils';
 
@@ -89,7 +89,7 @@ const LAYOUT_HELP = {
 		'simple-logo-gallery'
 	),
 	marquee: __(
-		'Logos scroll in a loop. It stands still while you edit it.',
+		'Logos scroll in a loop. You edit them in rows.',
 		'simple-logo-gallery'
 	),
 };
@@ -134,9 +134,16 @@ export default function Edit( {
 		( select ) => select( blockEditorStore ).getBlocks( clientId ),
 		[ clientId ]
 	);
-	const isReduced = useReducedMotion();
-	const isInLine = isMarquee && logoBlocks.length > 0 && ! isReduced;
-	const marqueeStyle = isInLine
+	const [ isDragOver, setIsDragOver ] = useState( false );
+	const isScrolling = useIsScrolling( {
+		canScroll:
+			isMarquee &&
+			logoBlocks.some( ( block ) => isPublished( block.attributes ) ),
+		clientId,
+		element: viewport,
+		isDragOver,
+	} );
+	const marqueeStyle = isScrolling
 		? getMarqueeStyle(
 				attributes,
 				logoBlocks.map( ( block ) => block.attributes )
@@ -152,22 +159,13 @@ export default function Edit( {
 			),
 		[]
 	);
-	const [ hasFiles, setHasFiles ] = useState( false );
-	const isStill = useStillRow(
-		isInLine ? viewport : null,
-		clientId,
-		LOGO_BLOCK,
-		[ ...Object.values( marqueeStyle ), marqueeReverse ].join(),
-		hasFiles
-	);
-	const isScrolling = isInLine && ! isStill;
 	const { upload, onError, isUploading } = useUploads( clientId, LOGO_BLOCK );
 	useLogoDrop( {
 		clientId,
-		area: isInLine ? viewport : list,
+		area: isMarquee ? viewport : list,
 		logoName: LOGO_BLOCK,
 		upload,
-		onFiles: setHasFiles,
+		onDragOver: setIsDragOver,
 	} );
 	const { getBlocks } = useSelect( blockEditorStore );
 	const { createErrorNotice, createSuccessNotice } =
@@ -277,14 +275,14 @@ export default function Edit( {
 	if ( layout === 'row' ) {
 		classes.push( 'is-single-row' );
 	}
-	if ( isInLine ) {
+	if ( isScrolling ) {
 		classes.push( 'is-layout-marquee' );
 		if ( marqueeReverse ) {
 			classes.push( 'is-marquee-reverse' );
 		}
 	}
 	// A press that moves a little would drag the block instead of selecting it.
-	// What scrolls can be dragged once a click has made it stand still.
+	// What scrolls can be dragged once a click has put it in rows.
 	const blockProps = useBlockProps( {
 		...( isScrolling && { draggable: false } ),
 		className: classes.join( ' ' ),
@@ -696,21 +694,14 @@ export default function Edit( {
 								className="wp-block-simple-logo-gallery__track"
 								// Previews are small and can show many galleries at
 								// once, and a mouse cannot pause them.
-								style={ {
-									animationName: isPreview
-										? 'none'
-										: undefined,
-									animationPlayState: isStill
-										? 'paused'
-										: undefined,
-								} }
+								style={ isPreview ? { animation: 'none' } : {} }
 							>
 								<ScrollingContext.Provider
 									value={ isScrolling }
 								>
 									<ul { ...innerBlocksProps } />
 								</ScrollingContext.Provider>
-								{ isInLine && (
+								{ isScrolling && (
 									<MarqueeCopies
 										logoBlocks={ logoBlocks }
 										list={ list }
