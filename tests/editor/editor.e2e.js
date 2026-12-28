@@ -781,6 +781,36 @@ test( 'a logo is added after the selected one from its toolbar', async ( {
 	await expect( button ).toHaveCount( 0 );
 } );
 
+test( 'several selected logos cannot be replaced or linked', async ( {
+	page,
+} ) => {
+	const logo = { ...( await upload( page, wide ) ), w: 3, h: 1 };
+	await openPost(
+		page,
+		block( GALLERY, {}, block( LOGO, logo ) + block( LOGO, logo ) )
+	);
+	const toolbar = page.getByRole( 'toolbar', { name: 'Block tools' } );
+	const getButtons = () =>
+		toolbar
+			.getByRole( 'button', { name: /^(Add logo|Link|Replace)$/ } )
+			.count();
+	await selectFirst( page, LOGO );
+	await expect.poll( getButtons ).toBe( 3 );
+
+	await page.evaluate( ( name ) => {
+		const ids = window.wp.data
+			.select( 'core/block-editor' )
+			.getBlocksByName( name );
+		window.wp.data
+			.dispatch( 'core/block-editor' )
+			.multiSelect( ids[ 0 ], ids[ 1 ] );
+	}, LOGO );
+	await expect(
+		toolbar.getByRole( 'button', { name: 'Options' } )
+	).toBeVisible();
+	await expect.poll( getButtons ).toBe( 0 );
+} );
+
 test( 'List View tells logos apart', async ( { page } ) => {
 	const logo = { ...( await upload( page, wide ) ), w: 3, h: 1 };
 	await openPost(

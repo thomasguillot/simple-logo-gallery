@@ -129,45 +129,52 @@ export default function LogoEdit( {
 	return (
 		<>
 			{ isSelected && (
-				<AddLogoButton clientId={ clientId } name={ name } />
+				<>
+					<AddLogoButton clientId={ clientId } name={ name } />
+					<BlockControls group="block">
+						<ToolbarGroup>
+							<ToolbarButton
+								ref={ setLinkAnchor }
+								icon={ linkIcon }
+								label={
+									href
+										? __(
+												'Edit link',
+												'simple-logo-gallery'
+											)
+										: __( 'Link', 'simple-logo-gallery' )
+								}
+								isActive={ !! href }
+								aria-expanded={ isEditingLink }
+								onClick={ () =>
+									setIsEditingLink( ( open ) => ! open )
+								}
+							/>
+						</ToolbarGroup>
+					</BlockControls>
+					<BlockControls group="other">
+						<MediaReplaceFlow
+							mediaId={ id }
+							mediaURL={ url }
+							allowedTypes={ [ 'image' ] }
+							accept="image/*"
+							onSelect={ ( media ) => {
+								const next = logoFromMedia( media );
+								if ( next ) {
+									// A different file needs measuring again.
+									setAttributes( {
+										...next,
+										w: undefined,
+										h: undefined,
+										crop: undefined,
+										dy: undefined,
+									} );
+								}
+							} }
+						/>
+					</BlockControls>
+				</>
 			) }
-			<BlockControls group="block">
-				<ToolbarGroup>
-					<ToolbarButton
-						ref={ setLinkAnchor }
-						icon={ linkIcon }
-						label={
-							href
-								? __( 'Edit link', 'simple-logo-gallery' )
-								: __( 'Link', 'simple-logo-gallery' )
-						}
-						isActive={ !! href }
-						aria-expanded={ isEditingLink }
-						onClick={ () => setIsEditingLink( ( open ) => ! open ) }
-					/>
-				</ToolbarGroup>
-			</BlockControls>
-			<BlockControls group="other">
-				<MediaReplaceFlow
-					mediaId={ id }
-					mediaURL={ url }
-					allowedTypes={ [ 'image' ] }
-					accept="image/*"
-					onSelect={ ( media ) => {
-						const next = logoFromMedia( media );
-						if ( next ) {
-							// A different file needs measuring again.
-							setAttributes( {
-								...next,
-								w: undefined,
-								h: undefined,
-								crop: undefined,
-								dy: undefined,
-							} );
-						}
-					} }
-				/>
-			</BlockControls>
 			{ isSelected && isAltKnown && (
 				<InspectorControls group="content">
 					<AltTextControl
