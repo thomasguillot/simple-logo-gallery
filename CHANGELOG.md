@@ -1,5 +1,45 @@
 # Changelog
 
+## [1.6.0](https://github.com/thomasguillot/simple-logo-gallery/compare/1.5.1...1.6.0) (2026-12-28)
+
+### Features
+
+* add a logo after the selected one from its toolbar ([5d7c824](https://github.com/thomasguillot/simple-logo-gallery/commit/5d7c824ff4282d240c7c3a6df97d0d44e60e6508))
+* add a logo with the plus beside the icon of the gallery ([51c3bfa](https://github.com/thomasguillot/simple-logo-gallery/commit/51c3bfad938eb727414579eade72314664a106cb))
+* add logos from a menu with the library and an upload ([ee882a3](https://github.com/thomasguillot/simple-logo-gallery/commit/ee882a38a90f244048cdfd2e302105f2826153a0))
+* choose the layout of the gallery from a list ([da1b71a](https://github.com/thomasguillot/simple-logo-gallery/commit/da1b71a874724d64d95177e00a242d48bd94ba37))
+* correct the size of a logo by itself when its file has changed ([3752c35](https://github.com/thomasguillot/simple-logo-gallery/commit/3752c355faf3c0ef742c317f1b5a6e593edbfda7))
+* drop files between logos or on one to replace it ([01d3645](https://github.com/thomasguillot/simple-logo-gallery/commit/01d364567c8b1640ce94065345bfe77ddb170567))
+* edit the alternative text of a logo in the sidebar ([81299c8](https://github.com/thomasguillot/simple-logo-gallery/commit/81299c8c798b5c782b06f639b30ee5d26b7f1584))
+* edit the logos of a marquee in rows, and scroll again at once ([b2b34b4](https://github.com/thomasguillot/simple-logo-gallery/commit/b2b34b421feffa4f9174d0aca7a2f4de21c5f399))
+* give a logo a duotone of its own ([de25b44](https://github.com/thomasguillot/simple-logo-gallery/commit/de25b448de2a5ecfa851dce2a7bb225ea5c0c467))
+* give a logo the link icon of an image ([2775169](https://github.com/thomasguillot/simple-logo-gallery/commit/2775169b286d5c8354f4ca95c9bf1bdc29c36db8))
+* give the gallery a background color ([ce564d8](https://github.com/thomasguillot/simple-logo-gallery/commit/ce564d8f1645b19fe4ca5a745cbbb3f9ce551f32))
+* keep a marquee in one line while you edit it ([07c0b16](https://github.com/thomasguillot/simple-logo-gallery/commit/07c0b16d64c88c6071bd4cc7693a740725aeda20))
+* keep the pause button of a marquee off the edge of the screen ([0d5c27a](https://github.com/thomasguillot/simple-logo-gallery/commit/0d5c27ae4121bb8254887f6336a894f7f05427b7))
+* list the logos in the sidebar of the gallery ([33ad7f0](https://github.com/thomasguillot/simple-logo-gallery/commit/33ad7f0ecd255b1eecea1087f07c786175136cdd))
+* move Measure logos again into the settings of the gallery ([84ad770](https://github.com/thomasguillot/simple-logo-gallery/commit/84ad770fd0de0cb0d85c168835386218e0ac88e7))
+* move the spacing to the dimensions of the gallery ([b65ef91](https://github.com/thomasguillot/simple-logo-gallery/commit/b65ef91290a7b4ac13171ba6a7b2bb194270bd33))
+* open the link of a single logo in a new tab ([38e75be](https://github.com/thomasguillot/simple-logo-gallery/commit/38e75be204472d4efba92bf742db1ce3ca91ad41))
+* scroll the marquee in the editor until you select it ([e98928d](https://github.com/thomasguillot/simple-logo-gallery/commit/e98928da73076396815394e0721e97778fed2164))
+* select the first new logo after adding ([abc49cc](https://github.com/thomasguillot/simple-logo-gallery/commit/abc49cc9adedb9001eae690745d4a7d1ba52024a))
+* show logos at once while they upload ([52b9357](https://github.com/thomasguillot/simple-logo-gallery/commit/52b935763e7bf4e18fe57f46eda5d8813f3c1f6c))
+* show logos in the preview of the block ([c878f2f](https://github.com/thomasguillot/simple-logo-gallery/commit/c878f2fc7b6f6df5bd39a041048f304c3d57196b))
+
+### Bug Fixes
+
+* add no logos to a gallery with a locked layout ([b082305](https://github.com/thomasguillot/simple-logo-gallery/commit/b082305c54f9e3bae1729c1b34ae8f8c98c2e0e4))
+* change the size of a logo only when its file has surely changed ([0e5e5ff](https://github.com/thomasguillot/simple-logo-gallery/commit/0e5e5ffc21a532d30b098c3bcec7d3b55df44af4))
+* drop a dragged logo where you let it go ([7d0f695](https://github.com/thomasguillot/simple-logo-gallery/commit/7d0f6950919e6721556fc282b46473ff81143f25))
+* hide Replace and Link while several logos are selected ([e07c5e7](https://github.com/thomasguillot/simple-logo-gallery/commit/e07c5e76ac4cf23598602bccb54192069a715d3f))
+* hide the pause button of a marquee while you edit it ([04e66d7](https://github.com/thomasguillot/simple-logo-gallery/commit/04e66d794de3626f11d683ef8e5c1ef79ee44adc))
+* keep other blocks that stand between the logos ([a25ea63](https://github.com/thomasguillot/simple-logo-gallery/commit/a25ea63def08f30fd7cd488cecce57278c5ba9b6))
+* lay out the gallery from right to left in the editor too ([b263780](https://github.com/thomasguillot/simple-logo-gallery/commit/b2637807b9051933ea6158efd82556f1d4ea3a61))
+* replace only the logo you chose when an upload is done ([5dee9eb](https://github.com/thomasguillot/simple-logo-gallery/commit/5dee9eb47630d5e868b9b54b3b46f2460b99dfc0))
+* save every uploaded logo, and no empty ones ([185b041](https://github.com/thomasguillot/simple-logo-gallery/commit/185b041eb24ebf0655e96984628da73aae39da76))
+* say in plain words what the block does ([12fb743](https://github.com/thomasguillot/simple-logo-gallery/commit/12fb743079b9df380146e55aab4ef6398b2a38cb))
+* size a logo in a synced pattern as on the page ([4df3d6e](https://github.com/thomasguillot/simple-logo-gallery/commit/4df3d6ee230c545fe33fadc9e79a4343937baff4))
+
 ## [1.5.1](https://github.com/thomasguillot/simple-logo-gallery/compare/1.5.0...1.5.1) (2026-12-27)
 
 ### Bug Fixes
