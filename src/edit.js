@@ -21,17 +21,12 @@ import {
 	Icon,
 	PanelBody,
 	RangeControl,
+	SelectControl,
 	Spinner,
 	ToggleControl,
 	ToolbarButton,
 	ToolbarGroup,
 	useBaseControlProps,
-	// Core's own blocks use these two for a choice between a few layouts;
-	// there is no stable equivalent yet.
-	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
-	__experimentalToggleGroupControl as ToggleGroupControl,
-	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
-	__experimentalToggleGroupControlOption as ToggleGroupControlOption,
 } from '@wordpress/components';
 import { useDispatch, useRegistry, useSelect } from '@wordpress/data';
 import { useEffect, useMemo, useState } from '@wordpress/element';
@@ -71,6 +66,12 @@ import {
 
 const LOGO_BLOCK = 'simple-logo-gallery/logo';
 const ALLOWED_BLOCKS = [ LOGO_BLOCK ];
+
+const LAYOUTS = [
+	{ value: 'wrap', label: __( 'Wrap', 'simple-logo-gallery' ) },
+	{ value: 'row', label: __( 'One row', 'simple-logo-gallery' ) },
+	{ value: 'marquee', label: __( 'Marquee', 'simple-logo-gallery' ) },
+];
 
 const LAYOUT_HELP = {
 	wrap: __(
@@ -523,33 +524,20 @@ export default function Edit( {
 			</BlockControls>
 			<InspectorControls>
 				<PanelBody title={ __( 'Settings', 'simple-logo-gallery' ) }>
-					<ToggleGroupControl
+					<SelectControl
 						label={ __( 'Layout', 'simple-logo-gallery' ) }
 						help={ LAYOUT_HELP[ layout ] }
 						value={ layout }
+						options={ LAYOUTS }
 						onChange={ ( value ) =>
 							setAttributes( {
 								layout: value,
 								singleRow: value === 'row',
 							} )
 						}
-						isBlock
 						__next40pxDefaultSize
 						__nextHasNoMarginBottom
-					>
-						<ToggleGroupControlOption
-							value="wrap"
-							label={ __( 'Wrap', 'simple-logo-gallery' ) }
-						/>
-						<ToggleGroupControlOption
-							value="row"
-							label={ __( 'One row', 'simple-logo-gallery' ) }
-						/>
-						<ToggleGroupControlOption
-							value="marquee"
-							label={ __( 'Marquee', 'simple-logo-gallery' ) }
-						/>
-					</ToggleGroupControl>
+					/>
 					{ layout === 'marquee' && (
 						<>
 							<RangeControl

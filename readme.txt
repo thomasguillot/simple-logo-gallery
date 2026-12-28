@@ -100,6 +100,7 @@ Yes. Select a logo and use the link button in its toolbar. The gallery's setting
 * Give the gallery a background color. The pause button of a marquee is then black or white, whichever is easier to see
 * Edit the alt text of a logo in the sidebar, as for an image in the core Gallery block. New logos copy it from the Media Library. Logos you already have keep following the Media Library until you change their text
 * Add a logo after the one you select, with the plus in its toolbar
+* Choose the layout from a list
 * Find the same link icon as on an image
 * Keep Link and Replace out of the way while several logos are selected. Before, Replace put one logo in place of all of them
 * Drop a dragged logo where you let it go. Before, it jumped to the front of the gallery

@@ -152,6 +152,20 @@ const openBlockSettings = ( page ) =>
 			.enableComplementaryArea( 'core', 'edit-post/block' )
 	);
 
+/**
+ * Show the settings of the selected gallery, which are behind its list of logos.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string}                          name Settings or Styles.
+ */
+async function openGallerySettings( page, name = 'Settings' ) {
+	await openBlockSettings( page );
+	await page
+		.getByRole( 'region', { name: 'Editor settings' } )
+		.getByRole( 'tab', { name, exact: true } )
+		.click();
+}
+
 const waitForSizes = ( page ) =>
 	expect
 		.poll( async () => {
@@ -809,6 +823,30 @@ test( 'several selected logos cannot be replaced or linked', async ( {
 		toolbar.getByRole( 'button', { name: 'Options' } )
 	).toBeVisible();
 	await expect.poll( getButtons ).toBe( 0 );
+} );
+
+test( 'the layout is chosen from a list', async ( { page } ) => {
+	const logo = { ...( await upload( page, wide ) ), w: 3, h: 1 };
+	await openPost(
+		page,
+		block( GALLERY, { singleRow: true }, block( LOGO, logo ) )
+	);
+	await selectFirst( page, GALLERY );
+	await openGallerySettings( page );
+	const layout = page.getByRole( 'combobox', { name: 'Layout' } );
+	await expect( layout ).toHaveValue( 'row' );
+	await expect( layout.getByRole( 'option' ) ).toHaveText( [
+		'Wrap',
+		'One row',
+		'Marquee',
+	] );
+	expect( await isDirty( page ) ).toBe( false );
+
+	await layout.selectOption( 'Marquee' );
+	await expect( page.getByText( 'Logos scroll in a loop.' ) ).toBeVisible();
+	expect( await save( page ) ).toContain(
+		'logo-gallery {"layout":"marquee"}'
+	);
 } );
 
 test( 'List View tells logos apart', async ( { page } ) => {
