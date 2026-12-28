@@ -80,7 +80,7 @@ The start says "WordPress latest", but the blueprint picks 7.2.
 - **Versions.** WordPress 7.0 and PHP 8.3 are the lowest. CI tests 7.0 and 7.2. The demo needs 7.2, because its theme does.
 - **No JavaScript on the page.** Visitors get HTML and one small stylesheet, on pages with the block only. The marquee and its pause button are CSS. JavaScript is for the editor.
 - **One markup.** The editor, PHP, `site/` and `bin/make-wporg-assets.js` print the same HTML, and no test compares them. Change all of them. The [README](README.md#development) lists the places.
-- **One size.** The editor and PHP size a logo alike. `tests/fixtures/sizing.json` tests both.
+- **One size.** The editor and PHP size a logo and time a marquee alike. `tests/fixtures/sizing.json` tests both.
 - **Any theme.** Look at a change in Ipsum and in a classic theme, on a phone, from right to left, and at a screen scale of 1 and of 2.
 - **Accessibility.** WCAG 2.2 AA. The logos are a list. A logo without a text and a link is skipped by screen readers. Copies in a marquee are hidden from them and from the keyboard. Nothing moves for people who ask for less motion.
 - **Security.** Escape what PHP prints. Bring a number to its nearest limit. The attributes of a block can hold anything.

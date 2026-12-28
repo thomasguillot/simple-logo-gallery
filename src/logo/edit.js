@@ -15,24 +15,17 @@ import {
 	ToolbarGroup,
 } from '@wordpress/components';
 import { useRegistry, useSelect } from '@wordpress/data';
-import { useEffect, useState } from '@wordpress/element';
+import { useContext, useEffect, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 
 /**
  * Internal dependencies
  */
 import { getMediaQuery } from '../media';
-import {
-	getImageStyle,
-	getItemStyle,
-	hasCrop,
-	isMeasured,
-	isMediaOf,
-	logoFromMedia,
-} from '../utils';
+import { ScrollingContext } from '../marquee';
+import { getItemClass, getItemStyle, isMediaOf, logoFromMedia } from '../utils';
+import { LogoPicture } from './picture';
 import { useMeasurement } from './use-measurement';
-
-const BLOCK = 'wp-block-simple-logo-gallery';
 
 /**
  * Say which alt text visitors get, and where to change it.
@@ -151,10 +144,12 @@ export default function LogoEdit( {
 		}
 	}, [ isSelected ] );
 
-	const measured = isMeasured( attributes );
+	// A scrolling logo can be dragged once a click has made it stand still.
+	const isScrolling = useContext( ScrollingContext );
 	const blockProps = useBlockProps( {
-		className: `${ BLOCK }__item${ measured ? '' : ' is-unmeasured' }`,
+		className: getItemClass( attributes ),
 		style: getItemStyle( attributes ),
+		...( isScrolling && { draggable: false } ),
 	} );
 
 	return (
@@ -223,19 +218,7 @@ export default function LogoEdit( {
 				</Popover>
 			) }
 			<li { ...blockProps }>
-				<span
-					className={ `${ BLOCK }__logo${
-						hasCrop( attributes ) ? ' is-cropped' : ''
-					}` }
-				>
-					<img
-						className={ `${ BLOCK }__image` }
-						src={ url }
-						alt={ alt || '' }
-						style={ getImageStyle( attributes ) }
-						draggable={ false }
-					/>
-				</span>
+				<LogoPicture logo={ attributes } alt={ alt } />
 			</li>
 		</>
 	);

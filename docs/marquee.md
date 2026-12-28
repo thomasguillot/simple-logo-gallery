@@ -7,12 +7,17 @@ This page is for site owners and editors.
 ## Turn it on
 
 1. Click the gallery and open the settings sidebar.
-2. Under **Layout**, choose **Marquee**. In the editor the logos stay still, so that you can click them.
+2. Under **Layout**, choose **Marquee**.
 3. Set **Speed**, about this many pixels per second, from 10 to 200. It starts at 40.
 4. Turn on **Reverse direction** to move the logos to the right instead of the left.
-5. Save, and open the page. The logos scroll, and fade out at both ends.
+5. Click another block. The logos scroll as on your site, and fade out at both ends.
+6. Save the page.
 
 <!-- site: Shot name="marquee-1" alt="The settings of a marquee in the sidebar: Layout set to Marquee, the Speed slider, Reverse direction and Show pause button." -->
+
+While the gallery or one of its logos is selected, the logos stand still in rows, so that you can move, replace and link them. Click a scrolling logo to select it.
+
+The pause button does nothing in the editor. Small previews of patterns and pages show the marquee standing still.
 
 A few logos repeat to fill the loop. In a very wide gallery with only a few logos, the space between them can be larger than **Spacing**.
 
@@ -38,4 +43,4 @@ The logos also stop:
 
 ## Visitors who ask for less motion
 
-Some people set their device to reduce motion. They see the logos in wrapping rows, standing still, with no button. Feed readers get wrapping rows too.
+Some people set their device to reduce motion. They see the logos in wrapping rows, standing still, with no button. If your own device is set that way, the logos stand still in the editor too. Feed readers get wrapping rows too.

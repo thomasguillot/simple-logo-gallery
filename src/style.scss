@@ -294,7 +294,7 @@
 			mask-image: linear-gradient(to right, transparent, #000 min(var(--slg-fade), (100% - var(--slg-end)) / 2), #000 calc(100% - var(--slg-end) - min(var(--slg-fade), (100% - var(--slg-end)) / 2)), transparent calc(100% - var(--slg-end)));
 			mask-clip: no-clip;
 
-			&:has(:focus-visible) {
+			&:has(.wp-block-simple-logo-gallery__link:focus-visible) {
 				overflow: auto hidden;
 				margin: calc(var(--slg-current-size) / -4 - 8px) -8px;
 				padding: calc(var(--slg-current-size) / 4 + 8px) 8px;

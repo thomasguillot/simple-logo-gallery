@@ -14,6 +14,7 @@ import {
 	getLayout,
 	getItemStyle,
 	getLogoLabel,
+	getMarqueeStyle,
 	getWrapperStyle,
 	hasCrop,
 	isFromPixels,
@@ -168,6 +169,19 @@ describe( 'styles', () => {
 		'sizes a gallery with $name',
 		( { attributes, style } ) => {
 			expect( toCSS( getWrapperStyle( attributes ) ) ).toBe( style );
+		}
+	);
+
+	it.each( sizing.marquees )(
+		'times a marquee with $name',
+		( { logos, attributes, style } ) => {
+			const withUrl = logos.map( ( logo ) => ( {
+				url: 'a.png',
+				...logo,
+			} ) );
+			expect( toCSS( getMarqueeStyle( attributes, withUrl ) ) ).toBe(
+				style
+			);
 		}
 	);
 } );

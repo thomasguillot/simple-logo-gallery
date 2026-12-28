@@ -41,6 +41,7 @@ import { store as noticesStore } from '@wordpress/notices';
  * Internal dependencies
  */
 import icon from './icon';
+import { MarqueeCopies, ScrollingContext, useIsScrolling } from './marquee';
 import { measureLogos } from './measure';
 import { getMediaListQuery, loadMedia } from './media';
 import { useAutomaticChange } from './use-automatic-change';
@@ -52,6 +53,7 @@ import {
 	addUploadedLogos,
 	clampNumber,
 	getLayout,
+	getMarqueeStyle,
 	getWrapperStyle,
 	isFromPixels,
 	isMediaOf,
@@ -71,7 +73,7 @@ const LAYOUT_HELP = {
 		'simple-logo-gallery'
 	),
 	marquee: __(
-		'Logos scroll in a loop on the site. They stay still here so you can edit them.',
+		'Logos scroll in a loop. They stand still while you edit them.',
 		'simple-logo-gallery'
 	),
 };
@@ -97,11 +99,24 @@ export default function Edit( {
 		linkTarget = '',
 	} = attributes;
 	const layout = getLayout( attributes );
-	const hasPauseButton = layout === 'marquee' && marqueePauseButton;
+	const isMarquee = layout === 'marquee';
+	const hasPauseButton = isMarquee && marqueePauseButton;
+	const [ wrapper, setWrapper ] = useState( null );
+	const [ list, setList ] = useState( null );
+	const isPreview = useSelect(
+		( select ) => !! select( blockEditorStore ).getSettings().isPreviewMode,
+		[]
+	);
 
 	const logoBlocks = useSelect(
 		( select ) => select( blockEditorStore ).getBlocks( clientId ),
 		[ clientId ]
+	);
+	const isScrolling = useIsScrolling(
+		isMarquee && logoBlocks.length > 0,
+		clientId,
+		wrapper,
+		LOGO_BLOCK
 	);
 	const { getBlocks, getSettings } = useSelect( blockEditorStore );
 	const { createErrorNotice, createSuccessNotice } =
@@ -189,21 +204,36 @@ export default function Edit( {
 	const hasLogos = logoBlocks.length > 0 || hasLegacyLogos;
 	const hasLinks = logoBlocks.some( ( block ) => block.attributes.href );
 
-	// The marquee only runs on the site. Here its logos stay still, in the
-	// wrapping layout, so each one can be selected and edited.
 	const classes = [ `is-justified-${ justification }` ];
 	if ( layout === 'row' ) {
 		classes.push( 'is-single-row' );
 	}
+	const marqueeStyle = isScrolling
+		? getMarqueeStyle(
+				attributes,
+				logoBlocks.map( ( block ) => block.attributes )
+			)
+		: {};
+	if ( isScrolling ) {
+		classes.push( 'is-layout-marquee' );
+		if ( marqueeReverse ) {
+			classes.push( 'is-marquee-reverse' );
+		}
+	}
+	// A press that moves a little would drag the block instead of selecting it.
+	// What scrolls can be dragged once a click has made it stand still.
 	const blockProps = useBlockProps( {
+		...( isScrolling && { draggable: false } ),
+		ref: setWrapper,
 		className: classes.join( ' ' ),
 		style: {
 			...getWrapperStyle( attributes ),
 			'--slg-count': logoBlocks.length,
+			...marqueeStyle,
 		},
 	} );
 	const innerBlocksProps = useInnerBlocksProps(
-		{ className: 'wp-block-simple-logo-gallery__list' },
+		{ ref: setList, className: 'wp-block-simple-logo-gallery__list' },
 		{
 			allowedBlocks: ALLOWED_BLOCKS,
 			orientation: 'horizontal',
@@ -640,7 +670,31 @@ export default function Edit( {
 				</PanelBody>
 			</InspectorControls>
 			<div { ...blockProps }>
-				<ul { ...innerBlocksProps } />
+				{ isMarquee ? (
+					<div className="wp-block-simple-logo-gallery__viewport">
+						<div
+							className="wp-block-simple-logo-gallery__track"
+							// Previews are small and can show many galleries at
+							// once, and a mouse cannot pause them.
+							style={ isPreview ? { animation: 'none' } : {} }
+						>
+							<ScrollingContext.Provider value={ isScrolling }>
+								<ul { ...innerBlocksProps } />
+							</ScrollingContext.Provider>
+							{ isScrolling && (
+								<MarqueeCopies
+									logoBlocks={ logoBlocks }
+									list={ list }
+									repeat={
+										marqueeStyle[ '--slg-marquee-repeat' ]
+									}
+								/>
+							) }
+						</div>
+					</div>
+				) : (
+					<ul { ...innerBlocksProps } />
+				) }
 				{ hasPauseButton && (
 					<div
 						className="wp-block-simple-logo-gallery__pause"

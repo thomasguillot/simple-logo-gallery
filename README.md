@@ -41,7 +41,7 @@ npm run lint          # JavaScript, CSS and PHP
 | --- | --- |
 | `simple-logo-gallery.php` | Plugin file: registers the block and renders it. |
 | `src/` | Block source: editor UI, measurement, shared markup, styles. |
-| `tests/` | JavaScript and PHP tests. `fixtures/sizing.json` is read by both, so the editor and the site size logos alike. |
+| `tests/` | JavaScript and PHP tests. `fixtures/sizing.json` is read by both, so the editor and the site size logos and time a marquee alike. |
 | `bin/` | Release and asset scripts. |
 | `.wordpress-org/` | WordPress.org listing images. |
 | `docs/` | Documentation. Not shipped with the plugin. |
@@ -54,7 +54,7 @@ npm run lint          # JavaScript, CSS and PHP
 
 The default and limits of the size, spacing and speed settings are in `src/block.json`, where the editor and the PHP read them. The keys are `min` and `max` because WordPress swaps a value outside `minimum` and `maximum` for the default, and the block uses the nearest limit instead. New galleries start with the spacing of the default variation in the same file. The default of the `gap` attribute is for galleries saved without one, so changing it would move the logos on existing pages. The automatic size on small screens, 80%, is in both `src/utils.js` and `src/style.scss`.
 
-`src/edit.js` and `src/logo/edit.js` (editor preview) and `simple_logo_gallery_render()` (front end) print the same markup. So do `LogoItem.astro` and `LogoRow.astro` in `site/src/components/`, and `gallery()` in `bin/make-wporg-assets.js`, which use the plugin's stylesheet. `site/src/scripts/demo.js` repeats the marquee's timing. Change them together: no test compares them.
+`src/edit.js`, `src/marquee.js` and the files in `src/logo/` (editor preview) and `simple_logo_gallery_render()` (front end) print the same markup. So do `LogoItem.astro` and `LogoRow.astro` in `site/src/components/`, and `gallery()` in `bin/make-wporg-assets.js`, which use the plugin's stylesheet. `src/utils.js`, PHP and `site/src/scripts/demo.js` each have the marquee's timing, and `fixtures/sizing.json` tests the first two. Change them together: no test compares the markup.
 
 ## Releasing
 

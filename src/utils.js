@@ -89,6 +89,18 @@ export function getItemStyle( logo ) {
 }
 
 /**
+ * Class of a logo's list item.
+ *
+ * @param {Object} logo
+ * @return {string} The class.
+ */
+export function getItemClass( logo ) {
+	return `wp-block-simple-logo-gallery__item${
+		isMeasured( logo ) ? '' : ' is-unmeasured'
+	}`;
+}
+
+/**
  * Whether a stored size was read from the image's pixels. A size from the
  * dimensions alone has no crop or nudge and always covers an area of 1.
  *
@@ -159,6 +171,61 @@ export function getWrapperStyle( attributes ) {
 	}
 
 	return style;
+}
+
+/**
+ * Work out a marquee's loop. PHP has the same function,
+ * simple_logo_gallery_get_marquee_loop().
+ *
+ * @param {number} listWidth Width of one list in pixels.
+ * @param {number} speed     Speed in pixels per second.
+ * @return {{repeat: number, duration: number}} Lists in each half, and seconds for one loop.
+ */
+function getMarqueeLoop( listWidth, speed ) {
+	const minWidth = 1200;
+	const repeat = Math.min(
+		6,
+		Math.max( 1, Math.ceil( minWidth / Math.max( 1, listWidth ) ) )
+	);
+	return {
+		repeat,
+		duration: Math.max( minWidth, repeat * listWidth ) / speed,
+	};
+}
+
+/**
+ * Whether the site prints a logo.
+ *
+ * @param {Object} logo
+ * @return {boolean} False without an image, and when it is omitted from the site.
+ */
+export function isPublished( logo ) {
+	return !! logo.url && logo.metadata?.blockVisibility !== false;
+}
+
+/**
+ * Inline style that times a marquee.
+ *
+ * @param {Object}   attributes Block attributes.
+ * @param {Object[]} logos      Attributes of the logos.
+ * @return {Object} CSS custom properties.
+ */
+export function getMarqueeStyle( attributes, logos ) {
+	const published = logos.filter( isPublished );
+	const widthUnits = published.reduce(
+		( total, logo ) =>
+			total + ( isMeasured( logo ) ? Math.min( logo.w, 20 ) : 1.5 ),
+		0
+	);
+	const { repeat, duration } = getMarqueeLoop(
+		widthUnits * clampNumber( attributes.baseSize, SIZE ) +
+			published.length * clampNumber( attributes.gap, GAP ),
+		clampNumber( attributes.marqueeSpeed, SPEED )
+	);
+	return {
+		'--slg-marquee-duration': `${ round( duration, 2 ) }s`,
+		'--slg-marquee-repeat': repeat,
+	};
 }
 
 /**

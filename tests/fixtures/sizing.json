@@ -119,5 +119,126 @@
 			},
 			"style": "--slg-size:40px;--slg-gap:20px;--slg-size-sm:256px;--slg-gap-sm:20px;"
 		}
+	],
+	"marquees": [
+		{
+			"name": "a few logos, repeated to fill the loop",
+			"logos": [
+				{
+					"w": 2,
+					"h": 0.5
+				}
+			],
+			"attributes": {},
+			"style": "--slg-marquee-duration:30s;--slg-marquee-repeat:6;"
+		},
+		{
+			"name": "logos that need a few lists",
+			"logos": [
+				{
+					"w": 2,
+					"h": 0.5
+				},
+				{
+					"w": 1.2345,
+					"h": 0.81
+				}
+			],
+			"attributes": {
+				"baseSize": 60,
+				"gap": 20
+			},
+			"style": "--slg-marquee-duration:35.11s;--slg-marquee-repeat:6;"
+		},
+		{
+			"name": "more logos than the loop needs, with a speed that is rounded",
+			"logos": [
+				{
+					"w": 2.0361,
+					"h": 0.4911
+				},
+				{
+					"w": 2.0361,
+					"h": 0.4911
+				},
+				{
+					"w": 2.0361,
+					"h": 0.4911
+				},
+				{
+					"w": 2.0361,
+					"h": 0.4911
+				},
+				{
+					"w": 2.0361,
+					"h": 0.4911
+				},
+				{
+					"w": 2.0361,
+					"h": 0.4911
+				},
+				{
+					"w": 2.0361,
+					"h": 0.4911
+				},
+				{
+					"w": 2.0361,
+					"h": 0.4911
+				},
+				{
+					"w": 2.0361,
+					"h": 0.4911
+				},
+				{
+					"w": 2.0361,
+					"h": 0.4911
+				},
+				{
+					"w": 2.0361,
+					"h": 0.4911
+				},
+				{
+					"w": 2.0361,
+					"h": 0.4911
+				}
+			],
+			"attributes": {
+				"gap": 32,
+				"marqueeSpeed": 35
+			},
+			"style": "--slg-marquee-duration:44.48s;--slg-marquee-repeat:1;"
+		},
+		{
+			"name": "a speed above the limit, and a logo without a size",
+			"logos": [
+				{},
+				{
+					"w": 3,
+					"h": 0.3
+				}
+			],
+			"attributes": {
+				"marqueeSpeed": 900
+			},
+			"style": "--slg-marquee-duration:6.2s;--slg-marquee-repeat:5;"
+		},
+		{
+			"name": "a logo omitted from the site and one that is too wide",
+			"logos": [
+				{
+					"w": 30,
+					"h": 1
+				},
+				{
+					"w": 5,
+					"h": 1,
+					"metadata": {
+						"blockVisibility": false
+					}
+				}
+			],
+			"attributes": {},
+			"style": "--slg-marquee-duration:48.8s;--slg-marquee-repeat:2;"
+		}
 	]
 }

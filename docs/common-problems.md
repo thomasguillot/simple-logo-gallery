@@ -26,7 +26,7 @@ The file has a background. See [Solid backgrounds](logo-files.md#solid-backgroun
 
 ## The marquee does not move
 
-- It never moves in the editor. Look at the page itself.
+- In the editor, it stands still while the gallery or one of its logos is selected. Click another block.
 - Your device may be set to reduce motion. You then see wrapping rows.
 - The pointer is over the logos, or they were paused with the button.
 

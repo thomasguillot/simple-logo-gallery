@@ -154,6 +154,12 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 			$style = $this->gallery_style( $this->render( array( $url ), $case['attributes'] ) ) . ';';
 			$this->assertSame( $case['style'], str_replace( '--slg-count:1;', '', $style ), $case['name'] );
 		}
+
+		foreach ( $fixtures['marquees'] as $case ) {
+			$logos = array_map( static fn( $logo ) => $url + $logo, $case['logos'] );
+			$style = $this->gallery_style( $this->render( $logos, array( 'layout' => 'marquee' ) + $case['attributes'] ) ) . ';';
+			$this->assertStringEndsWith( $case['style'], $style, $case['name'] );
+		}
 	}
 
 	/**
