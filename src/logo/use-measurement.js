@@ -41,10 +41,11 @@ async function getFullUrl( id, url ) {
  * Runs for a newly added or replaced logo and for logos converted from a version
  * 1 block.
  *
- * @param {string} clientId   Block client ID.
- * @param {Object} attributes Block attributes.
+ * @param {string}  clientId   Block client ID.
+ * @param {Object}  attributes Block attributes.
+ * @param {boolean} canMeasure Whether the logo can be edited.
  */
-export function useMeasurement( clientId, attributes ) {
+export function useMeasurement( clientId, attributes, canMeasure = true ) {
 	const { updateBlockAttributes } = useDispatch( blockEditorStore );
 	const changeAutomatically = useAutomaticChange( clientId );
 
@@ -52,7 +53,7 @@ export function useMeasurement( clientId, attributes ) {
 	const measured = isMeasured( attributes );
 
 	useEffect( () => {
-		if ( ! url || measured ) {
+		if ( ! url || measured || ! canMeasure ) {
 			return;
 		}
 
@@ -86,6 +87,7 @@ export function useMeasurement( clientId, attributes ) {
 		id,
 		url,
 		measured,
+		canMeasure,
 		changeAutomatically,
 		updateBlockAttributes,
 	] );

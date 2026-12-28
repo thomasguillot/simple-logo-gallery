@@ -26,6 +26,7 @@ import { link as linkIcon, siteLogo } from '@wordpress/icons';
  */
 import { MediaContext } from '../media';
 import { DuotoneContext, ScrollingContext } from '../marquee';
+import { metricsFromDimensions } from '../metrics';
 import { useAutomaticChange } from '../use-automatic-change';
 import { useUploads } from '../use-uploads';
 import {
@@ -33,6 +34,8 @@ import {
 	getItemClass,
 	getItemStyle,
 	getLogoAlt,
+	isMeasured,
+	isMediaOf,
 	logoFromMedia,
 } from '../utils';
 import { AltTextControl } from './alt-text-control';
@@ -118,10 +121,8 @@ export default function LogoEdit( {
 	const { updateBlockAttributes } = useDispatch( blockEditorStore );
 
 	const { items, isLoading } = useContext( MediaContext );
-	const alt = getLogoAlt(
-		attributes,
-		items?.find( ( item ) => item.id === id )
-	);
+	const mediaItem = items?.find( ( item ) => item.id === id );
+	const alt = getLogoAlt( attributes, mediaItem );
 	const isAltKnown = hasOwnAlt || ! id || ! isLoading;
 
 	const onSelectMedia = ( media ) => {
@@ -134,7 +135,20 @@ export default function LogoEdit( {
 		}
 	};
 
-	useMeasurement( clientId, attributes );
+	// Where a size could not be saved, such as in a synced pattern, the logo has
+	// the one that PHP gives it.
+	const canMeasure = useSelect(
+		( select ) =>
+			select( blockEditorStore ).getBlockEditingMode( clientId ) !==
+			'disabled',
+		[ clientId ]
+	);
+	useMeasurement( clientId, attributes, canMeasure );
+	const { width, height } = mediaItem?.media_details ?? {};
+	const logo =
+		canMeasure || isMeasured( attributes ) || ! isMediaOf( mediaItem, url )
+			? attributes
+			: { ...attributes, ...metricsFromDimensions( width, height ) };
 
 	useEffect( () => {
 		if ( ! isSelected ) {
@@ -145,8 +159,8 @@ export default function LogoEdit( {
 	// A scrolling logo can be dragged once a click has put it in rows.
 	const isScrolling = useContext( ScrollingContext );
 	const blockProps = useBlockProps( {
-		className: `${ getItemClass( attributes ) }${ url ? '' : ' is-empty' }`,
-		style: getItemStyle( attributes ),
+		className: `${ getItemClass( logo ) }${ url ? '' : ' is-empty' }`,
+		style: getItemStyle( logo ),
 		...( isScrolling && { draggable: false } ),
 	} );
 
@@ -228,7 +242,7 @@ export default function LogoEdit( {
 			) }
 			<li { ...blockProps }>
 				{ url ? (
-					<LogoPicture logo={ attributes } alt={ alt } />
+					<LogoPicture logo={ logo } alt={ alt } />
 				) : (
 					<LogoPlaceholder
 						clientId={ clientId }

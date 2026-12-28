@@ -3166,6 +3166,35 @@ test( 'nothing can be added to a gallery with a locked layout', async ( {
 	expect( await getLogos( page ) ).toHaveLength( 4 );
 } );
 
+test( 'a logo without a size looks in a synced pattern as it does on the page', async ( {
+	page,
+} ) => {
+	const logo = await uploadDrawing( page, 'clear.png', '' );
+	const pattern = await page.evaluate(
+		( content ) =>
+			window.wp.apiFetch( {
+				path: '/wp/v2/blocks',
+				method: 'POST',
+				data: { title: 'Logos', status: 'publish', content },
+			} ),
+		block( GALLERY, {}, block( LOGO, logo ) )
+	);
+	await openPost( page, block( 'block', { ref: pattern.id } ) );
+	const getSize = async ( frame ) => {
+		const box = await frame
+			.locator( '.wp-block-simple-logo-gallery__logo' )
+			.boundingBox();
+		return [ Math.round( box.width ), Math.round( box.height ) ];
+	};
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	await canvas.locator( '.wp-block-simple-logo-gallery__logo' ).waitFor();
+	await page.waitForTimeout( 1500 );
+	const size = await getSize( canvas );
+	expect( await isDirty( page ) ).toBe( false );
+	await viewPost( page );
+	expect( await getSize( page ) ).toEqual( size );
+} );
+
 test( 'logos can be added, replaced and linked inside a pattern', async ( {
 	page,
 } ) => {
