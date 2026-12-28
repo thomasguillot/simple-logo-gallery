@@ -32,7 +32,7 @@ An empty logo goes away when you click something else. The plus needs WordPress 
 ## Use the list in the sidebar
 
 1. Click the gallery and open the settings sidebar. It starts with a list of the logos.
-2. Click a logo to select it, drag it to another place, or open its **Options** to remove it.
+2. Click a logo to select it, drag it to another place, or open its **Options** to remove it. The plus below the list adds an empty logo at the end.
 
 When a logo is selected, the arrow beside its name in the sidebar leads back to the gallery. The settings of the gallery are behind the second tab, **Settings**.
 
