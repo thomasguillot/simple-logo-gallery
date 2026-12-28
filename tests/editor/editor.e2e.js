@@ -109,6 +109,28 @@ async function openPost( page, content ) {
 			.dispatch( 'core/preferences' )
 			.set( 'core/edit-post', 'welcomeGuide', false )
 	);
+	// The blocks show before their styles arrive, which takes longest on 7.0.
+	await page.waitForFunction( () => {
+		const frame = document.querySelector( 'iframe[name="editor-canvas"]' );
+		const canvas = frame ? frame.contentDocument : document;
+		const galleries = canvas?.querySelectorAll(
+			'.wp-block-simple-logo-gallery-logo-gallery'
+		);
+		return (
+			canvas?.readyState === 'complete' &&
+			!! canvas.querySelector( '.is-root-container' ) &&
+			Array.from( canvas.styleSheets ).length > 0 &&
+			Array.from(
+				canvas.querySelectorAll( 'link[rel="stylesheet"]' )
+			).every( ( { sheet } ) => sheet ) &&
+			Array.from( galleries ).every(
+				( gallery ) =>
+					canvas.defaultView
+						.getComputedStyle( gallery )
+						.getPropertyValue( '--slg-current-size' ) !== ''
+			)
+		);
+	} );
 }
 
 const block = ( name, attributes, inner = '' ) =>
