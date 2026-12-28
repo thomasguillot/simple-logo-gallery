@@ -2287,6 +2287,80 @@ test( 'the arrows in the toolbar end at the first and the last logo', async ( {
 	await expect( left ).toBeEnabled();
 } );
 
+for ( const background of [ undefined, '#1a2b3c', '#ffe08a' ] ) {
+	test( `a marquee in rows has no fade and no pause button, with the background ${ background }`, async ( {
+		page,
+	} ) => {
+		const marquee = await openMarquee( page, 8, {
+			...( background && { style: { color: { background } } } ),
+		} );
+		const { gallery, track } = marquee;
+		const read = () =>
+			gallery.evaluate( ( element ) => {
+				const view = element.ownerDocument.defaultView;
+				const viewport = element.querySelector(
+					'.wp-block-simple-logo-gallery__viewport'
+				);
+				const { paddingLeft, paddingRight } =
+					view.getComputedStyle( element );
+				return {
+					hasFade: [
+						element,
+						...element.querySelectorAll( '*' ),
+					].some(
+						( item ) =>
+							view.getComputedStyle( item ).maskImage !== 'none'
+					),
+					hasButton: !! element.querySelector(
+						'.wp-block-simple-logo-gallery__pause'
+					),
+					hasRoom:
+						element.clientWidth -
+							parseFloat( paddingLeft ) -
+							parseFloat( paddingRight ) -
+							viewport.clientWidth >
+						1,
+				};
+			} );
+		const rows = { hasFade: false, hasButton: false, hasRoom: false };
+		const scrolling = { hasFade: true, hasButton: true, hasRoom: true };
+		await expectScrolling( marquee );
+		expect( await read() ).toEqual( scrolling );
+
+		await selectFirst( page, GALLERY );
+		await expectRows( marquee );
+		expect( await read() ).toEqual( rows );
+		await selectNth( page, LOGO, 3 );
+		expect( await read() ).toEqual( rows );
+		await selectFirst( page, 'core/paragraph' );
+		await expectScrolling( marquee );
+		expect( await read() ).toEqual( scrolling );
+
+		const { x, y, width, height } = await gallery.boundingBox();
+		await dragFiles(
+			page,
+			{ x: x + width / 2, y: y + height / 2 },
+			[ square ],
+			false
+		);
+		await expectRows( marquee );
+		expect( await read() ).toEqual( rows );
+		await track.dispatchEvent( 'dragleave' );
+		await expectScrolling( marquee );
+
+		await page.emulateMedia( { reducedMotion: 'reduce' } );
+		await expectRows( marquee );
+		expect( await read() ).toEqual( rows );
+		await viewPost( page );
+		await expect(
+			page.locator( '.wp-block-simple-logo-gallery__pause' )
+		).toBeHidden();
+		await expect(
+			page.locator( '.wp-block-simple-logo-gallery__viewport' )
+		).toHaveCSS( 'mask-image', 'none' );
+	} );
+}
+
 test( 'the copies of a marquee leave out hidden logos and do not select disabled ones', async ( {
 	page,
 } ) => {

@@ -33,13 +33,6 @@
 	}
 }
 
-.wp-block-simple-logo-gallery-logo-gallery:has(> .wp-block-simple-logo-gallery__pause) {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) auto;
-	align-items: center;
-
-	.wp-block-simple-logo-gallery__pause {
-		display: grid;
-		pointer-events: none;
-	}
+.wp-block-simple-logo-gallery-logo-gallery .wp-block-simple-logo-gallery__pause {
+	pointer-events: none;
 }

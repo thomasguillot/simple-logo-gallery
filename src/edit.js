@@ -111,7 +111,6 @@ export default function Edit( {
 	} = attributes;
 	const layout = getLayout( attributes );
 	const isMarquee = layout === 'marquee';
-	const hasPauseButton = isMarquee && marqueePauseButton;
 	const [ viewport, setViewport ] = useState( null );
 	const [ list, setList ] = useState( null );
 	// The first one with a color wins, as in the stylesheet of WordPress.
@@ -614,7 +613,7 @@ export default function Edit( {
 					) : (
 						<ul { ...innerBlocksProps } />
 					) }
-					{ hasPauseButton && (
+					{ isScrolling && marqueePauseButton && (
 						<div
 							className="wp-block-simple-logo-gallery__pause"
 							aria-hidden="true"

@@ -17,7 +17,7 @@ This page is for site owners and editors.
 
 Click a scrolling logo to select it. While the gallery or one of its logos is selected, you see all logos in rows, so that you can move, replace and link them. Click another block, and they scroll again. The marquee also opens into rows when you drag a logo or a file over it.
 
-The pause button does nothing in the editor. Small previews of patterns and pages show the marquee standing still.
+In the editor, the pause button shows only while the logos scroll, and does nothing. In rows there is no fade either. Small previews of patterns and pages show the marquee standing still.
 
 A few logos repeat to fill the loop. In a very wide gallery with only a few logos, the space between them can be larger than **Block spacing**.
 
