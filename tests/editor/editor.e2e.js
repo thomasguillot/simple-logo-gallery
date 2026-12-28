@@ -226,6 +226,62 @@ async function pickMedia( page, id ) {
 }
 
 /**
+ * Keep uploads waiting, so that a test can look at them and decide how they end.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @return {Promise<Object>} Functions that wait for uploads to start, and that
+ *                           finish or refuse one, by its number.
+ */
+async function holdUploads( page ) {
+	const held = [];
+	await page.route(
+		( url ) =>
+			/\/wp\/v2\/media(\?|&|$)/.test( decodeURIComponent( url.href ) ),
+		( route ) =>
+			route.request().method() === 'POST'
+				? held.push( route )
+				: route.fallback()
+	);
+	return {
+		waitFor: ( count ) =>
+			expect.poll( () => held.length ).toBeGreaterThanOrEqual( count ),
+		finish: ( index ) => held[ index ].continue(),
+		refuse: ( index ) =>
+			held[ index ].fulfill( {
+				status: 500,
+				json: { code: 'broken', message: 'The disk is full.' },
+			} ),
+	};
+}
+
+/**
+ * Choose files in a menu of the toolbar.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string}                          menu  Add or Replace.
+ * @param {string[]}                        files Names of listing images.
+ */
+async function uploadFrom( page, menu, files ) {
+	await page
+		.getByRole( 'toolbar', { name: 'Block tools' } )
+		.getByRole( 'button', { name: menu, exact: true } )
+		.click();
+	const chooser = page.waitForEvent( 'filechooser' );
+	await page.getByRole( 'menuitem', { name: 'Upload' } ).click();
+	await (
+		await chooser
+	).setFiles( files.map( ( name ) => path.join( images, name ) ) );
+}
+
+const getEditedContent = ( page ) =>
+	page.evaluate( () =>
+		window.wp.data.select( 'core/editor' ).getEditedPostContent()
+	);
+
+const undo = ( page ) =>
+	page.evaluate( () => window.wp.data.dispatch( 'core/editor' ).undo() );
+
+/**
  * Add images of the Media Library to the selected gallery.
  *
  * @param {import('@playwright/test').Page} page
@@ -1846,10 +1902,6 @@ for ( const layout of [ 'wrap', 'marquee' ] ) {
 	} ) => {
 		const { logos } = await openMarquee( page, 8, { layout } );
 		const start = await getOrder( page );
-		const undo = () =>
-			page.evaluate( () =>
-				window.wp.data.dispatch( 'core/editor' ).undo()
-			);
 
 		for ( const [ from, to, side, order ] of [
 			[ 0, 3, 'right', [ 1, 2, 3, 0, 4, 5, 6, 7 ] ],
@@ -1877,7 +1929,7 @@ for ( const layout of [ 'wrap', 'marquee' ] ) {
 			const expected = order.map( ( index ) => start[ index ] );
 			await expect.poll( () => getOrder( page ) ).toEqual( expected );
 			if ( from !== to ) {
-				await undo();
+				await undo( page );
 			}
 			await expect.poll( () => getOrder( page ) ).toEqual( start );
 		}
@@ -2013,11 +2065,7 @@ for ( const layout of [ 'wrap', 'row', 'marquee' ] ) {
 		const { logos } = marquee;
 		const getNames = async () =>
 			( await getLogos( page ) ).map( ( { url } ) =>
-				path.basename( url ).replace( /(-\d+)?\.\w+$/, '' )
-			);
-		const undo = () =>
-			page.evaluate( () =>
-				window.wp.data.dispatch( 'core/editor' ).undo()
+				path.basename( url ?? '' ).replace( /(-\d+)?\.\w+$/, '' )
 			);
 		const start = [ 'pinewave', 'kettle', 'quillby', 'halfmoon' ];
 		const getMiddle = async ( logo ) => {
@@ -2076,8 +2124,7 @@ for ( const layout of [ 'wrap', 'row', 'marquee' ] ) {
 				)
 			)
 			.toBe( 2 );
-		await undo();
-		await undo();
+		await undo( page );
 		await expect.poll( getNames ).toEqual( start );
 
 		// On a logo, which keeps its link, and then on it with two files.
@@ -3144,6 +3191,359 @@ test( 'a stray speck does not change the size of a logo', async ( {
 	);
 	expect( clean.crop[ 3 ] ).toBeLessThan( 0.15 );
 	expect( speck ).toEqual( clean );
+} );
+
+test( 'new logos show at once while they upload, and nothing temporary is saved', async ( {
+	page,
+} ) => {
+	await openPost( page, block( GALLERY, {} ) );
+	const uploads = await holdUploads( page );
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	await canvas
+		.locator( 'input[type="file"]' )
+		.first()
+		.setInputFiles(
+			[ wide, square ].map( ( name ) => path.join( images, name ) )
+		);
+	const items = canvas.locator( '.wp-block-simple-logo-gallery__item' );
+	const waiting = canvas.locator(
+		'.wp-block-simple-logo-gallery__item.is-transient'
+	);
+	await expect( waiting ).toHaveCount( 2 );
+	await expect( waiting.locator( '.components-spinner' ) ).toHaveCount( 2 );
+	await expect( waiting.locator( 'img' ).first() ).toHaveCSS(
+		'opacity',
+		'0.3'
+	);
+	const getSizes = () =>
+		items.evaluateAll( ( elements ) =>
+			elements.map( ( { offsetWidth, offsetHeight } ) => [
+				offsetWidth,
+				offsetHeight,
+			] )
+		);
+	await expect(
+		canvas.locator( '.wp-block-simple-logo-gallery__item.is-unmeasured' )
+	).toHaveCount( 0 );
+	const sizes = await getSizes();
+	const getSelectedIndex = () =>
+		page.evaluate( ( name ) => {
+			const { getBlocksByName, getSelectedBlockClientId } =
+				window.wp.data.select( 'core/block-editor' );
+			return getBlocksByName( name ).indexOf(
+				getSelectedBlockClientId()
+			);
+		}, LOGO );
+	expect( await getSelectedIndex() ).toBe( 0 );
+	expect( await isDirty( page ) ).toBe( true );
+	expect( await getEditedContent( page ) ).not.toContain( 'blob' );
+
+	await uploads.waitFor( 2 );
+	await expect
+		.poll( () =>
+			page.evaluate( () =>
+				window.wp.data.select( 'core/editor' ).isPostSavingLocked()
+			)
+		)
+		.toBe( true );
+	await uploads.finish( 1 );
+	await expect( waiting ).toHaveCount( 1 );
+	await expect
+		.poll( async () =>
+			( await getLogos( page ) ).map( ( { id } ) => !! id )
+		)
+		.toEqual( [ false, true ] );
+	await uploads.finish( 0 );
+	await expect( waiting ).toHaveCount( 0 );
+	expect( await getSizes() ).toEqual( sizes );
+	const logos = await getLogos( page );
+	expect( logos.map( ( { url } ) => /banner/.test( url ) ) ).toEqual( [
+		true,
+		false,
+	] );
+	expect( logos.every( ( { blob, w } ) => ! blob && w > 0 ) ).toBe( true );
+	expect( await getSelectedIndex() ).toBe( 0 );
+
+	// All files of one choice are one step, also after the uploads.
+	await undo( page );
+	expect( await getLogos( page ) ).toEqual( [] );
+	expect( await hasUndo( page ) ).toBe( false );
+	await page.evaluate( () =>
+		window.wp.data.dispatch( 'core/editor' ).redo()
+	);
+	await expect.poll( () => getLogos( page ) ).toEqual( logos );
+	const content = await save( page );
+	expect( content.match( /"id":\d+,"url":"http/g ) ).toHaveLength( 2 );
+	expect( content ).not.toContain( 'blob' );
+} );
+
+test( 'an upload that ends leaves the focus where somebody types', async ( {
+	page,
+} ) => {
+	const logo = { ...( await upload( page, wide ) ), w: 3, h: 1 };
+	await openPost( page, block( GALLERY, {}, block( LOGO, logo ) ) );
+	const uploads = await holdUploads( page );
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const settings = page.getByRole( 'region', { name: 'Editor settings' } );
+	await selectFirst( page, GALLERY );
+	await uploadFrom( page, 'Add', [ square ] );
+	await uploads.waitFor( 1 );
+	await selectFirst( page, GALLERY );
+	await openGallerySettings( page );
+	const size = settings.getByRole( 'spinbutton', { name: 'Size' } ).first();
+	await size.click();
+	await uploads.finish( 0 );
+	await expect
+		.poll( async () => ( await getLogos( page ) ).at( -1 ).w > 0 )
+		.toBe( true );
+	await page.waitForTimeout( 500 );
+	await expect( size ).toBeFocused();
+
+	await uploadFrom( page, 'Add', [ square ] );
+	await uploads.waitFor( 2 );
+	const title = canvas.getByRole( 'textbox', { name: 'Add title' } );
+	await title.click();
+	await page.keyboard.press( 'End' );
+	await page.keyboard.type( ' of our' );
+	await uploads.finish( 1 );
+	await expect
+		.poll( async () => ( await getLogos( page ) ).at( -1 ).w > 0 )
+		.toBe( true );
+	await page.waitForTimeout( 500 );
+	await page.keyboard.type( ' clientsx' );
+	await page.keyboard.press( 'Backspace' );
+	await expect( title ).toHaveText( 'Logos of our clients' );
+	expect( await getLogos( page ) ).toHaveLength( 3 );
+
+	// The text that somebody types for a logo while it uploads. The toolbar is
+	// back once the mouse moves.
+	await selectFirst( page, GALLERY );
+	await page.mouse.move( 300, 300 );
+	await page.mouse.move( 340, 340 );
+	await uploadFrom( page, 'Add', [ square ] );
+	await uploads.waitFor( 3 );
+	const field = settings.getByRole( 'textbox', { name: 'Alternative text' } );
+	await field.click();
+	await page.keyboard.type( 'Quill' );
+	await uploads.finish( 2 );
+	await expect
+		.poll( async () => ( await getLogos( page ) ).at( -1 ).w > 0 )
+		.toBe( true );
+	await page.waitForTimeout( 500 );
+	await page.keyboard.type( 'byx' );
+	await page.keyboard.press( 'Backspace' );
+	await expect( field ).toHaveValue( 'Quillby' );
+	expect( ( await getLogos( page ) ).map( ( { alt } ) => alt ) ).toEqual( [
+		'',
+		'',
+		'',
+		'Quillby',
+	] );
+} );
+
+test( 'a slow upload does not win over a later choice, or bring a logo back', async ( {
+	page,
+} ) => {
+	const { logos } = await openMarquee( page, 4, { layout: 'wrap' } );
+	const library = await upload( page, wide );
+	const uploads = await holdUploads( page );
+	const drop = async ( index ) => {
+		const { x, y, width, height } = await logos.nth( index ).boundingBox();
+		await dragFiles( page, { x: x + width / 2, y: y + height / 2 }, [
+			square,
+		] );
+	};
+	await drop( 1 );
+	await uploads.waitFor( 1 );
+	await selectNth( page, LOGO, 1 );
+	await page
+		.getByRole( 'toolbar', { name: 'Block tools' } )
+		.getByRole( 'button', { name: 'Replace' } )
+		.click();
+	await page.getByRole( 'menuitem', { name: 'Open Media Library' } ).click();
+	await pickMedia( page, library.id );
+	await expect
+		.poll( async () => ( await getLogos( page ) )[ 1 ].id )
+		.toBe( library.id );
+
+	await drop( 3 );
+	await uploads.waitFor( 2 );
+	await page.evaluate( ( name ) => {
+		const { getBlocksByName } =
+			window.wp.data.select( 'core/block-editor' );
+		window.wp.data
+			.dispatch( 'core/block-editor' )
+			.removeBlock( getBlocksByName( name )[ 3 ] );
+	}, LOGO );
+	await uploads.finish( 0 );
+	await uploads.finish( 1 );
+	await expect
+		.poll( () =>
+			page.evaluate( () =>
+				window.wp.data.select( 'core/editor' ).isPostSavingLocked()
+			)
+		)
+		.toBe( false );
+	await page.waitForTimeout( 1000 );
+	const left = await getLogos( page );
+	expect( left ).toHaveLength( 3 );
+	expect( left[ 1 ].id ).toBe( library.id );
+
+	// Brought back, it has what was uploaded for it.
+	await undo( page );
+	await expect
+		.poll( async () => ( await getLogos( page ) )[ 3 ]?.url ?? '' )
+		.toContain( 'icon-128x128' );
+	expect( await getEditedContent( page ) ).not.toContain( 'blob' );
+} );
+
+test( 'leaving during an upload gives a warning', async ( { page } ) => {
+	const logo = { ...( await upload( page, wide ) ), w: 3, h: 1 };
+	await openPost( page, block( GALLERY, {}, block( LOGO, logo ) ) );
+	const uploads = await holdUploads( page );
+	await selectFirst( page, LOGO );
+	expect( await isDirty( page ) ).toBe( false );
+	await uploadFrom( page, 'Replace', [ square ] );
+	await uploads.waitFor( 1 );
+	let warnings = 0;
+	page.on( 'dialog', async ( dialog ) => {
+		warnings += dialog.type() === 'beforeunload' ? 1 : 0;
+		await dialog.dismiss();
+	} );
+	await page.reload( { timeout: 3000 } ).catch( () => {} );
+	expect( warnings ).toBe( 1 );
+	// Until the new file is there, the old one would be saved.
+	expect( await getEditedContent( page ) ).toContain( `"id":${ logo.id }` );
+	await uploads.finish( 0 );
+	await expect
+		.poll( async () => ( await getLogos( page ) )[ 0 ].id )
+		.not.toBe( logo.id );
+} );
+
+test( 'an upload that fails takes its logo away and says why', async ( {
+	page,
+} ) => {
+	const logo = { ...( await upload( page, wide ) ), w: 3, h: 1 };
+	await openPost( page, block( GALLERY, {}, block( LOGO, logo ) ) );
+	const uploads = await holdUploads( page );
+	const message = page
+		.getByTestId( 'snackbar' )
+		.getByText( 'The disk is full.' );
+	await selectFirst( page, GALLERY );
+	await uploadFrom( page, 'Add', [ square, wide ] );
+	await uploads.waitFor( 2 );
+	await uploads.refuse( 0 );
+	await expect( message.first() ).toBeVisible();
+	await expect
+		.poll( async () => ( await getLogos( page ) ).length )
+		.toBe( 2 );
+	await uploads.finish( 1 );
+	await waitForSizes( page );
+	expect( ( await getLogos( page ) )[ 1 ].url ).toContain( 'banner' );
+
+	const before = await getLogos( page );
+	await selectFirst( page, LOGO );
+	await uploadFrom( page, 'Replace', [ square ] );
+	await uploads.waitFor( 3 );
+	expect( ( await getLogos( page ) )[ 0 ].blob ).toMatch( /^blob:/ );
+	await uploads.refuse( 2 );
+	await expect
+		.poll( async () => ( await getLogos( page ) )[ 0 ].blob )
+		.toBeUndefined();
+	expect( ( await getLogos( page ) ).map( ( { id } ) => id ) ).toEqual(
+		before.map( ( { id } ) => id )
+	);
+	expect( ( await getLogos( page ) )[ 0 ] ).toMatchObject( logo );
+} );
+
+test( 'a file that is no image adds nothing and gives a message', async ( {
+	page,
+} ) => {
+	const logo = { ...( await upload( page, wide ) ), w: 3, h: 1 };
+	await openPost( page, block( GALLERY, {}, block( LOGO, logo ) ) );
+	await selectFirst( page, GALLERY );
+	await page
+		.getByRole( 'toolbar', { name: 'Block tools' } )
+		.getByRole( 'button', { name: 'Add', exact: true } )
+		.click();
+	const chooser = page.waitForEvent( 'filechooser' );
+	await page.getByRole( 'menuitem', { name: 'Upload' } ).click();
+	await (
+		await chooser
+	).setFiles( [
+		{
+			name: 'notes.txt',
+			mimeType: 'text/plain',
+			buffer: Buffer.from( 'Notes' ),
+		},
+		{
+			name: 'drawing.svg',
+			mimeType: 'image/svg+xml',
+			buffer: Buffer.from(
+				'<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><path d="M0 0h40v20H0z"/></svg>'
+			),
+		},
+	] );
+	for ( const name of [ 'notes.txt', 'drawing.svg' ] ) {
+		await expect(
+			page.getByTestId( 'snackbar' ).getByText( name ).first()
+		).toBeVisible();
+	}
+	await expect
+		.poll( async () => ( await getLogos( page ) ).length )
+		.toBe( 1 );
+} );
+
+test( 'a marquee scrolls with a logo that still uploads', async ( {
+	page,
+} ) => {
+	const marquee = await openMarquee( page, 3 );
+	const uploads = await holdUploads( page );
+	await selectFirst( page, GALLERY );
+	await uploadFrom( page, 'Add', [ square ] );
+	await uploads.waitFor( 1 );
+	await selectFirst( page, 'core/paragraph' );
+	await expectScrolling( marquee );
+	const waiting = marquee.gallery.locator( '.is-transient' );
+	const count = await waiting.count();
+	expect( count ).toBeGreaterThan( 1 );
+	expect( await marquee.copies.count() ).toBe( ( count - 1 ) * 4 );
+	await uploads.finish( 0 );
+	await expect( waiting ).toHaveCount( 0 );
+	await expectScrolling( marquee );
+	expect( await getSelected( page ) ).toBe( 'core/paragraph' );
+} );
+
+test( 'a logo that uploads can go to a Gallery and come from an image', async ( {
+	page,
+} ) => {
+	await openPost( page, block( GALLERY, {} ) );
+	const uploads = await holdUploads( page );
+	await page
+		.frameLocator( 'iframe[name="editor-canvas"]' )
+		.locator( 'input[type="file"]' )
+		.first()
+		.setInputFiles( path.join( images, square ) );
+	await uploads.waitFor( 1 );
+	const change = ( to ) =>
+		page.evaluate( ( name ) => {
+			const { getBlocks } = window.wp.data.select( 'core/block-editor' );
+			const [ gallery ] = getBlocks();
+			window.wp.data
+				.dispatch( 'core/block-editor' )
+				.replaceBlocks(
+					gallery.clientId,
+					window.wp.blocks.switchToBlockType( gallery, name )
+				);
+		}, to );
+	await change( 'core/gallery' );
+	await uploads.waitFor( 2 );
+	await change( GALLERY );
+	await expect.poll( () => getLogos( page ) ).toHaveLength( 1 );
+	await uploads.finish( 0 );
+	await uploads.finish( 1 );
+	await waitForSizes( page );
+	expect( ( await getLogos( page ) )[ 0 ].id ).toBeGreaterThan( 0 );
 } );
 
 test( 'an uploaded replacement only goes into the logo it was chosen for', async ( {

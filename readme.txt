@@ -102,6 +102,7 @@ Yes. Select a logo and use the link button in its toolbar. The gallery's setting
 * Edit the alt text of a logo in the sidebar, as for an image in the core Gallery block. New logos copy it from the Media Library. Logos you already have keep following the Media Library until you change their text
 * Add logos with a menu that has Upload too. The Media Library opens on "Add to gallery", ready to pick from
 * Find the first new logo selected after you add some. A marquee brings it into view
+* See logos at once while they upload
 * Add a logo after the one you select, with the plus beside the icon of the gallery, as for an image in the core Gallery block. It needs WordPress 7.2
 * See all logos in a list when you open the sidebar of the gallery. A selected logo has an arrow back to its gallery
 * Choose the layout from a list

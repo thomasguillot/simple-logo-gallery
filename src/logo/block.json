@@ -17,6 +17,10 @@
 			"type": "string",
 			"role": "content"
 		},
+		"blob": {
+			"type": "string",
+			"role": "local"
+		},
 		"alt": {
 			"type": "string",
 			"default": "",

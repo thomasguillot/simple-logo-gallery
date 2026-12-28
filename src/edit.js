@@ -19,7 +19,6 @@ import {
 	PanelBody,
 	RangeControl,
 	SelectControl,
-	Spinner,
 	ToggleControl,
 	ToolbarButton,
 	// The panel of core that this goes into has no stable equivalent yet.
@@ -46,6 +45,7 @@ import { MediaContext, getMediaListQuery, loadMedia } from './media';
 import { useAutomaticChange } from './use-automatic-change';
 import { useCurrentSizes } from './use-current-sizes';
 import { useLogoDrop } from './use-logo-drop';
+import { getShownLogo, useUploadVersion } from './uploads';
 import { useUploads } from './use-uploads';
 import {
 	GAP,
@@ -136,11 +136,21 @@ export default function Edit( {
 		( select ) => select( blockEditorStore ).getBlocks( clientId ),
 		[ clientId ]
 	);
+	const uploadVersion = useUploadVersion();
+	const shownBlocks = useMemo(
+		() =>
+			logoBlocks.map( ( block ) => ( {
+				...block,
+				attributes: getShownLogo( block.attributes ),
+			} ) ),
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+		[ logoBlocks, uploadVersion ]
+	);
 	const [ isDragOver, setIsDragOver ] = useState( false );
 	const isScrolling = useIsScrolling( {
 		canScroll:
 			isMarquee &&
-			logoBlocks.some( ( block ) => isPublished( block.attributes ) ),
+			shownBlocks.some( ( block ) => isPublished( block.attributes ) ),
 		clientId,
 		element: viewport,
 		isDragOver,
@@ -148,7 +158,7 @@ export default function Edit( {
 	const marqueeStyle = isScrolling
 		? getMarqueeStyle(
 				attributes,
-				logoBlocks.map( ( block ) => block.attributes )
+				shownBlocks.map( ( block ) => block.attributes )
 			)
 		: {};
 	const [ duotones, setDuotones ] = useState( {} );
@@ -161,7 +171,7 @@ export default function Edit( {
 			),
 		[]
 	);
-	const { upload, onError, isUploading } = useUploads( clientId, LOGO_BLOCK );
+	const { upload, onError } = useUploads( clientId, LOGO_BLOCK );
 	useLogoDrop( {
 		clientId,
 		area: isMarquee ? viewport : list,
@@ -367,9 +377,7 @@ export default function Edit( {
 					accept="image/*"
 					allowedTypes={ [ 'image' ] }
 					multiple
-				>
-					{ isUploading && <Spinner /> }
-				</MediaPlaceholder>
+				/>
 			</div>
 		);
 	}
@@ -598,7 +606,7 @@ export default function Edit( {
 								</ScrollingContext.Provider>
 								{ isScrolling && (
 									<MarqueeCopies
-										logoBlocks={ logoBlocks }
+										logoBlocks={ shownBlocks }
 										list={ list }
 										duotones={ duotones }
 										repeat={

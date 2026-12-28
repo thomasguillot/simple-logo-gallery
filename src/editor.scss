@@ -22,6 +22,26 @@
 	text-align: start;
 }
 
+.wp-block-simple-logo-gallery-logo-gallery .wp-block-simple-logo-gallery__item.is-transient {
+	position: relative;
+
+	&.is-unmeasured {
+		min-width: var(--slg-current-size);
+	}
+
+	.wp-block-simple-logo-gallery__image {
+		opacity: 0.3;
+	}
+
+	.components-spinner {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		transform: translate(-50%, -50%);
+		margin: 0;
+	}
+}
+
 .wp-block-simple-logo-gallery-logo-gallery.is-layout-marquee {
 
 	.block-editor-block-list__layout {

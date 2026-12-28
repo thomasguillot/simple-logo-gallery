@@ -10,13 +10,8 @@ import {
 	store as blockEditorStore,
 	useBlockProps,
 } from '@wordpress/block-editor';
-import {
-	Popover,
-	Spinner,
-	ToolbarButton,
-	ToolbarGroup,
-} from '@wordpress/components';
-import { useDispatch, useSelect } from '@wordpress/data';
+import { Popover, ToolbarButton, ToolbarGroup } from '@wordpress/components';
+import { useDispatch, useRegistry, useSelect } from '@wordpress/data';
 import { useContext, useEffect, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { link as linkIcon, siteLogo } from '@wordpress/icons';
@@ -28,6 +23,12 @@ import { MediaContext } from '../media';
 import { DuotoneContext, ScrollingContext } from '../marquee';
 import { metricsFromDimensions } from '../metrics';
 import { useAutomaticChange } from '../use-automatic-change';
+import {
+	getShownLogo,
+	getUpload,
+	startUpload,
+	useUploadVersion,
+} from '../uploads';
 import { useUploads } from '../use-uploads';
 import {
 	UNMEASURED,
@@ -46,38 +47,25 @@ import { useMeasurement } from './use-measurement';
  * What a logo without an image shows, as an empty Image block does: buttons to
  * choose one. It goes away when somebody leaves it empty.
  *
- * @param {Object}  props
- * @param {string}  props.clientId   Client ID of the logo.
- * @param {string}  props.name       Name of the logo block.
- * @param {boolean} props.isSelected Whether the logo is selected.
- * @param {Object}  props.onSelect   Called with the item of the Media Library.
+ * @param {Object}                  props
+ * @param {string}                  props.clientId   Client ID of the logo.
+ * @param {boolean}                 props.isSelected Whether the logo is selected.
+ * @param {(items: Object) => void} props.onSelect   Called with an item of the Media Library, or with files.
+ * @param {(error: string) => void} props.onError    Called with a message.
  * @return {Element} The placeholder.
  */
-function LogoPlaceholder( { clientId, name, isSelected, onSelect } ) {
-	const { getBlockIndex } = useSelect( blockEditorStore );
-	const galleryId = useSelect(
-		( select ) =>
-			select( blockEditorStore ).getBlockRootClientId( clientId ),
-		[ clientId ]
-	);
+function LogoPlaceholder( { clientId, isSelected, onSelect, onError } ) {
 	const { removeBlock } = useDispatch( blockEditorStore );
 	const changeAutomatically = useAutomaticChange( clientId );
-	const { upload, onError, isUploading } = useUploads( galleryId, name );
 
 	const wasSelected = useRef( false );
 	useEffect( () => {
 		if ( isSelected ) {
 			wasSelected.current = true;
-		} else if ( wasSelected.current && ! isUploading ) {
+		} else if ( wasSelected.current ) {
 			changeAutomatically( () => removeBlock( clientId, false ) );
 		}
-	}, [
-		changeAutomatically,
-		clientId,
-		isSelected,
-		isUploading,
-		removeBlock,
-	] );
+	}, [ changeAutomatically, clientId, isSelected, removeBlock ] );
 
 	return (
 		<MediaPlaceholder
@@ -91,20 +79,76 @@ function LogoPlaceholder( { clientId, name, isSelected, onSelect } ) {
 			disableDropZone
 			handleUpload={ false }
 			onError={ onError }
-			onSelect={ ( selection ) => {
-				const file = selection[ 0 ] ?? selection;
-				if (
-					Object.prototype.toString.call( file ) === '[object File]'
-				) {
-					upload( [ file ], getBlockIndex( clientId ), clientId );
-				} else {
-					onSelect( file );
-				}
-			} }
-		>
-			{ isUploading && <Spinner /> }
-		</MediaPlaceholder>
+			onSelect={ onSelect }
+		/>
 	);
+}
+
+/**
+ * Upload the file that a logo shows, and put the result into the logo. A logo
+ * that was removed or got another image meanwhile has no use for it.
+ *
+ * @param {Object}                      props
+ * @param {string}                      props.clientId   Client ID of the logo.
+ * @param {string}                      props.galleryId  Client ID of the gallery.
+ * @param {Object}                      props.attributes Block attributes.
+ * @param {{current: HTMLElement|null}} props.element    Element of the logo.
+ */
+function useUpload( { clientId, galleryId, attributes, element } ) {
+	const { url, blob, alt, hasOwnAlt } = attributes;
+	const registry = useRegistry();
+	const { removeBlock, selectBlock, updateBlockAttributes } =
+		useDispatch( blockEditorStore );
+	const changeAutomatically = useAutomaticChange( clientId, true );
+	useUploadVersion();
+	const {
+		logo,
+		metrics,
+		isMeasured: isReady,
+		hasFailed,
+	} = getUpload( blob ) ?? {};
+	const before = useRef( {} );
+
+	useEffect( () => {
+		before.current = { alt, hasOwnAlt };
+		if ( blob ) {
+			startUpload( registry, blob );
+		}
+		// The text as it was when the upload began.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [ registry, blob ] );
+
+	useEffect( () => {
+		if ( logo && isReady ) {
+			const isAltChanged =
+				alt !== before.current.alt ||
+				hasOwnAlt !== before.current.hasOwnAlt;
+			changeAutomatically( () =>
+				updateBlockAttributes( clientId, {
+					...logo,
+					...( isAltChanged && { alt, hasOwnAlt } ),
+					...UNMEASURED,
+					...metrics,
+					blob: undefined,
+				} )
+			);
+		} else if ( hasFailed && url ) {
+			changeAutomatically( () =>
+				updateBlockAttributes( clientId, { blob: undefined } )
+			);
+		} else if ( hasFailed ) {
+			const { current } = element;
+			const hasFocus = current?.contains(
+				current.ownerDocument.activeElement
+			);
+			changeAutomatically( () => removeBlock( clientId, false ) );
+			if ( hasFocus ) {
+				selectBlock( galleryId );
+			}
+		}
+		// Runs once the upload is done.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [ blob, logo, isReady, hasFailed ] );
 }
 
 export default function LogoEdit( {
@@ -118,22 +162,34 @@ export default function LogoEdit( {
 	const [ isEditingLink, setIsEditingLink ] = useState( false );
 	const [ linkAnchor, setLinkAnchor ] = useState( null );
 
-	const { updateBlockAttributes } = useDispatch( blockEditorStore );
-
 	const { items, isLoading } = useContext( MediaContext );
 	const mediaItem = items?.find( ( item ) => item.id === id );
 	const alt = getLogoAlt( attributes, mediaItem );
 	const isAltKnown = hasOwnAlt || ! id || ! isLoading;
 
-	const onSelectMedia = ( media ) => {
-		const next = logoFromMedia( media );
+	const { getBlockIndex } = useSelect( blockEditorStore );
+	const galleryId = useSelect(
+		( select ) =>
+			select( blockEditorStore ).getBlockRootClientId( clientId ),
+		[ clientId ]
+	);
+	const { upload, onError } = useUploads( galleryId, name );
+	const onSelectMedia = ( selection ) => {
+		const item = selection[ 0 ] ?? selection;
+		if ( Object.prototype.toString.call( item ) === '[object File]' ) {
+			upload( [ item ], getBlockIndex( clientId ), clientId );
+			return;
+		}
+		const next = logoFromMedia( item );
 		if ( next ) {
 			// A different file needs measuring again.
-			// setAttributes() writes to all selected blocks, and others can be
-			// selected when an upload is done.
-			updateBlockAttributes( clientId, { ...next, ...UNMEASURED } );
+			setAttributes( { ...next, ...UNMEASURED, blob: undefined } );
 		}
 	};
+	const element = useRef( null );
+	useUpload( { clientId, galleryId, attributes, element } );
+	const shown = getShownLogo( attributes );
+	const { isUploading } = shown;
 
 	// Where a size could not be saved, such as in a synced pattern, the logo has
 	// the one that PHP gives it.
@@ -143,11 +199,14 @@ export default function LogoEdit( {
 			'disabled',
 		[ clientId ]
 	);
-	useMeasurement( clientId, attributes, canMeasure );
+	useMeasurement( clientId, attributes, canMeasure && ! isUploading );
 	const { width, height } = mediaItem?.media_details ?? {};
 	const logo =
-		canMeasure || isMeasured( attributes ) || ! isMediaOf( mediaItem, url )
-			? attributes
+		isUploading ||
+		canMeasure ||
+		isMeasured( attributes ) ||
+		! isMediaOf( mediaItem, url )
+			? shown
 			: { ...attributes, ...metricsFromDimensions( width, height ) };
 
 	useEffect( () => {
@@ -159,7 +218,14 @@ export default function LogoEdit( {
 	// A scrolling logo can be dragged once a click has put it in rows.
 	const isScrolling = useContext( ScrollingContext );
 	const blockProps = useBlockProps( {
-		className: `${ getItemClass( logo ) }${ url ? '' : ' is-empty' }`,
+		ref: element,
+		className: [
+			getItemClass( logo ),
+			! logo.url && 'is-empty',
+			isUploading && 'is-transient',
+		]
+			.filter( Boolean )
+			.join( ' ' ),
 		style: getItemStyle( logo ),
 		...( isScrolling && { draggable: false } ),
 	} );
@@ -174,7 +240,7 @@ export default function LogoEdit( {
 
 	return (
 		<>
-			{ isSelected && !! url && (
+			{ isSelected && !! logo.url && (
 				<>
 					<BlockControls group="block">
 						<ToolbarGroup>
@@ -203,12 +269,13 @@ export default function LogoEdit( {
 							mediaURL={ url }
 							allowedTypes={ [ 'image' ] }
 							accept="image/*"
+							handleUpload={ false }
 							onSelect={ onSelectMedia }
 						/>
 					</BlockControls>
 				</>
 			) }
-			{ isSelected && !! url && isAltKnown && (
+			{ isSelected && !! logo.url && isAltKnown && (
 				<InspectorControls group="content">
 					<AltTextControl
 						value={ alt }
@@ -241,14 +308,14 @@ export default function LogoEdit( {
 				</Popover>
 			) }
 			<li { ...blockProps }>
-				{ url ? (
+				{ logo.url ? (
 					<LogoPicture logo={ logo } alt={ alt } />
 				) : (
 					<LogoPlaceholder
 						clientId={ clientId }
-						name={ name }
 						isSelected={ isSelected }
 						onSelect={ onSelectMedia }
+						onError={ onError }
 					/>
 				) }
 			</li>

@@ -331,6 +331,7 @@ export function MarqueeCopies( { logoBlocks, list, repeat, duotones } ) {
 					key={ clientId }
 					className={ [
 						getItemClass( attributes ),
+						attributes.isUploading && 'is-transient',
 						attributes.className,
 						duotones[ clientId ],
 					]

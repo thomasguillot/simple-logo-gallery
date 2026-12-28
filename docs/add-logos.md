@@ -17,6 +17,8 @@ Before you choose **Update gallery**, you can also drag logos into another order
 
 A logo whose file is not in this site's Media Library, such as one in content copied from another site, is not listed in the window. It stays in the gallery, ahead of the listed logos. Move or remove it on the page.
 
+A logo that you upload shows at once. It is pale and has a spinner until its file has arrived. You can save the page after that.
+
 ## Drop files on the page
 
 Drag files from your computer onto the gallery. A line shows where they go between two logos. On a logo, the files take its place. One file keeps the link of the logo.

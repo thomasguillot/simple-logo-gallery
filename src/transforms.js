@@ -11,6 +11,7 @@ import { select } from '@wordpress/data';
 import metadata from './block.json';
 import logoMetadata from './logo/block.json';
 import { getMediaQuery } from './media';
+import { getUpload } from './uploads';
 import { getLogoAlt } from './utils';
 
 /**
@@ -81,11 +82,14 @@ function createLogoGallery( images, align, attributes = {} ) {
 			...attributes,
 		},
 		images
-			.filter( ( { url } ) => url && ! isBlobURL( url ) )
-			.map( ( { id, url, alt, href, style } ) =>
+			.filter(
+				( { url, blob } ) => blob || ( url && ! isBlobURL( url ) )
+			)
+			.map( ( { id, url, blob, alt, href, style } ) =>
 				createBlock( logoMetadata.name, {
 					...( id && { id } ),
-					url,
+					...( url && { url } ),
+					...( blob && { blob } ),
 					alt: alt || '',
 					hasOwnAlt: true,
 					...( href && { href } ),
@@ -133,11 +137,16 @@ export default {
 					'core/gallery',
 					{ align, ...getColorAttributes( gallery ) },
 					logos
-						.filter( ( { attributes: { url } } ) => url )
-						.map( ( { attributes: logo } ) =>
+						.map( ( { attributes } ) => ( {
+							...attributes,
+							...getUpload( attributes.blob )?.logo,
+						} ) )
+						.filter( ( { url, blob } ) => url || blob )
+						.map( ( logo ) =>
 							createBlock( 'core/image', {
 								id: logo.id,
 								url: logo.url,
+								...( ! logo.url && { blob: logo.blob } ),
 								alt: getLogoAlt(
 									logo,
 									getMediaItem( logo.id )
