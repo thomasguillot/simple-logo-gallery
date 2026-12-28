@@ -18,7 +18,6 @@ import {
 	getMarqueeStyle,
 	getWrapperStyle,
 	hasCrop,
-	isFromPixels,
 	isMeasured,
 	isMediaOf,
 	logosFromMedia,
@@ -27,6 +26,7 @@ import {
 	hasSolidEdges,
 	metricsFromDimensions,
 	metricsFromNormalized,
+	isSamePicture,
 } from '../src/metrics';
 import sizing from './fixtures/sizing.json';
 
@@ -199,19 +199,6 @@ describe( 'getBackground', () => {
 			).toBe( background );
 		}
 	);
-} );
-
-describe( 'isFromPixels', () => {
-	it( 'tells a measured size from one the dimensions give', () => {
-		expect( isFromPixels( metricsFromDimensions( 400, 100 ) ) ).toBe(
-			false
-		);
-		expect( isFromPixels( { w: 2, h: 0.5, crop: [ 0, 0, 1, 1 ] } ) ).toBe(
-			true
-		);
-		expect( isFromPixels( { w: 1.4, h: 0.4 } ) ).toBe( true );
-		expect( isFromPixels( {} ) ).toBe( false );
-	} );
 } );
 
 describe( 'getFileName', () => {
@@ -437,5 +424,56 @@ describe( 'getLayout', () => {
 		expect( getLayout( { singleRow: false } ) ).toBe( 'wrap' );
 		expect( getLayout( {} ) ).toBe( 'wrap' );
 		expect( getLayout( { layout: 'spin' } ) ).toBe( 'wrap' );
+	} );
+} );
+
+describe( 'isSamePicture', () => {
+	// The same file in Chrome, Firefox and Safari.
+	const chrome = {
+		w: 2.283,
+		h: 0.373,
+		crop: [ 0.1788, 0.3862, 0.6425, 0.2276 ],
+		dy: 0.108,
+	};
+	const firefox = {
+		w: 2.177,
+		h: 0.373,
+		crop: [ 0.1938, 0.3862, 0.6125, 0.2276 ],
+		dy: 0.099,
+	};
+	const safari = {
+		w: 2.131,
+		h: 0.448,
+		crop: [ 0.1788, 0.3537, 0.6425, 0.2927 ],
+		dy: 0.079,
+	};
+
+	it( 'accepts what browsers make of one file', () => {
+		expect( isSamePicture( chrome, chrome ) ).toBe( true );
+		expect( isSamePicture( chrome, firefox ) ).toBe( true );
+		expect( isSamePicture( firefox, safari ) ).toBe( true );
+		expect( isSamePicture( safari, chrome ) ).toBe( true );
+	} );
+
+	it( 'notices margins that were cut off', () => {
+		expect( isSamePicture( chrome, { w: 2.28, h: 0.375 } ) ).toBe( false );
+		expect(
+			isSamePicture(
+				{ w: 1, h: 1, crop: [ 0.05, 0, 0.9, 1 ] },
+				{ w: 1, h: 1 }
+			)
+		).toBe( false );
+	} );
+
+	it( 'notices another picture in a file of the same proportions', () => {
+		expect( isSamePicture( { w: 1, h: 1 }, { w: 1.5, h: 1.5 } ) ).toBe(
+			false
+		);
+		expect(
+			isSamePicture(
+				{ w: 1, h: 1, crop: [ 0, 0, 0.5, 0.5 ] },
+				{ w: 1, h: 1, crop: [ 0.5, 0.5, 0.5, 0.5 ] }
+			)
+		).toBe( false );
 	} );
 } );

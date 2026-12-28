@@ -72,13 +72,12 @@ function hasSolidBackground( url ) {
 /**
  * Measure logos with logo-soup.
  *
- * @param {string[]}    urls       Image URLs.
- * @param {Set<string>} needPixels URLs that the dimensions alone are not enough
- *                                 for.
+ * @param {string[]} urls       Image URLs.
+ * @param {boolean}  needPixels Whether the dimensions alone are not enough.
  * @return {Promise<Map<string, Object|null>>} Metrics by URL; null for an
  *                                             image that could not be measured.
  */
-export function measureLogos( urls, needPixels = new Set() ) {
+export function measureLogos( urls, needPixels = false ) {
 	const unique = [ ...new Set( urls.filter( Boolean ) ) ];
 
 	if ( unique.length === 0 ) {
@@ -110,7 +109,7 @@ export function measureLogos( urls, needPixels = new Set() ) {
 			const missing = unique.filter( ( url ) => ! results.get( url ) );
 			Promise.all(
 				missing.map( ( url ) =>
-					needPixels.has( url ) ? null : measureDimensionsOnly( url )
+					needPixels ? null : measureDimensionsOnly( url )
 				)
 			).then( ( fallbacks ) => {
 				missing.forEach( ( url, index ) =>

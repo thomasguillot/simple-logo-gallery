@@ -38,7 +38,7 @@ WordPress does not accept SVG files by itself. Use a PNG, or see [SVG files](log
 
 The margins may not be transparent. See [Solid backgrounds](logo-files.md#solid-backgrounds).
 
-It can also happen when your images come from another address, such as a content delivery network, that does not let the editor read them. The block then sizes the logo by the shape of the whole file. Ask your host to allow cross-origin requests (CORS) for images, then choose [**Measure logos again**](replace-a-logo.md#after-the-file-changed).
+It can also happen when your images come from another address, such as a content delivery network, that does not let the editor read them. The block then sizes the logo by the shape of the whole file. Ask your host to allow cross-origin requests (CORS) for images. Then [click the gallery and save the page](replace-a-logo.md#after-the-file-changed).
 
 ## The text for a logo is wrong
 

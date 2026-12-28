@@ -15,8 +15,6 @@ import {
 } from '@wordpress/block-editor';
 import { createBlock } from '@wordpress/blocks';
 import {
-	BaseControl,
-	Button,
 	Icon,
 	PanelBody,
 	RangeControl,
@@ -24,16 +22,14 @@ import {
 	Spinner,
 	ToggleControl,
 	ToolbarButton,
-	useBaseControlProps,
 	// The panel of core that this goes into has no stable equivalent yet.
 	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
 	__experimentalToolsPanelItem as ToolsPanelItem,
 } from '@wordpress/components';
 import { useDispatch, useRegistry, useSelect } from '@wordpress/data';
 import { useCallback, useEffect, useMemo, useState } from '@wordpress/element';
-import { __, _n, sprintf } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import { pause } from '@wordpress/icons';
-import { store as noticesStore } from '@wordpress/notices';
 
 /**
  * Internal dependencies
@@ -46,9 +42,9 @@ import {
 	ScrollingContext,
 	useIsScrolling,
 } from './marquee';
-import { measureLogos } from './measure';
 import { MediaContext, getMediaListQuery, loadMedia } from './media';
 import { useAutomaticChange } from './use-automatic-change';
+import { useCurrentSizes } from './use-current-sizes';
 import { useLogoDrop } from './use-logo-drop';
 import { useUploads } from './use-uploads';
 import {
@@ -61,7 +57,6 @@ import {
 	getLayout,
 	getMarqueeStyle,
 	getWrapperStyle,
-	isFromPixels,
 	isMediaOf,
 	isPublished,
 	logosFromMedia,
@@ -167,19 +162,10 @@ export default function Edit( {
 		upload,
 		onDragOver: setIsDragOver,
 	} );
-	const { getBlocks } = useSelect( blockEditorStore );
-	const { createErrorNotice, createSuccessNotice } =
-		useDispatch( noticesStore );
 	const { replaceInnerBlocks, selectBlock, updateBlockAttributes } =
 		useDispatch( blockEditorStore );
 	const registry = useRegistry();
 	const changeAutomatically = useAutomaticChange( clientId );
-	const measureControl = useBaseControlProps( {
-		help: __(
-			"Use this after replacing a logo's file in the Media Library.",
-			'simple-logo-gallery'
-		),
-	} );
 
 	// Version 1 kept the logos in an attribute. Turn them into inner blocks
 	// the first time such a block is opened.
@@ -220,6 +206,11 @@ export default function Edit( {
 		},
 		[ clientId, isSelected ]
 	);
+	useCurrentSizes( {
+		clientId,
+		isInUse: selectedId !== null,
+		element: list,
+	} );
 	useEffect( () => {
 		if (
 			logoBlocks.some(
@@ -346,93 +337,6 @@ export default function Edit( {
 				Object.prototype.toString.call( item ) === '[object File]'
 		);
 		return isUpload ? upload( items ) : addFromLibrary( items );
-	};
-
-	const measureAgain = async () => {
-		// The site prints the file the Media Library has now, which an edit
-		// there renames. The store keeps the items as they were loaded, so ask
-		// with a query it has not seen.
-		const items = mediaIds.length
-			? await registry
-					.resolveSelect( 'core' )
-					.getEntityRecords( 'postType', 'attachment', {
-						...getMediaListQuery( mediaIds )[ 2 ],
-						requested: Date.now(),
-					} )
-					.catch( () => [] )
-			: [];
-		const targets = logoBlocks.map(
-			( { clientId: logoId, attributes: logo } ) => {
-				const item = items?.find( ( { id } ) => id === logo.id );
-				return {
-					logoId,
-					logo,
-					url: isMediaOf( item, logo.url )
-						? item.source_url
-						: logo.url,
-				};
-			}
-		);
-		const results = await measureLogos(
-			targets.map( ( { url } ) => url ),
-			new Set(
-				targets
-					.filter(
-						( { logo, url } ) =>
-							url === logo.url && isFromPixels( logo )
-					)
-					.map( ( { url } ) => url )
-			)
-		);
-		// Logos can be replaced or removed while they are measured.
-		const measured = getBlocks( clientId ).flatMap( ( block ) => {
-			const target = targets.find(
-				( { logoId, logo } ) =>
-					logoId === block.clientId &&
-					logo.url === block.attributes.url
-			);
-			return target && results.has( target.url )
-				? [ { logoId: block.clientId, url: target.url } ]
-				: [];
-		} );
-
-		registry.batch( () => {
-			measured.forEach( ( { logoId, url } ) => {
-				const metrics = results.get( url );
-				if ( metrics ) {
-					updateBlockAttributes( logoId, {
-						url,
-						crop: undefined,
-						dy: undefined,
-						...metrics,
-					} );
-				}
-			} );
-		} );
-
-		const failures = measured.filter(
-			( { url } ) => ! results.get( url )
-		).length;
-		if ( failures ) {
-			createErrorNotice(
-				sprintf(
-					/* translators: %d: number of logos. */
-					_n(
-						'%d logo could not be measured. Its size has not changed.',
-						'%d logos could not be measured. Their sizes have not changed.',
-						failures,
-						'simple-logo-gallery'
-					),
-					failures
-				),
-				{ type: 'snackbar' }
-			);
-		} else if ( measured.length ) {
-			createSuccessNotice(
-				__( 'Logos measured.', 'simple-logo-gallery' ),
-				{ type: 'snackbar' }
-			);
-		}
 	};
 
 	if ( ! hasLogos ) {
@@ -640,22 +544,6 @@ export default function Edit( {
 							__nextHasNoMarginBottom
 						/>
 					) }
-					<BaseControl
-						{ ...measureControl.baseControlProps }
-						__nextHasNoMarginBottom
-					>
-						<Button
-							{ ...measureControl.controlProps }
-							variant="secondary"
-							size="compact"
-							onClick={ measureAgain }
-						>
-							{ __(
-								'Measure logos again',
-								'simple-logo-gallery'
-							) }
-						</Button>
-					</BaseControl>
 				</PanelBody>
 			</InspectorControls>
 			<InspectorControls

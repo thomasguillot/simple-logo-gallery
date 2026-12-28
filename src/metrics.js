@@ -13,6 +13,13 @@ export const REFERENCE_SIZE = 1000;
 const MAX_PICTURE = { w: 6, h: 3 };
 
 /**
+ * How far two measurements of one file can be apart. A browser always finds the
+ * same, but another one scales the image down in its own way: up to 21% in size,
+ * 0.09 at the edges of the crop, 0.08 in the nudge and 0.2% in the proportions.
+ */
+const TOLERANCE = { size: 0.25, crop: 0.125, dy: 0.125, proportions: 0.02 };
+
+/**
  * Round to a fixed number of decimals, dropping trailing zeros.
  *
  * @param {number} value
@@ -134,4 +141,41 @@ export function metricsFromNormalized( normalized, isSolid = false ) {
 	}
 
 	return metrics;
+}
+
+/**
+ * Whether two measurements can be of the same picture. The proportions of the
+ * whole file, which follow from a size and its crop, show most other files.
+ *
+ * @param {Object} a `{ w, h, crop?, dy? }`.
+ * @param {Object} b The other one.
+ * @return {boolean} False when the picture has changed.
+ */
+export function isSamePicture( a, b ) {
+	const isNear = ( x, y, tolerance ) =>
+		Math.abs( x - y ) <= tolerance * Math.max( x, y );
+	const [ first, second ] = [ a, b ].map( ( { w, h, crop, dy = 0 } ) => {
+		const [ x, y, width, height ] = crop ?? [ 0, 0, 1, 1 ];
+		return {
+			w,
+			h,
+			dy,
+			edges: [ x, y, x + width, y + height ],
+			proportions: ( w * height ) / ( h * width ),
+		};
+	} );
+	return (
+		isNear(
+			first.proportions,
+			second.proportions,
+			TOLERANCE.proportions
+		) &&
+		isNear( first.w, second.w, TOLERANCE.size ) &&
+		isNear( first.h, second.h, TOLERANCE.size ) &&
+		Math.abs( first.dy - second.dy ) <= TOLERANCE.dy &&
+		first.edges.every(
+			( edge, index ) =>
+				Math.abs( edge - second.edges[ index ] ) <= TOLERANCE.crop
+		)
+	);
 }

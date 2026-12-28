@@ -19,13 +19,14 @@ You can also drag a file from your computer onto the logo.
 
 Do this when you edited the image in the Media Library, or swapped the file under the same name.
 
-1. Click the gallery, not one logo.
-2. Open the settings sidebar, with the **Settings** button at the top of the editor, and choose the tab **Settings**.
-3. At the end, choose **Measure logos again**. A message says **Logos measured.**
-4. Save the page.
+1. Open the page in the editor.
+2. Click the gallery. The editor looks at the files, and gives a logo that changed its new size.
+3. Save the page.
 
-If the editor cannot read a file, the message says that the logo could not be measured, and the logo keeps its size.
+You can only save when a size changed. Do the same on each page that shows the logo.
 
-<!-- site: Shot name="replace-a-logo-2" alt="The settings of a gallery in the sidebar with the Measure logos again button at the end, and the message Logos measured at the bottom of the editor." -->
+If the editor cannot read a file, the logo keeps its size. So does a logo that you cannot edit, such as one in a synced pattern. Edit the pattern itself.
+
+A small change in a file of the same shape can go unnoticed. Choose the file again with **Replace** then.
 
 A file that was given a different name outside the editor has to be chosen again with **Replace**.

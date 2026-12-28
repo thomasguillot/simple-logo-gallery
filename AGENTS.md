@@ -12,7 +12,7 @@ Simple Logo Gallery is a WordPress plugin with one block: a row of logos, sized 
 | Logo | `simple-logo-gallery/logo` | One logo in it, a block of its own |
 | Layout: Wrap, One row, Marquee | `layout`: `wrap`, `row`, `marquee` | How the logos are placed |
 | Size, Size on small screens, Block spacing | `baseSize`, `baseSizeMobile`, `gap` | The settings of the size |
-| Measure logos again | `w`, `h`, `crop`, `dy` | What the editor finds out about a logo, and saves |
+| Not on the screen | `w`, `h`, `crop`, `dy` | What the editor finds out about a logo, and saves |
 
 - Explain the sizing in words for somebody who has never thought about logos. Numbers and names of values belong in `docs/develop/` only.
 - Say marquee, not carousel or slider.

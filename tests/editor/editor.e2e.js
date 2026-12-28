@@ -272,7 +272,21 @@ async function getPrintedAlts( page ) {
 		.evaluateAll( ( pictures ) => pictures.map( ( { alt } ) => alt ) );
 }
 
+/**
+ * Whether the editor looks at a file again, to see whether it has changed.
+ *
+ * @param {import('@playwright/test').Request} request
+ * @return {boolean} False when it shows or measures an image.
+ */
+const isCheck = ( request ) =>
+	request.resourceType() === 'fetch' &&
+	/\.(png|svg)$/.test( new URL( request.url() ).pathname );
+
 test.beforeEach( async ( { page } ) => {
+	// Most tests make up the sizes of their logos, and would lose them.
+	await page.route( /\.(png|svg)/, ( route ) =>
+		isCheck( route.request() ) ? route.abort() : route.fallback()
+	);
 	await page.goto( '/wp-admin/post-new.php' );
 	await page.waitForFunction( () => window.wp?.apiFetch );
 } );
@@ -878,11 +892,9 @@ test( 'several selected logos cannot be replaced or linked', async ( {
 	);
 	const toolbar = page.getByRole( 'toolbar', { name: 'Block tools' } );
 	const getButtons = () =>
-		toolbar
-			.getByRole( 'button', { name: /^(Add logo|Link|Replace)$/ } )
-			.count();
+		toolbar.getByRole( 'button', { name: /^(Link|Replace)$/ } ).count();
 	await selectFirst( page, LOGO );
-	await expect.poll( getButtons ).toBe( 3 );
+	await expect.poll( getButtons ).toBe( 2 );
 
 	await page.evaluate( ( name ) => {
 		const ids = window.wp.data
@@ -2325,49 +2337,212 @@ test( 'the copies of a marquee leave out hidden logos and do not select disabled
 	await clickMovingLogo( page, marquee, true, false, true );
 } );
 
-test( 'measuring again keeps the sizes of images that cannot load', async ( {
+/**
+ * Let the editor look whether files have changed.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @return {Promise<string[]>} The names of the files, as they are asked for.
+ */
+const allowChecks = async ( page ) => {
+	const names = [];
+	await page.route( /\.(png|svg)/, ( route ) => {
+		if ( isCheck( route.request() ) ) {
+			names.push( path.basename( route.request().url() ) );
+		}
+		return route.continue();
+	} );
+	return names;
+};
+
+/**
+ * Leave the browser window and come back.
+ *
+ * @param {import('@playwright/test').Page} page
+ */
+const leaveAndReturn = ( page ) =>
+	page.evaluate( () => {
+		const original = document.hasFocus;
+		document.hasFocus = () => false;
+		window.dispatchEvent( new window.Event( 'blur' ) );
+		document.hasFocus = original;
+		window.dispatchEvent( new window.Event( 'focus' ) );
+	} );
+
+test( 'a logo whose file changed gets its size when the gallery is selected', async ( {
 	page,
 } ) => {
 	const old = { w: 1, h: 1, crop: [ 0.1, 0.1, 0.8, 0.8 ], dy: 0.05 };
 	const broken = await upload( page, wide );
 	const working = await upload( page, square );
 	const address = `**/${ path.basename( broken.url ) }*`;
-	await page.route( address, ( route ) => route.abort() );
+	const checks = await allowChecks( page );
+	const refuse = ( route ) => {
+		if ( isCheck( route.request() ) ) {
+			checks.push( path.basename( broken.url ) );
+		}
+		return route.abort();
+	};
+	await page.route( address, refuse );
 	await openPost(
 		page,
-		block(
-			GALLERY,
-			{},
-			block( LOGO, { ...broken, ...old } ) +
-				block( LOGO, { ...working, ...old } )
-		)
+		block( 'paragraph', {}, '<p>Text</p>' ) +
+			block(
+				GALLERY,
+				{},
+				block( LOGO, { ...broken, ...old } ) +
+					block( LOGO, { ...working, ...old } )
+			)
 	);
+	await selectFirst( page, 'core/paragraph' );
+	await page.waitForTimeout( 500 );
+	expect( checks ).toEqual( [] );
+
 	await selectFirst( page, GALLERY );
-	await openGallerySettings( page );
-	const measure = page.getByRole( 'button', { name: 'Measure logos again' } );
+	await expect
+		.poll( async () => ( await getLogos( page ) )[ 1 ].w )
+		.not.toBe( old.w );
+	// One that cannot be read keeps its size, and nothing is said about it.
+	expect( ( await getLogos( page ) )[ 0 ] ).toMatchObject( old );
+	await expect( page.getByTestId( 'snackbar' ) ).toHaveCount( 0 );
+	expect( await isDirty( page ) ).toBe( true );
+	expect( await hasUndo( page ) ).toBe( false );
+	expect( checks ).toHaveLength( 2 );
 
-	await measure.click();
-	await expect(
-		page
-			.getByTestId( 'snackbar' )
-			.getByText( '1 logo could not be measured' )
-	).toBeVisible();
-	const [ first, second ] = await getLogos( page );
-	expect( first ).toMatchObject( old );
-	expect( second.w ).not.toBe( old.w );
-
+	// Another click does not look again.
 	await save( page );
 	await page.unroute( address );
-	await measure.click();
+	await selectFirst( page, 'core/paragraph' );
+	await selectNth( page, LOGO, 1 );
+	await page.waitForTimeout( 500 );
+	expect( checks ).toHaveLength( 2 );
+
+	await leaveAndReturn( page );
 	await expect
 		.poll( async () => ( await getLogos( page ) )[ 0 ].w )
 		.toBeGreaterThan( 2 );
-	await expect(
-		page
-			.getByTestId( 'snackbar' )
-			.getByText( 'Logos measured.', { exact: true } )
-	).toBeVisible();
+	expect( checks ).toHaveLength( 4 );
 	expect( await save( page ) ).not.toContain( '"w":1,' );
+
+	// The media window was open.
+	await selectFirst( page, GALLERY );
+	await page
+		.getByRole( 'toolbar', { name: 'Block tools' } )
+		.getByRole( 'button', { name: 'Add', exact: true } )
+		.click();
+	await page.getByRole( 'menuitem', { name: 'Open Media Library' } ).click();
+	await page.getByRole( 'dialog' ).getByRole( 'tab' ).first().waitFor();
+	await page.keyboard.press( 'Escape' );
+	await expect.poll( () => checks.length ).toBe( 6 );
+	await page.waitForTimeout( 500 );
+	expect( await isDirty( page ) ).toBe( false );
+} );
+
+for ( const deviceScaleFactor of [ 1, 2 ] ) {
+	test.describe( `sizes at a screen scale of ${ deviceScaleFactor }`, () => {
+		test.use( { deviceScaleFactor } );
+
+		test( 'logos whose files are the same stay as they are', async ( {
+			page,
+		} ) => {
+			const files = [
+				await upload( page, wide ),
+				await upload( page, square ),
+				await uploadDrawing( page, 'clear.png', '' ),
+				await uploadDrawing( page, 'white.png', '#fff' ),
+			];
+			await openPost(
+				page,
+				block(
+					GALLERY,
+					{},
+					files.map( ( logo ) => block( LOGO, logo ) ).join( '' )
+				)
+			);
+			await waitForSizes( page );
+			const logos = ( await getLogos( page ) ).map(
+				( { id, url, w, h, crop, dy } ) => ( {
+					id,
+					url,
+					w,
+					h,
+					crop,
+					dy,
+				} )
+			);
+			// As another browser would have measured them.
+			const others = logos.map( ( logo ) => ( {
+				...logo,
+				w: logo.w * 1.15,
+				h: logo.h * 1.15,
+			} ) );
+			await page.goto( '/wp-admin/post-new.php' );
+			await page.waitForFunction( () => window.wp?.apiFetch );
+			await openPost(
+				page,
+				[ 'wrap', 'marquee' ]
+					.map( ( layout ) =>
+						block(
+							GALLERY,
+							{ layout },
+							[ ...logos, ...others ]
+								.map( ( logo ) => block( LOGO, logo ) )
+								.join( '' )
+						)
+					)
+					.join( '' )
+			);
+			const before = await getLogos( page );
+			const checks = await allowChecks( page );
+			for ( const [ index, count ] of [ 8, 16 ].entries() ) {
+				await selectNth( page, GALLERY, index );
+				await expect.poll( () => checks.length ).toBe( count );
+			}
+			await page.waitForTimeout( 1000 );
+			expect( await getLogos( page ) ).toEqual( before );
+			expect( await isDirty( page ) ).toBe( false );
+		} );
+	} );
+}
+
+test( 'only logos that can be edited get another size', async ( { page } ) => {
+	const old = { w: 1, h: 1, crop: [ 0.1, 0.1, 0.8, 0.8 ] };
+	const logo = { ...( await upload( page, wide ) ), ...old };
+	const gallery = block(
+		GALLERY,
+		{},
+		block( LOGO, { ...logo, lock: { edit: true } } ) + block( LOGO, logo )
+	);
+	const pattern = await page.evaluate(
+		( content ) =>
+			window.wp.apiFetch( {
+				path: '/wp/v2/blocks',
+				method: 'POST',
+				data: { title: 'Logos', status: 'publish', content },
+			} ),
+		gallery
+	);
+	const checks = await allowChecks( page );
+	await openPost(
+		page,
+		block( 'block', { ref: pattern.id } ) +
+			block(
+				'group',
+				{ templateLock: 'contentOnly' },
+				`<div class="wp-block-group">${ gallery }</div>`
+			)
+	);
+	await expect
+		.poll( async () => ( await getLogos( page ) ).length )
+		.toBe( 4 );
+	await selectNth( page, GALLERY, 0 );
+	await page.waitForTimeout( 1000 );
+	expect( checks ).toEqual( [] );
+	await selectNth( page, GALLERY, 1 );
+	await expect
+		.poll( async () =>
+			( await getLogos( page ) ).map( ( { w } ) => w === old.w )
+		)
+		.toEqual( [ true, true, true, false ] );
 } );
 
 test( 'adding logos keeps those whose ID means another image here', async ( {
@@ -2407,18 +2582,16 @@ test( 'adding logos keeps those whose ID means another image here', async ( {
 		.toEqual( [ ...logos, added ].map( ( { id, url } ) => [ id, url ] ) );
 } );
 
-test( 'measuring again follows a file edited in the Media Library', async ( {
+test( 'a logo follows a file edited in the Media Library', async ( {
 	page,
 } ) => {
 	const logo = await upload( page, wide );
 	const edited = logo.url.replace( '.png', '-e1767225600123.png' );
+	await allowChecks( page );
 	await openPost(
 		page,
 		block( GALLERY, {}, block( LOGO, { ...logo, w: 2, h: 0.5 } ) )
 	);
-	await selectFirst( page, GALLERY );
-	await openGallerySettings( page );
-
 	// The item now has another file, a square one.
 	await page.route( `**/${ path.basename( edited ) }*`, ( route ) =>
 		route.fulfill( { path: path.join( images, square ) } )
@@ -2436,7 +2609,7 @@ test( 'measuring again follows a file edited in the Media Library', async ( {
 			} );
 		}
 	);
-	await page.getByRole( 'button', { name: 'Measure logos again' } ).click();
+	await selectFirst( page, GALLERY );
 
 	await expect
 		.poll( async () => ( await getLogos( page ) )[ 0 ].url )
@@ -2445,32 +2618,30 @@ test( 'measuring again follows a file edited in the Media Library', async ( {
 	expect( measured.w / measured.h ).toBeCloseTo( 1, 0 );
 } );
 
-test( 'measuring again does not replace a size read from pixels with one from dimensions', async ( {
+test( 'a size read from pixels is not replaced by one from dimensions', async ( {
 	page,
 } ) => {
 	// Another host that sends no CORS headers: the canvas can't read the file.
 	const url = 'https://images.example/logo.png';
-	await page.route( url, ( route ) =>
-		route.fulfill( {
+	let checks = 0;
+	await page.route( url, ( route ) => {
+		checks += isCheck( route.request() ) ? 1 : 0;
+		return route.fulfill( {
 			path: path.join( images, wide ),
 			headers: { 'Access-Control-Allow-Origin': 'https://other.example' },
-		} )
-	);
+		} );
+	} );
 	const cropped = { w: 2, h: 0.4, crop: [ 0.1, 0.1, 0.8, 0.8 ] };
 	await openPost(
 		page,
 		block( GALLERY, {}, block( LOGO, { url, ...cropped } ) )
 	);
 	await selectFirst( page, GALLERY );
-	await openGallerySettings( page );
-	await page.getByRole( 'button', { name: 'Measure logos again' } ).click();
+	await expect.poll( () => checks ).toBe( 1 );
+	await page.waitForTimeout( 500 );
 
-	await expect(
-		page
-			.getByTestId( 'snackbar' )
-			.getByText( '1 logo could not be measured' )
-	).toBeVisible();
 	expect( ( await getLogos( page ) )[ 0 ] ).toMatchObject( cropped );
+	expect( await isDirty( page ) ).toBe( false );
 } );
 
 /**

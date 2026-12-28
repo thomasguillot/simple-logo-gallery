@@ -65,7 +65,7 @@ The row is as wide as your content area. When the logos don't fit, they wrap, an
 
 = I replaced a logo's file and it looks the wrong size. =
 
-Sizes are measured when a logo is added. Select the block, choose "Measure logos again" at the end of its settings, then save. If the new file has a different name, select the logo and use Replace in its toolbar.
+Open the page in the editor, select the gallery and save. The editor looks at the files and corrects the size of a logo that changed. If the new file has a different name, or the size stays wrong, select the logo and use Replace in its toolbar.
 
 = Does it load anything on the front end? =
 
@@ -110,7 +110,7 @@ Yes. Select a logo and use the link button in its toolbar. The gallery's setting
 * Keep Link and Replace out of the way while several logos are selected. Before, Replace put one logo in place of all of them
 * Drop files from your computer between two logos to add them, or on a logo to replace it
 * Drop a dragged logo where you let it go. Before, it jumped to the front of the gallery
-* Find "Measure logos again" in the settings of the gallery. The panel "Logos" is gone
+* Get the right size after a logo's file changed: select the gallery and save the page. "Measure logos again" and the panel "Logos" are gone
 * Lay out the gallery from right to left in the editor too, on sites in such a language
 
 = 1.5.1 =

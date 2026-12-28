@@ -50,7 +50,17 @@ A number outside its limits is brought to the nearest one.
 
 ## Measuring
 
-The editor measures a logo with [logo-soup](https://github.com/sanity-labs/logo-soup) when it has no size, and again on **Measure logos again**. An image with a solid background gets no `crop` and no `dy`. If the browser may not read the pixels of an image, only its width and height are used. **Measure logos again** measures the file that the Media Library has now. While the address of a file stays the same, a size that was measured from its pixels is not replaced by one from its width and height.
+The editor measures a logo with [logo-soup](https://github.com/sanity-labs/logo-soup) when it has no size. An image with a solid background gets no `crop` and no `dy`. If the browser may not read the pixels of an image, only its width and height are used.
+
+When a gallery or one of its logos is selected, the editor measures the files that the Media Library has now, in the background. It does so the first time, and again after a media window was closed or the browser window was left. It downloads and measures a file again only when it has changed. Opening a post changes nothing.
+
+The new numbers replace the saved ones in these cases:
+
+- The image was edited in the Media Library, which gives its file another name.
+- The proportions of the file differ by more than 2%.
+- `w` or `h` differs by more than 25%, or an edge of `crop` or `dy` by more than 0.125.
+
+Smaller differences stay, because browsers scale images down in different ways. The change is not an undo step, and it is saved with the post. A file whose pixels cannot be read changes nothing. The same goes for a logo that is locked against editing. Sizes that code writes by hand are replaced too when they do not fit the file.
 
 Galleries saved by version 1 have no measurements. They are sized from the dimensions of the attachment until the post is saved in the editor.
 
