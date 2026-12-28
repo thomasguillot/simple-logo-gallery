@@ -22,5 +22,13 @@ Give each linked logo [alternative text](alt-text.md). It is the name of the lin
 
 ## Open links in a new tab
 
+For one link:
+
+1. Click the logo and choose **Edit link**.
+2. Choose **Edit link** in the box, open **Advanced** and turn on **Open in new tab**.
+3. Choose **Apply**.
+
+For all links:
+
 1. Click the gallery, not one logo. It needs at least one linked logo.
-2. Open the settings sidebar, choose **Settings** and turn on **Open links in a new tab**. Every link in this gallery now does so.
+2. Open the settings sidebar, choose **Settings** and turn on **Open links in a new tab**. Every link in this gallery now does so, also those you add later. After that, you can still change one of them.

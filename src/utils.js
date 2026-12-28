@@ -305,6 +305,17 @@ export function isMediaOf( item, url ) {
 }
 
 /**
+ * Whether a link opens in a new tab: as its logo says, and otherwise as the
+ * gallery does. PHP does the same in simple_logo_gallery_render_logo().
+ *
+ * @param {Object} logo    Logo attributes.
+ * @param {Object} gallery Gallery attributes.
+ * @return {boolean} True for a new tab.
+ */
+export const isNewTab = ( logo, gallery ) =>
+	( logo.linkTarget || gallery?.linkTarget ) === '_blank';
+
+/**
  * Get the alternative text of a logo. Logos saved before 1.6.0 follow the Media
  * Library, where a text that was cleared counts as one. PHP does the same in
  * simple_logo_gallery_get_logo_data().

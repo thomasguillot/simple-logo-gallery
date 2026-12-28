@@ -247,7 +247,7 @@ function simple_logo_gallery_get_logos( array $attributes, ?WP_Block $block ): a
  *     @type float      $speed         Marquee speed in pixels per second.
  *     @type bool       $is_reverse    Whether the marquee runs the other way.
  *     @type bool       $has_pause     Whether everybody sees the marquee's pause button.
- *     @type bool       $new_tab       Whether links open in a new tab.
+ *     @type bool       $new_tab       Whether links open in a new tab, unless a logo says otherwise.
  * }
  */
 function simple_logo_gallery_get_settings( array $attributes ): array {
@@ -521,11 +521,13 @@ function simple_logo_gallery_render_logo( array $parsed_logo, array $data, array
 	$content = simple_logo_gallery_render_image( $data, $settings );
 
 	if ( $data['href'] ) {
-		$content = sprintf(
+		$target     = $parsed_logo['attrs']['linkTarget'] ?? '';
+		$is_new_tab = '_blank' === $target || ( '_self' !== $target && $settings['new_tab'] );
+		$content    = sprintf(
 			'<a class="wp-block-simple-logo-gallery__link" href="%1$s"%2$s%3$s>%4$s</a>',
 			$data['href'],
 			$is_copy ? ' tabindex="-1"' : '',
-			$settings['new_tab'] ? ' target="_blank" rel="noopener"' : '',
+			$is_new_tab ? ' target="_blank" rel="noopener"' : '',
 			$content
 		);
 	}

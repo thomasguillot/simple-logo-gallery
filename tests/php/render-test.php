@@ -518,6 +518,35 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A link follows the setting of the gallery until its logo has its own.
+	 */
+	public function test_a_link_can_differ_from_the_gallery() {
+		$logo  = array(
+			'url'  => 'https://example.org/a.png',
+			'href' => 'https://a.example/',
+		);
+		$logos = array(
+			$logo,
+			$logo + array( 'linkTarget' => '_blank' ),
+			$logo + array( 'linkTarget' => '_self' ),
+			$logo + array( 'linkTarget' => '"><script>' ),
+		);
+		$read  = fn( $target ) => array(
+			$this->attributes_of( $this->render( $logos, array( 'linkTarget' => $target ) ), 'wp-block-simple-logo-gallery__link', 'target' ),
+			$this->attributes_of( $this->render( $logos, array( 'linkTarget' => $target ) ), 'wp-block-simple-logo-gallery__link', 'rel' ),
+		);
+
+		$this->assertSame(
+			array( array( null, '_blank', null, null ), array( null, 'noopener', null, null ) ),
+			$read( '' )
+		);
+		$this->assertSame(
+			array( array( '_blank', '_blank', null, '_blank' ), array( 'noopener', 'noopener', null, 'noopener' ) ),
+			$read( '_blank' )
+		);
+	}
+
+	/**
 	 * A logo's own duotone beats the one of the gallery on the image itself, so
 	 * it is not added on top. The copies share its filter.
 	 */

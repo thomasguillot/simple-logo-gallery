@@ -28,7 +28,7 @@ Only these comments are saved, so nothing shows without the plugin. The plugin a
 | `marqueeSpeed` | 10 to 200 pixels per second, default 40 |
 | `marqueeReverse` | Boolean, default `false` |
 | `marqueePauseButton` | Whether everybody sees the pause button. New galleries are saved with `false`. Without it, `true` |
-| `linkTarget` | `_blank`, or empty |
+| `linkTarget` | `_blank`, or empty. For all links whose logo has none of its own |
 | `backgroundColor` | Slug of a background color of the theme. WordPress adds this attribute |
 | `style` | WordPress's own settings, such as a custom background color in `color.background` and a duotone in `color.duotone` |
 | `singleRow`, `logos` | Read from galleries saved by older versions |
@@ -44,6 +44,7 @@ A number outside its limits is brought to the nearest one.
 | `alt` | The alternative text. Absent when it is empty |
 | `hasOwnAlt` | `true` when `alt` belongs to the logo, also when it is empty. Without it, see [Alternative text](#alternative-text) |
 | `href` | The link |
+| `linkTarget` | `_blank` or `_self`, only when the link differs from the `linkTarget` of the gallery |
 | `w`, `h` | Size as multiples of `baseSize` |
 | `crop` | Box around the artwork: x, y, width and height as shares of the image |
 | `dy` | Vertical move that lines up the visual center |

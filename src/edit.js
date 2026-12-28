@@ -29,6 +29,7 @@ import { useDispatch, useRegistry, useSelect } from '@wordpress/data';
 import { useCallback, useEffect, useMemo, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { pause } from '@wordpress/icons';
+import { store as noticesStore } from '@wordpress/notices';
 
 /**
  * Internal dependencies
@@ -171,6 +172,30 @@ export default function Edit( {
 			),
 		[]
 	);
+	const { createSuccessNotice } = useDispatch( noticesStore );
+	const setNewTab = ( isOn ) => {
+		registry.batch( () => {
+			setAttributes( { linkTarget: isOn ? '_blank' : '' } );
+			updateBlockAttributes(
+				logoBlocks
+					.filter( ( block ) => block.attributes.linkTarget )
+					.map( ( block ) => block.clientId ),
+				{ linkTarget: undefined }
+			);
+		} );
+		createSuccessNotice(
+			isOn
+				? __(
+						'All gallery links updated to open in new tab',
+						'simple-logo-gallery'
+					)
+				: __(
+						'All gallery links updated to not open in new tab',
+						'simple-logo-gallery'
+					),
+			{ id: 'simple-logo-gallery-new-tab', type: 'snackbar' }
+		);
+	};
 	const { upload, onError } = useUploads( clientId, LOGO_BLOCK );
 	useLogoDrop( {
 		clientId,
@@ -551,11 +576,7 @@ export default function Edit( {
 								'simple-logo-gallery'
 							) }
 							checked={ linkTarget === '_blank' }
-							onChange={ ( value ) =>
-								setAttributes( {
-									linkTarget: value ? '_blank' : '',
-								} )
-							}
+							onChange={ setNewTab }
 							__nextHasNoMarginBottom
 						/>
 					) }

@@ -12,7 +12,7 @@ import metadata from './block.json';
 import logoMetadata from './logo/block.json';
 import { getMediaQuery } from './media';
 import { getUpload } from './uploads';
-import { getLogoAlt } from './utils';
+import { getLogoAlt, isNewTab } from './utils';
 
 /**
  * Get the Media Library item behind a logo, which the gallery has loaded.
@@ -69,7 +69,7 @@ function getDuotoneAttributes( image ) {
  */
 function createLogoGallery( images, align, attributes = {} ) {
 	const linked = images.filter( ( { href } ) => href );
-	const isNewTab =
+	const isAllNewTab =
 		linked.length > 0 &&
 		linked.every( ( { linkTarget } ) => linkTarget === '_blank' );
 
@@ -78,14 +78,14 @@ function createLogoGallery( images, align, attributes = {} ) {
 		{
 			...metadata.variations[ 0 ].attributes,
 			...( metadata.supports.align.includes( align ) && { align } ),
-			...( isNewTab && { linkTarget: '_blank' } ),
+			...( isAllNewTab && { linkTarget: '_blank' } ),
 			...attributes,
 		},
 		images
 			.filter(
 				( { url, blob } ) => blob || ( url && ! isBlobURL( url ) )
 			)
-			.map( ( { id, url, blob, alt, href, style } ) =>
+			.map( ( { id, url, blob, alt, href, linkTarget, style } ) =>
 				createBlock( logoMetadata.name, {
 					...( id && { id } ),
 					...( url && { url } ),
@@ -93,6 +93,9 @@ function createLogoGallery( images, align, attributes = {} ) {
 					alt: alt || '',
 					hasOwnAlt: true,
 					...( href && { href } ),
+					...( href &&
+						linkTarget === '_blank' &&
+						! isAllNewTab && { linkTarget } ),
 					...getDuotoneAttributes( { style } ),
 				} )
 			)
@@ -132,10 +135,10 @@ export default {
 		{
 			type: 'block',
 			blocks: [ 'core/gallery' ],
-			transform: ( { align, linkTarget, ...gallery }, logos ) =>
+			transform: ( gallery, logos ) =>
 				createBlock(
 					'core/gallery',
-					{ align, ...getColorAttributes( gallery ) },
+					{ align: gallery.align, ...getColorAttributes( gallery ) },
 					logos
 						.map( ( { attributes } ) => ( {
 							...attributes,
@@ -155,8 +158,8 @@ export default {
 								...( logo.href && {
 									href: logo.href,
 									linkDestination: 'custom',
-									...( linkTarget && {
-										linkTarget,
+									...( isNewTab( logo, gallery ) && {
+										linkTarget: '_blank',
 										rel: 'noopener',
 									} ),
 								} ),

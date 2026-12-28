@@ -36,6 +36,7 @@ import {
 	getItemStyle,
 	getLogoAlt,
 	isMeasured,
+	isNewTab,
 	isMediaOf,
 	logoFromMedia,
 } from '../utils';
@@ -173,6 +174,23 @@ export default function LogoEdit( {
 			select( blockEditorStore ).getBlockRootClientId( clientId ),
 		[ clientId ]
 	);
+	const gallery = useSelect(
+		( select ) =>
+			select( blockEditorStore ).getBlockAttributes( galleryId ),
+		[ galleryId ]
+	);
+	const setLink = ( link ) => {
+		const isGalleryNewTab = isNewTab( {}, gallery );
+		const opensInNewTab = link?.opensInNewTab ?? isGalleryNewTab;
+		setAttributes( {
+			href: link?.url || undefined,
+			// Without one of its own, the link follows the gallery.
+			linkTarget:
+				link?.url && opensInNewTab !== isGalleryNewTab
+					? ( opensInNewTab && '_blank' ) || '_self'
+					: undefined,
+		} );
+	};
 	const { upload, onError } = useUploads( galleryId, name );
 	const onSelectMedia = ( selection ) => {
 		const item = selection[ 0 ] ?? selection;
@@ -294,13 +312,20 @@ export default function LogoEdit( {
 					focusOnMount="firstElement"
 				>
 					<LinkControl
-						value={ href ? { url: href } : undefined }
-						settings={ [] }
-						onChange={ ( link ) =>
-							setAttributes( { href: link?.url || undefined } )
+						value={
+							href
+								? {
+										url: href,
+										opensInNewTab: isNewTab(
+											attributes,
+											gallery
+										),
+									}
+								: undefined
 						}
+						onChange={ setLink }
 						onRemove={ () => {
-							setAttributes( { href: undefined } );
+							setLink();
 							setIsEditingLink( false );
 						} }
 						forceIsEditingLink={ ! href }

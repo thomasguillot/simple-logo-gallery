@@ -35,6 +35,11 @@
 			"type": "string",
 			"role": "content"
 		},
+		"linkTarget": {
+			"type": "string",
+			"enum": [ "_blank", "_self" ],
+			"role": "content"
+		},
 		"w": {
 			"type": "number"
 		},

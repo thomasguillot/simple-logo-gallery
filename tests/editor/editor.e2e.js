@@ -2264,6 +2264,126 @@ test( 'a logo can have a duotone of its own, in the editor and on the page', asy
 	await check( page );
 } );
 
+test( 'one link can open in a new tab, and the gallery sets all of them', async ( {
+	page,
+} ) => {
+	const logo = {
+		...( await upload( page, wide ) ),
+		href: 'https://a.example/',
+		w: 3,
+		h: 1,
+	};
+	const linked = block( LOGO, logo );
+	const saved =
+		block( GALLERY, {}, linked.repeat( 2 ) ) +
+		block( GALLERY, { linkTarget: '_blank' }, linked.repeat( 2 ) );
+	await openPost( page, saved );
+	const toolbar = page.getByRole( 'toolbar', { name: 'Block tools' } );
+	const newTab = page.getByRole( 'checkbox', { name: 'Open in new tab' } );
+	const openLink = async ( index ) => {
+		await selectNth( page, LOGO, index );
+		await toolbar
+			.getByRole( 'button', { name: /^(Edit l|L)ink$/ } )
+			.click();
+		await page
+			.locator( '.block-editor-link-control' )
+			.getByRole( 'button', { name: 'Edit link' } )
+			.click();
+		// WordPress remembers whether it is open.
+		const advanced = page.getByRole( 'button', {
+			name: 'Advanced',
+			expanded: false,
+		} );
+		if ( await advanced.count() ) {
+			await advanced.click();
+		}
+	};
+	const apply = () =>
+		page.getByRole( 'button', { name: 'Apply', exact: true } ).click();
+	const getTargets = async () =>
+		( await getLogos( page ) ).map( ( { linkTarget } ) => linkTarget );
+	const viewTargets = async () => {
+		const view = await page.context().newPage();
+		await view.goto(
+			await page.evaluate( () =>
+				window.wp.data.select( 'core/editor' ).getPermalink()
+			)
+		);
+		const targets = await view
+			.locator( '.wp-block-simple-logo-gallery__link' )
+			.evaluateAll( ( links ) =>
+				links.map( ( { target, rel } ) => [ target, rel ] )
+			);
+		await view.close();
+		return targets;
+	};
+	const same = [ '', '' ];
+	const fresh = [ '_blank', 'noopener' ];
+	expect( await viewTargets() ).toEqual( [ same, same, fresh, fresh ] );
+
+	await openLink( 0 );
+	await expect( newTab ).not.toBeChecked();
+	await newTab.click();
+	await apply();
+	await openLink( 2 );
+	await expect( newTab ).toBeChecked();
+	await newTab.click();
+	await apply();
+	await expect
+		.poll( getTargets )
+		.toEqual( [ '_blank', undefined, '_self', undefined ] );
+	await save( page );
+	expect( await viewTargets() ).toEqual( [ fresh, same, same, fresh ] );
+
+	// Back to what the gallery says needs no value of its own.
+	await openLink( 0 );
+	await expect( newTab ).toBeChecked();
+	await newTab.click();
+	await apply();
+	await expect
+		.poll( getTargets )
+		.toEqual( [ undefined, undefined, '_self', undefined ] );
+
+	await selectNth( page, GALLERY, 1 );
+	await openGallerySettings( page );
+	const all = page.getByRole( 'checkbox', { name: /^Open links in/ } );
+	await expect( all ).toBeChecked();
+	await all.click();
+	await expect(
+		page
+			.getByTestId( 'snackbar' )
+			.getByText( 'All gallery links updated to not open in new tab' )
+	).toBeVisible();
+	await all.click();
+	expect( await getTargets() ).toEqual( Array( 4 ).fill( undefined ) );
+	await save( page );
+	expect( await viewTargets() ).toEqual( [ same, same, fresh, fresh ] );
+
+	// Transforms keep what each link does.
+	const links = await page.evaluate(
+		( [ gallery, name, attributes ] ) => {
+			const { createBlock, switchToBlockType } = window.wp.blocks;
+			const read = ( { innerBlocks } ) =>
+				innerBlocks.map( ( item ) => item.attributes.linkTarget ?? '' );
+			const inGallery = switchToBlockType(
+				createBlock( gallery, { linkTarget: '_blank' }, [
+					createBlock( name, attributes ),
+					createBlock( name, { ...attributes, linkTarget: '_self' } ),
+				] ),
+				'core/gallery'
+			)[ 0 ];
+			const logos = switchToBlockType( inGallery, gallery )[ 0 ];
+			return [
+				read( inGallery ),
+				logos.attributes.linkTarget,
+				read( logos ),
+			];
+		},
+		[ GALLERY, LOGO, logo ]
+	);
+	expect( links ).toEqual( [ [ '_blank', '' ], '', [ '_blank', '' ] ] );
+} );
+
 test( 'transforms keep the duotone of a gallery and of a logo', async ( {
 	page,
 } ) => {
