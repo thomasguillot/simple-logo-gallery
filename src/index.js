@@ -1,7 +1,6 @@
 /**
  * WordPress dependencies
  */
-import { InnerBlocks } from '@wordpress/block-editor';
 import { registerBlockType } from '@wordpress/blocks';
 import { siteLogo } from '@wordpress/icons';
 
@@ -16,6 +15,7 @@ import example from './example';
 import icon from './icon';
 import transforms from './transforms';
 import { getLogoLabel } from './utils';
+import save from './save';
 import metadata from './block.json';
 import logoMetadata from './logo/block.json';
 
@@ -24,9 +24,7 @@ registerBlockType( metadata.name, {
 	example,
 	transforms,
 	edit: Edit,
-	// The markup is rendered in PHP, see simple_logo_gallery_render(). Only
-	// the logos are saved, as inner blocks.
-	save: () => <InnerBlocks.Content />,
+	save,
 } );
 
 registerBlockType( logoMetadata.name, {

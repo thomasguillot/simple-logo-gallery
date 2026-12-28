@@ -925,19 +925,64 @@ test( 'an empty logo takes a file, or goes away', async ( { page } ) => {
 		.toEqual( [ true, true, true, true ] );
 	expect( ( await getLogos( page ) )[ 1 ].url ).toContain( 'icon-128x128' );
 
-	// The page leaves out one that was saved.
+	// It is not saved, also while it is there, and goes from a copy too.
 	await addEmpty();
-	expect( await save( page ) ).toContain(
-		'wp:simple-logo-gallery/logo {"w"'
+	const content = await save( page );
+	expect( content.match( /wp:simple-logo-gallery\/logo /g ) ).toHaveLength(
+		4
 	);
-	await page.goto(
-		await page.evaluate( () =>
-			window.wp.data.select( 'core/editor' ).getPermalink()
+	await expect( placeholder ).toHaveCount( 1 );
+	await page.evaluate( ( name ) => {
+		const { getBlocksByName } =
+			window.wp.data.select( 'core/block-editor' );
+		window.wp.data
+			.dispatch( 'core/block-editor' )
+			.duplicateBlocks( getBlocksByName( name ) );
+	}, GALLERY );
+	await expect
+		.poll( () =>
+			page.evaluate(
+				( name ) =>
+					window.wp.data
+						.select( 'core/block-editor' )
+						.getBlocksByName( name ).length,
+				GALLERY
+			)
+		)
+		.toBe( 2 );
+	await selectNth( page, GALLERY, 0 );
+	await expect( placeholder ).toHaveCount( 0 );
+	expect( await getLogos( page ) ).toHaveLength( 8 );
+} );
+
+test( 'an empty logo in saved content goes away when the post is opened', async ( {
+	page,
+} ) => {
+	const logo = { ...( await upload( page, wide ) ), w: 3, h: 1 };
+	await openPost(
+		page,
+		block(
+			GALLERY,
+			{},
+			block( LOGO, logo ) + block( LOGO, { w: 3, h: 1 } )
 		)
 	);
-	await expect(
-		page.locator( '.wp-block-simple-logo-gallery__item' )
-	).toHaveCount( 4 );
+	await expect
+		.poll( async () =>
+			( await getLogos( page ) ).map( ( { url } ) => !! url )
+		)
+		.toEqual( [ true ] );
+	await page.waitForTimeout( 500 );
+	expect( await isDirty( page ) ).toBe( false );
+	expect( await hasUndo( page ) ).toBe( false );
+	expect(
+		await page.evaluate( () =>
+			window.wp.data
+				.select( 'core/block-editor' )
+				.getBlocks()
+				.every( ( { isValid } ) => isValid )
+		)
+	).toBe( true );
 } );
 
 test( 'several selected logos cannot be replaced or linked', async ( {
@@ -3798,6 +3843,144 @@ test( 'a slow upload does not win over a later choice, or bring a logo back', as
 		.poll( async () => ( await getLogos( page ) )[ 3 ]?.url ?? '' )
 		.toContain( 'icon-128x128' );
 	expect( await getEditedContent( page ) ).not.toContain( 'blob' );
+} );
+
+test( 'an upload that ends after somebody left the pattern is saved with it', async ( {
+	page,
+} ) => {
+	const logo = { ...( await upload( page, wide ) ), w: 3, h: 1 };
+	const pattern = await page.evaluate(
+		( content ) =>
+			window.wp.apiFetch( {
+				path: '/wp/v2/blocks',
+				method: 'POST',
+				data: { title: 'Logos', status: 'publish', content },
+			} ),
+		block( GALLERY, {}, block( LOGO, logo ) )
+	);
+	await openPost( page, block( 'block', { ref: pattern.id } ) );
+	await expect
+		.poll( async () => ( await getLogos( page ) ).length )
+		.toBe( 1 );
+	await selectFirst( page, 'core/block' );
+	await page
+		.getByRole( 'toolbar', { name: 'Block tools' } )
+		.getByRole( 'button', { name: 'Edit original' } )
+		.click();
+	await expect
+		.poll( () =>
+			page.evaluate( () =>
+				window.wp.data.select( 'core/editor' ).getCurrentPostType()
+			)
+		)
+		.toBe( 'wp_block' );
+	await expect
+		.poll( async () => ( await getLogos( page ) ).length )
+		.toBe( 1 );
+	const uploads = await holdUploads( page );
+	await selectFirst( page, GALLERY );
+	await uploadFrom( page, 'Add', [ square ] );
+	await uploads.waitFor( 1 );
+	await page.getByRole( 'button', { name: 'Back', exact: true } ).click();
+	await expect
+		.poll( () =>
+			page.evaluate( () =>
+				window.wp.data.select( 'core/editor' ).getCurrentPostType()
+			)
+		)
+		.toBe( 'post' );
+	const savePattern = () =>
+		page.evaluate( async ( id ) => {
+			const { dispatch } = window.wp.data;
+			await dispatch( 'core' ).saveEditedEntityRecord(
+				'postType',
+				'wp_block',
+				id
+			);
+			const { content } = await window.wp.apiFetch( {
+				path: `/wp/v2/blocks/${ id }?context=edit&time=${ Date.now() }`,
+			} );
+			return content.raw.match( /wp:simple-logo-gallery\/logo .*?-->/g );
+		}, pattern.id );
+	// Saved too early, it has no empty logo, and can be saved again.
+	expect( await savePattern() ).toHaveLength( 1 );
+	await uploads.finish( 0 );
+	await expect
+		.poll( async () =>
+			( await getLogos( page ) ).map( ( { url } ) => !! url )
+		)
+		.toEqual( [ true, true ] );
+	const saved = await savePattern();
+	expect( saved ).toHaveLength( 2 );
+	expect( saved[ 1 ] ).toContain( 'icon-128x128' );
+	expect( saved[ 1 ] ).toContain( '"w":' );
+} );
+
+test( 'an upload that ends in the code editor is saved', async ( { page } ) => {
+	const logo = { ...( await upload( page, wide ) ), w: 3, h: 1 };
+	await openPost( page, block( GALLERY, {}, block( LOGO, logo ) ) );
+	const uploads = await holdUploads( page );
+	await selectFirst( page, GALLERY );
+	await uploadFrom( page, 'Add', [ square ] );
+	await uploads.waitFor( 1 );
+	await page.evaluate( () =>
+		window.wp.data.dispatch( 'core/editor' ).switchEditorMode( 'text' )
+	);
+	const code = page.locator( '.editor-post-text-editor' );
+	await expect( code ).toHaveValue( /banner/ );
+	expect(
+		( await code.inputValue() ).match( /wp:simple-logo-gallery\/logo /g )
+	).toHaveLength( 1 );
+	await uploads.finish( 0 );
+	await expect( code ).toHaveValue( /icon-128x128/ );
+	await expect
+		.poll( () =>
+			page.evaluate( () =>
+				window.wp.data.select( 'core/editor' ).isPostSavingLocked()
+			)
+		)
+		.toBe( false );
+	expect( await save( page ) ).toMatch( /icon-128x128[^>]*"w":/ );
+	await page.evaluate( () =>
+		window.wp.data.dispatch( 'core/editor' ).switchEditorMode( 'visual' )
+	);
+} );
+
+test( 'a text typed during an upload stays when the layout changes', async ( {
+	page,
+} ) => {
+	const icon = await upload( page, square );
+	const logo = { ...icon, w: 1, h: 1 };
+	await openPost( page, block( GALLERY, {}, block( LOGO, logo ) ) );
+	const uploads = await holdUploads( page );
+	await selectFirst( page, GALLERY );
+	await uploadFrom( page, 'Add', [ square ] );
+	await uploads.waitFor( 1 );
+	await openBlockSettings( page );
+	await page
+		.getByRole( 'region', { name: 'Editor settings' } )
+		.getByRole( 'textbox', { name: 'Alternative text' } )
+		.fill( 'Quillby' );
+	for ( const layout of [ 'marquee', 'wrap', 'marquee' ] ) {
+		await page.evaluate(
+			( [ name, value ] ) => {
+				const { getBlocksByName } =
+					window.wp.data.select( 'core/block-editor' );
+				window.wp.data
+					.dispatch( 'core/block-editor' )
+					.updateBlockAttributes( getBlocksByName( name ), {
+						layout: value,
+					} );
+			},
+			[ GALLERY, layout ]
+		);
+		await page.waitForTimeout( 300 );
+	}
+	await uploads.finish( 0 );
+	await expect
+		.poll( async () => ( await getLogos( page ) )[ 1 ].w > 0 )
+		.toBe( true );
+	expect( ( await getLogos( page ) )[ 1 ].alt ).toBe( 'Quillby' );
 } );
 
 test( 'leaving during an upload gives a warning', async ( { page } ) => {

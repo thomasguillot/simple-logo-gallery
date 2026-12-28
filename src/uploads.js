@@ -3,6 +3,7 @@
  */
 import { getBlobByURL, revokeBlobURL } from '@wordpress/blob';
 import { store as blockEditorStore } from '@wordpress/block-editor';
+import { serialize } from '@wordpress/blocks';
 import { useSyncExternalStore } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { store as noticesStore } from '@wordpress/notices';
@@ -11,7 +12,11 @@ import { store as noticesStore } from '@wordpress/notices';
  * Internal dependencies
  */
 import { measureLogos } from './measure';
+import { changeQuietly } from './use-automatic-change';
 import { UNMEASURED, logoFromMedia } from './utils';
+
+/** How long the size of an uploaded logo may take, in milliseconds. */
+const MEASURING_TIME = 5000;
 
 /**
  * Uploads by the temporary address of their file. They stay for as long as the
@@ -42,10 +47,10 @@ export const useUploadVersion = () =>
 	useSyncExternalStore( subscribe, () => version );
 
 /**
- * Get the upload of a file.
+ * Get the upload of a file: what the logo becomes, its size, and how it ended.
  *
  * @param {string|undefined} blob Temporary address of the file.
- * @return {{logo?: Object, metrics?: Object, isMeasured?: boolean, hasFailed?: boolean}|undefined} What is known.
+ * @return {{logo?: Object, metrics?: Object, isOver?: boolean, hasFailed?: boolean}|undefined} What is known.
  */
 export const getUpload = ( blob ) => uploads.get( blob );
 
@@ -72,51 +77,198 @@ export function showUploadError( registry, error, name = '' ) {
 }
 
 /**
- * Upload the file of a logo, once, however many logos show it.
+ * Get what a logo becomes when its upload is over.
+ *
+ * @param {Object} attributes Block attributes.
+ * @return {Object|null} The attributes that change, or null when it goes away.
+ */
+function getResult( attributes ) {
+	const { url, blob, alt, hasOwnAlt } = attributes;
+	const { logo, metrics, text } = getUpload( blob );
+	if ( ! logo ) {
+		return url ? { blob: undefined } : null;
+	}
+	// What somebody typed meanwhile stays.
+	const isTyped = alt !== text.alt || hasOwnAlt !== text.hasOwnAlt;
+	return {
+		...logo,
+		...( isTyped && { alt, hasOwnAlt } ),
+		...UNMEASURED,
+		...metrics,
+		blob: undefined,
+	};
+}
+
+const hasUpload = ( blocks, blob ) =>
+	blocks.some(
+		( { attributes, innerBlocks } ) =>
+			attributes.blob === blob || hasUpload( innerBlocks, blob )
+	);
+
+const applyResult = ( blocks, blob ) =>
+	blocks.flatMap( ( block ) => {
+		const result =
+			block.attributes.blob === blob ? getResult( block.attributes ) : {};
+		return result
+			? {
+					...block,
+					attributes: { ...block.attributes, ...result },
+					innerBlocks: applyResult( block.innerBlocks, blob ),
+				}
+			: [];
+	} );
+
+/**
+ * Get what is edited and holds a logo with this upload: posts, templates and
+ * patterns, on the screen or not.
+ *
+ * @param {Object} registry Data registry.
+ * @param {string} blob     Temporary address of the file.
+ * @return {Array} Kind, name and ID of each.
+ */
+function findPlaces( registry, blob ) {
+	const { __experimentalGetDirtyEntityRecords: getDirty } =
+		registry.select( 'core' );
+	return getDirty()
+		.map( ( { kind, name, key } ) => [ kind, name, key ] )
+		.filter( ( place ) =>
+			hasUpload( getBlocksOf( registry, place ), blob )
+		);
+}
+
+const getBlocksOf = ( registry, place ) =>
+	registry.select( 'core' ).getEntityRecordEdits( ...place )?.blocks ?? [];
+
+/**
+ * Put the result of an upload into every logo that waits for it. The author can
+ * have left the pattern or the visual editor meanwhile, so it also goes into
+ * blocks that are not on the screen. It is no undo step, and can be saved.
  *
  * @param {Object} registry Data registry.
  * @param {string} blob     Temporary address of the file.
  */
-export function startUpload( registry, blob ) {
-	const file = getBlobByURL( blob );
-	const { mediaUpload } = registry.select( blockEditorStore ).getSettings();
-	if ( uploads.has( blob ) || ! file || ! mediaUpload ) {
+function deliver( registry, blob ) {
+	const {
+		getBlockAttributes,
+		getBlockRootClientId,
+		getClientIdsWithDescendants,
+	} = registry.select( blockEditorStore );
+	const { removeBlock, selectBlock, updateBlockAttributes } =
+		registry.dispatch( blockEditorStore );
+
+	// One that was saved during the upload is not edited any more.
+	const places = [
+		...uploads.get( blob ).places,
+		...findPlaces( registry, blob ),
+	].filter( ( place ) => hasUpload( getBlocksOf( registry, place ), blob ) );
+
+	const { activeElement } = document;
+	const focused =
+		activeElement?.contentDocument?.activeElement ?? activeElement;
+	for ( const clientId of getClientIdsWithDescendants() ) {
+		const attributes = getBlockAttributes( clientId );
+		if ( attributes?.blob !== blob ) {
+			continue;
+		}
+		const result = getResult( attributes );
+		if ( result ) {
+			changeQuietly( registry, () =>
+				updateBlockAttributes( clientId, result )
+			);
+			continue;
+		}
+		const galleryId = getBlockRootClientId( clientId );
+		const hasFocus = !! focused?.closest( `[data-block="${ clientId }"]` );
+		changeQuietly( registry, () => removeBlock( clientId, false ) );
+		if ( hasFocus ) {
+			selectBlock( galleryId );
+		}
+	}
+
+	for ( const place of places ) {
+		const blocks = getBlocksOf( registry, place );
+		registry.dispatch( 'core' ).editEntityRecord(
+			...place,
+			{
+				...( hasUpload( blocks, blob ) && {
+					blocks: applyResult( blocks, blob ),
+				} ),
+				content: ( { blocks: current = [] } ) => serialize( current ),
+			},
+			{ undoIgnore: true }
+		);
+	}
+}
+
+/**
+ * Upload the file of a logo, once, however many logos show it. A logo that undo
+ * brings back after the upload gets the result at once.
+ *
+ * @param {Object} registry   Data registry.
+ * @param {Object} attributes Block attributes.
+ */
+export function startUpload( registry, attributes ) {
+	const { blob, alt, hasOwnAlt } = attributes;
+	if ( uploads.has( blob ) ) {
+		if ( uploads.get( blob ).isOver ) {
+			deliver( registry, blob );
+		}
 		return;
 	}
-	const upload = {};
+	const file = getBlobByURL( blob );
+	const { mediaUpload } = registry.select( blockEditorStore ).getSettings();
+	if ( ! file || ! mediaUpload ) {
+		return;
+	}
+	const upload = {
+		text: { alt, hasOwnAlt },
+		places: findPlaces( registry, blob ),
+	};
 	uploads.set( blob, upload );
-	const revokeWhenDone = () => {
-		if ( upload.isMeasured && ( upload.logo || upload.hasFailed ) ) {
+
+	const measuring = measureLogos( [ blob ] )
+		.then( ( results ) =>
+			change( upload, { metrics: results.get( blob ) } )
+		)
+		.catch( () => {} );
+
+	const finish = ( values ) => {
+		if ( ! upload.isOver ) {
+			change( upload, { ...values, isOver: true } );
+			deliver( registry, blob );
 			revokeBlobURL( blob );
 		}
 	};
 
-	measureLogos( [ blob ] )
-		.catch( () => new Map() )
-		.then( ( results ) => {
-			change( upload, {
-				isMeasured: true,
-				metrics: results.get( blob ),
-			} );
-			revokeWhenDone();
-		} );
-
 	mediaUpload( {
 		allowedTypes: [ 'image' ],
 		filesList: [ file ],
-		onFileChange: ( [ item ] ) => {
+		onFileChange: async ( [ item ] ) => {
 			const logo = logoFromMedia( item );
 			// WordPress can report a file more than once.
-			if ( logo && ! upload.logo ) {
-				change( upload, { logo } );
-				revokeWhenDone();
+			if ( ! logo || upload.isUploaded ) {
+				return;
+			}
+			upload.isUploaded = true;
+			// WordPress allows saving again now, and the logo has no size yet.
+			const editor = registry.dispatch( 'core/editor' );
+			editor?.lockPostSaving( blob );
+			try {
+				await Promise.race( [
+					measuring,
+					new Promise( ( resolve ) =>
+						setTimeout( resolve, MEASURING_TIME )
+					),
+				] );
+				finish( { logo } );
+			} finally {
+				editor?.unlockPostSaving( blob );
 			}
 		},
 		onError: ( error ) => {
 			showUploadError( registry, error, file.name );
-			if ( ! upload.logo ) {
-				change( upload, { hasFailed: true } );
-				revokeWhenDone();
+			if ( ! upload.isUploaded ) {
+				finish( { hasFailed: true } );
 			}
 		},
 	} );

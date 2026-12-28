@@ -22,13 +22,8 @@ import { link as linkIcon, siteLogo } from '@wordpress/icons';
 import { MediaContext } from '../media';
 import { DuotoneContext, ScrollingContext } from '../marquee';
 import { metricsFromDimensions } from '../metrics';
-import { useAutomaticChange } from '../use-automatic-change';
-import {
-	getShownLogo,
-	getUpload,
-	startUpload,
-	useUploadVersion,
-} from '../uploads';
+import { changeQuietly } from '../use-automatic-change';
+import { getShownLogo, startUpload, useUploadVersion } from '../uploads';
 import { useUploads } from '../use-uploads';
 import {
 	UNMEASURED,
@@ -50,23 +45,41 @@ import { useMeasurement } from './use-measurement';
  *
  * @param {Object}                  props
  * @param {string}                  props.clientId   Client ID of the logo.
+ * @param {string}                  props.galleryId  Client ID of the gallery.
  * @param {boolean}                 props.isSelected Whether the logo is selected.
  * @param {(items: Object) => void} props.onSelect   Called with an item of the Media Library, or with files.
  * @param {(error: string) => void} props.onError    Called with a message.
  * @return {Element} The placeholder.
  */
-function LogoPlaceholder( { clientId, isSelected, onSelect, onError } ) {
+function LogoPlaceholder( {
+	clientId,
+	galleryId,
+	isSelected,
+	onSelect,
+	onError,
+} ) {
+	const registry = useRegistry();
 	const { removeBlock } = useDispatch( blockEditorStore );
-	const changeAutomatically = useAutomaticChange( clientId );
+	const isGalleryInUse = useSelect(
+		( select ) => {
+			const { hasSelectedInnerBlock, isBlockSelected } =
+				select( blockEditorStore );
+			return (
+				isBlockSelected( galleryId ) ||
+				hasSelectedInnerBlock( galleryId )
+			);
+		},
+		[ galleryId ]
+	);
 
 	const wasSelected = useRef( false );
 	useEffect( () => {
 		if ( isSelected ) {
 			wasSelected.current = true;
-		} else if ( wasSelected.current ) {
-			changeAutomatically( () => removeBlock( clientId, false ) );
+		} else if ( wasSelected.current || ! isGalleryInUse ) {
+			changeQuietly( registry, () => removeBlock( clientId, false ) );
 		}
-	}, [ changeAutomatically, clientId, isSelected, removeBlock ] );
+	}, [ clientId, isGalleryInUse, isSelected, registry, removeBlock ] );
 
 	return (
 		<MediaPlaceholder
@@ -85,73 +98,6 @@ function LogoPlaceholder( { clientId, isSelected, onSelect, onError } ) {
 	);
 }
 
-/**
- * Upload the file that a logo shows, and put the result into the logo. A logo
- * that was removed or got another image meanwhile has no use for it.
- *
- * @param {Object}                      props
- * @param {string}                      props.clientId   Client ID of the logo.
- * @param {string}                      props.galleryId  Client ID of the gallery.
- * @param {Object}                      props.attributes Block attributes.
- * @param {{current: HTMLElement|null}} props.element    Element of the logo.
- */
-function useUpload( { clientId, galleryId, attributes, element } ) {
-	const { url, blob, alt, hasOwnAlt } = attributes;
-	const registry = useRegistry();
-	const { removeBlock, selectBlock, updateBlockAttributes } =
-		useDispatch( blockEditorStore );
-	const changeAutomatically = useAutomaticChange( clientId, true );
-	useUploadVersion();
-	const {
-		logo,
-		metrics,
-		isMeasured: isReady,
-		hasFailed,
-	} = getUpload( blob ) ?? {};
-	const before = useRef( {} );
-
-	useEffect( () => {
-		before.current = { alt, hasOwnAlt };
-		if ( blob ) {
-			startUpload( registry, blob );
-		}
-		// The text as it was when the upload began.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [ registry, blob ] );
-
-	useEffect( () => {
-		if ( logo && isReady ) {
-			const isAltChanged =
-				alt !== before.current.alt ||
-				hasOwnAlt !== before.current.hasOwnAlt;
-			changeAutomatically( () =>
-				updateBlockAttributes( clientId, {
-					...logo,
-					...( isAltChanged && { alt, hasOwnAlt } ),
-					...UNMEASURED,
-					...metrics,
-					blob: undefined,
-				} )
-			);
-		} else if ( hasFailed && url ) {
-			changeAutomatically( () =>
-				updateBlockAttributes( clientId, { blob: undefined } )
-			);
-		} else if ( hasFailed ) {
-			const { current } = element;
-			const hasFocus = current?.contains(
-				current.ownerDocument.activeElement
-			);
-			changeAutomatically( () => removeBlock( clientId, false ) );
-			if ( hasFocus ) {
-				selectBlock( galleryId );
-			}
-		}
-		// Runs once the upload is done.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [ blob, logo, isReady, hasFailed ] );
-}
-
 export default function LogoEdit( {
 	attributes,
 	setAttributes,
@@ -159,7 +105,7 @@ export default function LogoEdit( {
 	isSelected,
 	name,
 } ) {
-	const { id, url, hasOwnAlt, href } = attributes;
+	const { id, url, blob, hasOwnAlt, href } = attributes;
 	const [ isEditingLink, setIsEditingLink ] = useState( false );
 	const [ linkAnchor, setLinkAnchor ] = useState( null );
 
@@ -204,8 +150,15 @@ export default function LogoEdit( {
 			setAttributes( { ...next, ...UNMEASURED, blob: undefined } );
 		}
 	};
-	const element = useRef( null );
-	useUpload( { clientId, galleryId, attributes, element } );
+	const registry = useRegistry();
+	useUploadVersion();
+	useEffect( () => {
+		if ( blob ) {
+			startUpload( registry, attributes );
+		}
+		// The text as it is when the upload begins.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [ registry, blob ] );
 	const shown = getShownLogo( attributes );
 	const { isUploading } = shown;
 
@@ -236,7 +189,6 @@ export default function LogoEdit( {
 	// A scrolling logo can be dragged once a click has put it in rows.
 	const isScrolling = useContext( ScrollingContext );
 	const blockProps = useBlockProps( {
-		ref: element,
 		className: [
 			getItemClass( logo ),
 			! logo.url && 'is-empty',
@@ -331,6 +283,7 @@ export default function LogoEdit( {
 				) : (
 					<LogoPlaceholder
 						clientId={ clientId }
+						galleryId={ galleryId }
 						isSelected={ isSelected }
 						onSelect={ onSelectMedia }
 						onError={ onError }

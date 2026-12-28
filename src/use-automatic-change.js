@@ -7,60 +7,45 @@ import { useRegistry } from '@wordpress/data';
 import { useCallback } from '@wordpress/element';
 
 /**
- * Get a function that tells whether a block is part of the post being edited,
- * rather than of its template, a template part, a synced pattern or a preview.
+ * Whether a block is part of the post being edited, rather than of its
+ * template, a template part, a synced pattern or a preview.
  *
  * @param {Object} registry Data registry.
  * @param {string} clientId Block client ID.
- * @return {() => boolean} Returns true when saving the post saves the block. It
- *                         can be asked after the block is removed.
+ * @return {boolean} True when saving the post saves the block.
  */
-function findInEditedPost( registry, clientId ) {
+function isInEditedPost( registry, clientId ) {
 	const { areInnerBlocksControlled, getBlockName, getBlockParents } =
 		registry.select( blockEditorStore );
 	const parents = getBlockParents( clientId, true );
 	const container = parents.find( ( id ) => areInnerBlocksControlled( id ) );
 	if ( container ) {
-		const isInPost = getBlockName( container ) === 'core/post-content';
-		return () => isInPost;
+		return getBlockName( container ) === 'core/post-content';
 	}
 
 	const topLevelId = parents.at( -1 ) ?? clientId;
-	return () =>
-		!! registry
-			.select( 'core/editor' )
-			?.getEditedPostAttribute( 'blocks' )
-			?.some( ( block ) => block.clientId === topLevelId );
+	return !! registry
+		.select( 'core/editor' )
+		?.getEditedPostAttribute( 'blocks' )
+		?.some( ( block ) => block.clientId === topLevelId );
 }
 
 /**
- * Get the template part, pattern or template that holds a block which is not
- * part of the post being edited.
+ * Make changes that are no undo step and do not turn Save on.
  *
- * @param {Object} registry Data registry.
- * @param {string} clientId Block client ID.
- * @return {Array} Post type and ID.
+ * @param {Object}          registry Data registry.
+ * @param {...(() => void)} changes  Functions that each make one change.
  */
-function getHolder( registry, clientId ) {
-	const { areInnerBlocksControlled, getBlock, getBlockParents } =
-		registry.select( blockEditorStore );
-	const holder = getBlockParents( clientId, true ).find( ( id ) =>
-		areInnerBlocksControlled( id )
+export function changeQuietly( registry, ...changes ) {
+	const { __unstableMarkNextChangeAsNotPersistent: markNotPersistent } =
+		registry.dispatch( blockEditorStore );
+
+	registry.batch( () =>
+		changes.forEach( ( change ) => {
+			markNotPersistent?.( { history: 'ignore' } );
+			change();
+		} )
 	);
-	const { name, attributes } = ( holder && getBlock( holder ) ) || {};
-	if ( name === 'core/block' ) {
-		return [ 'wp_block', attributes.ref ];
-	}
-	if ( name === 'core/template-part' ) {
-		const theme =
-			attributes.theme ||
-			registry.select( 'core' ).getCurrentTheme()?.stylesheet;
-		return [ 'wp_template_part', `${ theme }//${ attributes.slug }` ];
-	}
-	return [
-		'wp_template',
-		registry.select( 'core/editor' )?.getCurrentTemplateId?.(),
-	];
 }
 
 /**
@@ -73,49 +58,25 @@ function getHolder( registry, clientId ) {
  * a template part or a synced pattern is left as it is: its change is saved
  * with the next edit there.
  *
- * @param {string}  clientId    Client ID of the block that changes.
- * @param {boolean} isRequested Whether the author waits for the change, so that
- *                              it has to be saved in the other places too.
+ * @param {string} clientId Client ID of the block that changes.
  * @return {(...changes: Array<() => void>) => void} Runs functions that each make one change.
  */
-export function useAutomaticChange( clientId, isRequested = false ) {
+export function useAutomaticChange( clientId ) {
 	const registry = useRegistry();
 
 	return useCallback(
 		( ...changes ) => {
-			const {
-				__unstableMarkNextChangeAsNotPersistent: markNotPersistent,
-			} = registry.dispatch( blockEditorStore );
+			changeQuietly( registry, ...changes );
 
-			// The change can remove the block, and WordPress lists the blocks of
-			// the post only after the first change.
-			const isInEditedPost = findInEditedPost( registry, clientId );
-			const [ type, id ] = isRequested
-				? getHolder( registry, clientId )
-				: [];
-
-			registry.batch( () =>
-				changes.forEach( ( change ) => {
-					markNotPersistent?.( { history: 'ignore' } );
-					change();
-				} )
-			);
-
-			const edits = {
-				content: ( { blocks = [] } ) => serialize( blocks ),
-			};
-			if ( isInEditedPost() ) {
-				registry
-					.dispatch( 'core/editor' )
-					.editPost( edits, { undoIgnore: true } );
-			} else if ( type && id ) {
-				registry
-					.dispatch( 'core' )
-					.editEntityRecord( 'postType', type, id, edits, {
-						undoIgnore: true,
-					} );
+			if ( isInEditedPost( registry, clientId ) ) {
+				registry.dispatch( 'core/editor' ).editPost(
+					{
+						content: ( { blocks = [] } ) => serialize( blocks ),
+					},
+					{ undoIgnore: true }
+				);
 			}
 		},
-		[ registry, clientId, isRequested ]
+		[ registry, clientId ]
 	);
 }

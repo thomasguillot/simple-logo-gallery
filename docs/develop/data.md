@@ -40,7 +40,7 @@ A number outside its limits is brought to the nearest one.
 | Attribute | Value |
 | --- | --- |
 | `id`, `url` | The image. A logo without a `url` is not printed. The editor shows buttons to choose one |
-| `blob` | Only in the editor, never saved: the temporary address of a file while it uploads |
+| `blob` | Only in the editor, never saved: the temporary address of a file while it uploads. A logo with neither `id`, `url` nor `metadata` is not saved |
 | `alt` | The alternative text. Absent when it is empty |
 | `hasOwnAlt` | `true` when `alt` belongs to the logo, also when it is empty. Without it, see [Alternative text](#alternative-text) |
 | `href` | The link |
