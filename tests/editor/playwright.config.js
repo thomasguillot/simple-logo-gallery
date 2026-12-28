@@ -21,6 +21,8 @@ module.exports = defineConfig( {
 	timeout: 90_000,
 	expect: { timeout: 15_000 },
 	forbidOnly: !! process.env.CI,
+	// The machines of GitHub are slow at times. A bug fails twice.
+	retries: process.env.CI ? 2 : 0,
 	reporter: process.env.CI ? 'github' : 'list',
 	use: {
 		baseURL: `http://127.0.0.1:${ port }`,

@@ -1969,12 +1969,17 @@ test( 'a marquee stands still in previews, and is not dragged while it scrolls',
 	await expect( gallery ).toHaveAttribute( 'draggable', 'false' );
 	await expect( logos.first() ).toHaveAttribute( 'draggable', 'false' );
 
-	await page.evaluate( () =>
-		window.wp.data
-			.dispatch( 'core/block-editor' )
-			.updateSettings( { isPreviewMode: true } )
-	);
-	await expect( track ).toHaveCSS( 'animation-name', 'none' );
+	// The editor can set its own settings again while it still loads.
+	await expect( async () => {
+		await page.evaluate( () =>
+			window.wp.data
+				.dispatch( 'core/block-editor' )
+				.updateSettings( { isPreviewMode: true } )
+		);
+		await expect( track ).toHaveCSS( 'animation-name', 'none', {
+			timeout: 1000,
+		} );
+	} ).toPass();
 	await expect( copies.first() ).toBeVisible();
 	expect( await countRows( logos ) ).toBe( 1 );
 } );
