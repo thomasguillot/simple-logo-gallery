@@ -25,6 +25,7 @@ Simple Logo Gallery is a WordPress plugin with one block: a row of logos, sized 
 | `simple-logo-gallery.php` | Registers the block and prints it |
 | `src/` | The editor, the measuring and the styles |
 | `src/block.json`, `src/logo/block.json` | Attributes, defaults and limits. The editor and PHP both read them |
+| `src/example.js` | The preview of the block in the inserter: the logos of `demo/logos/`, which `webpack.config.js` puts into the script, with the sizes of `demo/content/pages/home.html` |
 | `tests/` | JavaScript, PHP and editor tests |
 | `docs/` | The documentation, which the website shows |
 | `demo/` | A demo site. See [its README](demo/README.md) |
@@ -105,7 +106,7 @@ In one pull request:
 | What people see or do | Its page in `docs/`, and the pictures it makes untrue |
 | The markup, a class or a property | [Markup and CSS](docs/develop/markup-and-css.md) |
 | An attribute | [What is stored](docs/develop/data.md) |
-| The way logos are measured | Run `node bin/make-demo-logos.js`, and copy the new values into the pages in `demo/content/` |
+| The way logos are measured | Run `node bin/make-demo-logos.js`, and copy the new values into the pages in `demo/content/` and `src/example.js` |
 | The marquee, the keyboard or screen readers | [Accessibility](docs/accessibility.md). Claim nothing that you did not test |
 | A setting, or what the plugin offers | `readme.txt` above its changelog, and [its pictures](#pictures-for-wordpressorg) |
 | The steps in `blueprint.json` | The same steps in `demo/blueprint-local.json` and `.wordpress-org/blueprints/blueprint.json` |

@@ -2367,6 +2367,103 @@ test( 'the pause button of a full-width marquee keeps away from the edge of the 
 	}
 } );
 
+test( 'the preview in the inserter shows the logos of the demo', async ( {
+	page,
+} ) => {
+	const demo = path.join( __dirname, '../../demo' );
+	const names = fs
+		.readdirSync( path.join( demo, 'logos' ) )
+		.map( ( name ) => path.basename( name, '.svg' ) );
+	const measured = fs
+		.readFileSync( path.join( demo, 'content/pages/home.html' ), 'utf8' )
+		.match( /(?<=logo-gallery\/logo )\{.*\}(?= \/-->)/g )
+		.map( ( attributes ) => JSON.parse( attributes ) );
+
+	await openPost( page, '' );
+	const logos = await page.evaluate(
+		async ( [ name, files ] ) => {
+			const load = async ( url ) => {
+				const image = new window.Image();
+				image.src = url;
+				await image.decode();
+				return image;
+			};
+			// The share of the picture that differs from the file of the demo.
+			const compare = async ( url, svg ) => {
+				const [ one, other ] = await Promise.all( [
+					load( url ),
+					load( `data:image/svg+xml,${ encodeURIComponent( svg ) }` ),
+				] );
+				const [ a, b ] = [ one, other ].map( ( image ) => {
+					const canvas = document.createElement( 'canvas' );
+					canvas.width = other.naturalWidth;
+					canvas.height = other.naturalHeight;
+					const context = canvas.getContext( '2d' );
+					context.drawImage(
+						image,
+						0,
+						0,
+						canvas.width,
+						canvas.height
+					);
+					return context.getImageData(
+						0,
+						0,
+						canvas.width,
+						canvas.height
+					).data;
+				} );
+				return (
+					a.reduce(
+						( sum, value, i ) => sum + Math.abs( value - b[ i ] ),
+						0
+					) /
+					( a.length * 255 )
+				);
+			};
+			return Promise.all(
+				window.wp.blocks
+					.getBlockType( name )
+					.example.innerBlocks.map( async ( { attributes } ) => {
+						const { url, ...rest } = attributes;
+						return {
+							rest,
+							isInline: url.startsWith( 'data:' ),
+							difference: await compare(
+								url,
+								files[ rest.alt.toLowerCase() ]
+							),
+						};
+					} )
+			);
+		},
+		[
+			GALLERY,
+			Object.fromEntries(
+				names.map( ( name ) => [
+					name,
+					fs.readFileSync(
+						path.join( demo, 'logos', `${ name }.svg` ),
+						'utf8'
+					),
+				] )
+			),
+		]
+	);
+
+	expect(
+		logos.map( ( { rest } ) => rest.alt.toLowerCase() ).sort()
+	).toEqual( names.sort() );
+	for ( const { rest, isInline, difference } of logos ) {
+		const { url, ...expected } = measured.find(
+			( { alt } ) => alt === rest.alt
+		);
+		expect( rest ).toEqual( expected );
+		expect( isInline ).toBe( true );
+		expect( difference ).toBeLessThan( 0.005 );
+	}
+} );
+
 test( 'one link can open in a new tab, and the gallery sets all of them', async ( {
 	page,
 } ) => {

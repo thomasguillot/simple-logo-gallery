@@ -108,6 +108,7 @@ Yes. Select a logo and use the link button in its toolbar. The gallery's setting
 * Add a logo after the one you select, with the plus beside the icon of the gallery, as for an image in the core Gallery block. It needs WordPress 7.2
 * See all logos in a list when you open the sidebar of the gallery. A selected logo has an arrow back to its gallery
 * Choose the layout from a list
+* See real-looking logos when you point at the block in the inserter
 * Find the spacing in Styles, under Dimensions, as "Block spacing"
 * Find the same link icon as on an image
 * Keep Link and Replace out of the way while several logos are selected. Before, Replace put one logo in place of all of them

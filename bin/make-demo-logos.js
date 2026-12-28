@@ -314,6 +314,6 @@ async function measure( names ) {
 	);
 
 	console.log(
-		`Wrote ${ names.length } logos and site/src/data/logos.json. Copy new measurements into the pages and posts in demo/content/ by hand.`
+		`Wrote ${ names.length } logos and site/src/data/logos.json. Copy new measurements into the pages and posts in demo/content/ and into src/example.js by hand.`
 	);
 } )();
