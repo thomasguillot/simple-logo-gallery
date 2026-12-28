@@ -17,7 +17,7 @@ import { Popover, ToolbarButton, ToolbarGroup } from '@wordpress/components';
 import { useDispatch, useSelect } from '@wordpress/data';
 import { useContext, useEffect, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import { plus } from '@wordpress/icons';
+import { link as linkIcon, plus } from '@wordpress/icons';
 
 /**
  * Internal dependencies
@@ -135,7 +135,7 @@ export default function LogoEdit( {
 				<ToolbarGroup>
 					<ToolbarButton
 						ref={ setLinkAnchor }
-						icon="admin-links"
+						icon={ linkIcon }
 						label={
 							href
 								? __( 'Edit link', 'simple-logo-gallery' )
