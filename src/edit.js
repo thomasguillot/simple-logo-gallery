@@ -660,17 +660,6 @@ export default function Edit( {
 							__nextHasNoMarginBottom
 						/>
 					) }
-				</PanelBody>
-				<PanelBody
-					title={ __( 'Logos', 'simple-logo-gallery' ) }
-					initialOpen={ false }
-				>
-					<p>
-						{ __(
-							'Alternative text comes from each image in the Media Library.',
-							'simple-logo-gallery'
-						) }
-					</p>
 					<BaseControl
 						{ ...measureControl.baseControlProps }
 						__nextHasNoMarginBottom

@@ -1372,7 +1372,6 @@ test( 'measuring again keeps the sizes of images that cannot load', async ( {
 	);
 	await selectFirst( page, GALLERY );
 	await openBlockSettings( page );
-	await page.getByRole( 'button', { name: 'Logos', exact: true } ).click();
 	const measure = page.getByRole( 'button', { name: 'Measure logos again' } );
 
 	await measure.click();
@@ -1450,7 +1449,6 @@ test( 'measuring again follows a file edited in the Media Library', async ( {
 	);
 	await selectFirst( page, GALLERY );
 	await openBlockSettings( page );
-	await page.getByRole( 'button', { name: 'Logos', exact: true } ).click();
 
 	// The item now has another file, a square one.
 	await page.route( `**/${ path.basename( edited ) }*`, ( route ) =>
@@ -1496,7 +1494,6 @@ test( 'measuring again does not replace a size read from pixels with one from di
 	);
 	await selectFirst( page, GALLERY );
 	await openBlockSettings( page );
-	await page.getByRole( 'button', { name: 'Logos', exact: true } ).click();
 	await page.getByRole( 'button', { name: 'Measure logos again' } ).click();
 
 	await expect(
