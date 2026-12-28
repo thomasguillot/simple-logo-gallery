@@ -29,7 +29,7 @@ export function AltTextControl( { value, isLinked, onChange } ) {
 		note = value.trim()
 			? ''
 			: __(
-					'Without it, the link is named after the title of the image or its file.',
+					'If you leave it empty, screen readers read the title of the image or its file name.',
 					'simple-logo-gallery'
 				);
 	}

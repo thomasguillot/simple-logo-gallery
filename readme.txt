@@ -8,21 +8,21 @@ Stable tag: 1.5.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-A block that shows a row of logos sized to look balanced next to each other.
+Adds a block for a row of logos that all look equally large, whatever their shape.
 
 == Description ==
 
-Put a wide wordmark next to a square badge and one of them always looks wrong. Give them the same height and the wordmark shouts; give them the same width and the badge does.
+Logos come in all shapes. At the same height, a long name looks huge next to a round badge. At the same width, the badge looks huge instead.
 
-Simple Logo Gallery fixes that. Pick your logos from the Media Library and the block sizes each one by its shape and how much ink it has, trims the transparent space around the artwork, and lines them up on their visual center. The result is a row that reads as even.
+This block makes them look equally large. Upload your logos or choose them from the Media Library. The block looks at the shape of each logo and how bold it is, ignores the transparent space around it, and lines it up with the others.
 
-* **No front-end JavaScript.** The block measures your logos once, in the editor. Visitors get plain images and a small stylesheet.
-* **Works on every screen.** Logos wrap onto evenly filled rows, or shrink together to stay on one row. Set a separate size for small screens.
-* **Marquee.** Logos scroll in a seamless loop, at the speed and in the direction you choose. It pauses while the pointer is over the logos. A pause button shows when someone reaches it with the keyboard, and a setting shows it to everybody. Visitors who ask for reduced motion get the wrapping row instead.
-* **Simple controls.** Size, spacing and alignment. Each logo is its own block: move, replace, link or remove it right in the editor, like images in the core Gallery block.
-* **Alt text for each logo.** A new logo starts with the text of the Media Library. Change it in the logo's settings, as for an image in the core Gallery block.
-* **Coming from a Gallery?** Turn a core Gallery block, or several Image blocks, into a logo gallery from the block's toolbar, and back into a Gallery.
-* **Fits your theme.** Supports wide and full alignment, margin and padding, a background color, and duotone filters, so a set of mixed-color logos can share one look. A logo can have a duotone of its own.
+* **No JavaScript for visitors.** The block works out the sizes in the editor. Your pages get plain images and one small stylesheet.
+* **Fits small screens.** Logos wrap onto more rows, or shrink together to stay on one row. You can set another size for small screens.
+* **Marquee.** Logos scroll in a loop, at the speed and in the direction you choose. They pause under the pointer, and you can show a pause button. People who use a keyboard can always reach that button. Visitors who ask for less motion see the logos in rows, standing still.
+* **Familiar to edit.** Each logo is a block of its own. Move, replace, link or remove it in the editor, as you do with an image in the Gallery block.
+* **Alternative text for each logo.** A new logo starts with the text that its image has in the Media Library. You can change it in the sidebar.
+* **Starts from a Gallery, too.** Turn a Gallery block, or several Image blocks, into a logo gallery from the toolbar. You can also turn it back into a Gallery.
+* **Your colors and widths.** Choose wide or full width, padding, margin and a background color. A duotone gives logos in different colors one look, and a logo can have a duotone of its own.
 
 The sizing uses [logo-soup](https://github.com/sanity-labs/logo-soup) by Sanity, which is bundled with the plugin under the MIT license and runs in your browser while you edit. The plugin makes no requests to any outside service.
 
@@ -35,7 +35,7 @@ The block's JavaScript and CSS are built with `@wordpress/scripts`. The source, 
 1. In WP Admin, go to Plugins > Add Plugin, search for "Simple Logo Gallery", install it, and activate it.
 2. Edit a post or page and add the Simple Logo Gallery block.
 3. Upload your logos or choose them from the Media Library.
-4. Adjust the size and spacing in the block settings.
+4. In the sidebar of the block, change Size under Settings and Block spacing under Styles.
 
 == Frequently Asked Questions ==
 
@@ -47,78 +47,78 @@ A PNG with a transparent background. SVG looks sharp too, but WordPress blocks S
 
 The block shows the whole picture, background included, and sizes it by the artwork inside. On a page of the same color you only see the logo. On any other color you see a box around it, so use a transparent PNG there. Cut wide margins off the file first: a small logo in a large picture is shown smaller than its neighbors.
 
-= My logos are dark and so is my section. =
+= How do I show dark logos on a dark background? =
 
 Select the gallery, choose "Apply duotone filter" in its toolbar and set both Shadows and Highlights to white. It works on single-color logos with a transparent background. The gallery can have a dark background color of its own: pick it under Styles in the sidebar.
 
 = I already have a Gallery of logos. Do I need to start again? =
 
-No. Select the Gallery, or several Image blocks, click the block's icon in the toolbar and choose Simple Logo Gallery. The order, links and alt text stay. Captions do not move along. The same menu turns the logos back into a Gallery.
+No. Select the Gallery, or several Image blocks, click the block's icon in the toolbar and choose Simple Logo Gallery. The order, links and alternative text stay. Captions are left out. The same menu turns the logos back into a Gallery.
 
-= Where do I change the alt text of a logo? =
+= Where do I change the alternative text of a logo? =
 
 Select the logo and fill in "Alternative text" in the sidebar. The text belongs to that logo, and the Media Library keeps its own. A logo you added before version 1.6.0 shows the text of the Media Library until you change it in the sidebar.
 
 = Why do my logos wrap onto two rows? =
 
-The row is as wide as your content area. When the logos don't fit, they wrap, and the browser evens out the rows. A gallery long enough for many rows can still end with a single logo. To give them more room, set the block to wide or full width, reduce the size or spacing, or set the layout to "One row" to make the logos shrink instead of wrapping, or to "Marquee" to scroll them. "One row" is best with a few logos: many logos in a narrow column get very small.
+They don't fit on one row. For more room, set the block to wide or full width, or make Size or Block spacing smaller. You can also choose another layout. "One row" makes the logos shrink, which works best with a few of them. "Marquee" makes them scroll.
 
-= I replaced a logo's file and it looks the wrong size. =
+= Why does a logo look the wrong size after I replaced its file? =
 
 Open the page in the editor, select the gallery and save. The editor looks at the files and corrects the size of a logo that changed. If the new file has a different name, or the size stays wrong, select the logo and use Replace in its toolbar.
 
-= Does it load anything on the front end? =
+= What does the block load on my site? =
 
-One small stylesheet, and it loads only on pages that use the block. There is no JavaScript.
+One small stylesheet, and only on pages that use the block. There is no JavaScript, also not for the marquee.
 
-= Does the marquee need JavaScript? =
+= How do visitors stop the marquee? =
 
-No. It is a CSS animation. The logos pause while the pointer is over them. A pause button stops them until it is used again. In a gallery that you add in the editor it shows only when someone reaches it with the Tab key, unless you turn on "Show pause button". When someone tabs to a linked logo, the scrolling stops and that logo is brought into view. Visitors whose device asks for reduced motion get the normal wrapping row instead, without the button.
+The logos pause while the pointer is over them, and when someone reaches a linked logo with the Tab key. A pause button stops them until it is used again. In a gallery that you add in the editor, the button shows only when someone reaches it with the Tab key. Turn on "Show pause button" to show it to everybody. Visitors whose device asks for less motion see the logos in rows, standing still, without the button.
 
 = Should I show the pause button? =
 
-Turn on "Show pause button" in the block's settings if your site has to meet accessibility rules. Some visitors cannot read or use a page while something on it keeps moving, and WCAG 2.2.2 asks for a way to stop it. The button is small and sits at the end of the row.
+Yes, if your site has to meet accessibility rules: WCAG 2.2.2 asks for a way to stop what moves. It also helps on any other site, because some people find it hard to read while something moves. The button is small and sits at the end of the row.
 
-When it is off, which is how a gallery that you add in the editor starts, people who use a keyboard or a screen reader can still reach the button. People who use touch cannot stop the logos then. A gallery saved without this setting, such as one you already have or one written by code, shows the button until you turn it off.
+A gallery that you add in the editor starts without it. People who use a keyboard or a screen reader can still reach the button then, but people who use touch cannot stop the logos. A gallery saved without this setting, such as an older one or one written by code, shows the button until you turn it off.
 
 = Can each logo link somewhere? =
 
-Yes. Select a logo and use the link button in its toolbar. The gallery's settings can make links open in a new tab.
+Yes. Select a logo and choose Link in its toolbar. To open one link in a new tab, choose Advanced in the link window and turn on "Open in new tab". For all of them, select the gallery and turn on "Open links in new tab".
 
 == Screenshots ==
 
-1. The same eight logos at one height, and in a Simple Logo Gallery block.
+1. Eight logos at one height, and the same logos with the plugin, where they look equally large.
 2. The block in the editor, with the list of its logos in the sidebar.
-3. Select a logo to move, link, replace or remove it, or to edit its alt text.
-4. On a phone, logos wrap onto evenly filled rows.
+3. Select a logo to move, link, replace or remove it, or to edit its alternative text.
+4. On a phone, the logos wrap onto more rows.
 
 == Changelog ==
 
 = 1.6.0 =
 
-* A marquee scrolls in the editor too, as on your site. While you select the gallery or one of its logos, you see all of them in rows, without the fade and the pause button
-* Give the gallery a background color. The pause button of a marquee is then black or white, whichever is easier to see
+* Scroll a marquee in the editor too. While you edit the logos, they stand still in rows, without the fade and the pause button
+* Give the gallery a background color. The pause button turns black or white, whichever is easier to see
 * Give the pause button of a marquee more room. In a full-width gallery it keeps away from the edge of the screen, and the row of logos is a little shorter
-* Give a logo a duotone of its own, for example to correct its color. It takes the place of the one of the gallery
-* Edit the alt text of a logo in the sidebar, as for an image in the core Gallery block. New logos copy it from the Media Library. Logos you already have keep following the Media Library until you change their text
-* Add logos with a menu that has Upload too. The Media Library opens on "Add to gallery", ready to pick from
-* Find the first new logo selected after you add some. A marquee brings it into view
+* Give a logo a duotone of its own, in place of the one of the gallery
+* Edit the alternative text of a logo in the sidebar. New logos start with the text from the Media Library. Logos you already have follow the Media Library until you change their text
+* Upload logos from the Add menu in the toolbar, or pick them in the Media Library, which now opens on "Add to gallery"
+* Select the first new logo after you add some, and bring it into view in a marquee
 * See logos at once while they upload
 * Open the link of a single logo in a new tab
-* Add a logo after the one you select, with the plus beside the icon of the gallery, as for an image in the core Gallery block. It needs WordPress 7.2
-* See all logos in a list when you open the sidebar of the gallery. A selected logo has an arrow back to its gallery
+* Add a logo after the selected one with the plus in its toolbar. It needs WordPress 7.2
+* List all logos in the sidebar of the gallery. The arrow in the sidebar of a logo leads back to the gallery
 * Choose the layout from a list
 * See real-looking logos when you point at the block in the inserter
-* Find the spacing in Styles, under Dimensions, as "Block spacing"
-* Find the same link icon as on an image
-* Keep Link and Replace out of the way while several logos are selected. Before, Replace put one logo in place of all of them
+* Move the spacing to Styles, under Dimensions, and call it "Block spacing"
+* Use the same link icon as on an image
+* Hide Link and Replace while several logos are selected. Before, Replace put one logo in place of all of them
 * Drop files from your computer between two logos to add them, or on a logo to replace it
-* Drop a dragged logo where you let it go. Before, it jumped to the front of the gallery
-* Put a new file only in the logo you chose it for, also when you select other logos while it uploads
+* Keep a dragged logo where you drop it. Before, it jumped to the front of the gallery
+* Replace only the logo you chose, also when you select others while the file uploads
 * Hide Add in a gallery whose layout is locked
-* Show a logo without a saved size in a synced pattern as large as on the page
-* Get the right size after a logo's file changed: select the gallery and save the page. "Measure logos again" and the panel "Logos" are gone
-* Lay out the gallery from right to left on sites in such a language. This was missing in the editor, and on sites that link the stylesheet of the block instead of printing it in the page: there, galleries aligned left or right change sides, and a marquee no longer has an empty stretch
+* Show logos in a synced pattern in the editor as large as on the page
+* Correct the size of a logo when its file has changed: select the gallery and save the page. "Measure logos again" and the panel "Logos" are gone
+* Lay out the gallery from right to left on sites in such a language, also in the editor. On some sites, galleries aligned left or right change sides, and a marquee no longer has an empty stretch
 
 = 1.5.1 =
 

@@ -27,7 +27,7 @@ import {
 } from '@wordpress/components';
 import { useDispatch, useRegistry, useSelect } from '@wordpress/data';
 import { useCallback, useEffect, useMemo, useState } from '@wordpress/element';
-import { __, sprintf } from '@wordpress/i18n';
+import { __ } from '@wordpress/i18n';
 import { pause } from '@wordpress/icons';
 import { store as noticesStore } from '@wordpress/notices';
 
@@ -77,7 +77,7 @@ const LAYOUTS = [
 
 const LAYOUT_HELP = {
 	wrap: __(
-		'Logos wrap onto balanced rows when they run out of room.',
+		'Logos that do not fit on one row wrap onto more rows of about the same width.',
 		'simple-logo-gallery'
 	),
 	row: __(
@@ -85,7 +85,7 @@ const LAYOUT_HELP = {
 		'simple-logo-gallery'
 	),
 	marquee: __(
-		'Logos scroll in a loop. You edit them in rows.',
+		'Logos scroll in a loop. While you edit them, they stand still in rows.',
 		'simple-logo-gallery'
 	),
 };
@@ -462,7 +462,7 @@ export default function Edit( {
 							<RangeControl
 								label={ __( 'Speed', 'simple-logo-gallery' ) }
 								help={ __(
-									'About this many pixels per second.',
+									'Select another block to see the speed.',
 									'simple-logo-gallery'
 								) }
 								value={ clampNumber( marqueeSpeedAttr, SPEED ) }
@@ -497,7 +497,7 @@ export default function Edit( {
 									'simple-logo-gallery'
 								) }
 								help={ __(
-									'Some visitors cannot read or use a page while something on it keeps moving. Accessibility rules such as WCAG 2.2.2 ask for a way to stop it.',
+									'Some people find it hard to read while something moves. The button lets them stop the logos.',
 									'simple-logo-gallery'
 								) }
 								checked={ marqueePauseButton }
@@ -512,6 +512,10 @@ export default function Edit( {
 					) }
 					<RangeControl
 						label={ __( 'Size', 'simple-logo-gallery' ) }
+						help={ __(
+							'All logos look equally large, so some are taller or wider than others.',
+							'simple-logo-gallery'
+						) }
 						value={ baseSize }
 						onChange={ ( value ) =>
 							setAttributes( {
@@ -532,16 +536,13 @@ export default function Edit( {
 						help={
 							typeof baseSizeMobile === 'number'
 								? __(
-										'Used on screens up to 600px wide.',
+										'For phones and other narrow screens.',
 										'simple-logo-gallery'
 									)
-								: sprintf(
-										/* translators: %d: size in pixels. */
-										__(
-											'Used on screens up to 600px wide. Automatic: %dpx.',
-											'simple-logo-gallery'
-										),
-										autoSmallSize
+								: __(
+										/* translators: Size is the name of the setting above. */
+										'For phones and other narrow screens. Follows Size until you change it.',
+										'simple-logo-gallery'
 									)
 						}
 						value={
@@ -572,7 +573,7 @@ export default function Edit( {
 					{ hasLinks && (
 						<ToggleControl
 							label={ __(
-								'Open links in a new tab',
+								'Open links in new tab',
 								'simple-logo-gallery'
 							) }
 							checked={ linkTarget === '_blank' }

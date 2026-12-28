@@ -265,14 +265,7 @@ export default function LogoEdit( {
 							<ToolbarButton
 								ref={ setLinkAnchor }
 								icon={ linkIcon }
-								label={
-									href
-										? __(
-												'Edit link',
-												'simple-logo-gallery'
-											)
-										: __( 'Link', 'simple-logo-gallery' )
-								}
+								label={ __( 'Link', 'simple-logo-gallery' ) }
 								isActive={ !! href }
 								aria-expanded={ isEditingLink }
 								onClick={ () =>

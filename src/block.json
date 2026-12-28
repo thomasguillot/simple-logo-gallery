@@ -5,13 +5,14 @@
 	"version": "1.5.1",
 	"title": "Simple Logo Gallery",
 	"category": "media",
-	"description": "Show a row of logos sized to look balanced next to each other.",
+	"description": "Display a row of logos that all look equally large.",
 	"keywords": [
 		"logo",
 		"logos",
 		"partners",
 		"clients",
 		"sponsors",
+		"brands",
 		"marquee",
 		"carousel"
 	],

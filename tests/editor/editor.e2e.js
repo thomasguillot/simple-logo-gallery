@@ -765,7 +765,9 @@ test( 'a new logo copies the alt text of the Media Library, and keeps its own', 
 	);
 	const settings = page.getByRole( 'region', { name: 'Editor settings' } );
 	const field = settings.getByRole( 'textbox', { name: 'Alternative text' } );
-	const linkNote = settings.getByText( 'Without it, the link is named' );
+	const linkNote = settings.getByText(
+		'If you leave it empty, screen readers read'
+	);
 	await openBlockSettings( page );
 	await selectFirst( page, LOGO );
 	await expect( field ).toHaveValue( 'Typed' );
@@ -2483,7 +2485,7 @@ test( 'one link can open in a new tab, and the gallery sets all of them', async 
 	const openLink = async ( index ) => {
 		await selectNth( page, LOGO, index );
 		await toolbar
-			.getByRole( 'button', { name: /^(Edit l|L)ink$/ } )
+			.getByRole( 'button', { name: 'Link', exact: true } )
 			.click();
 		await page
 			.locator( '.block-editor-link-control' )
@@ -2546,7 +2548,7 @@ test( 'one link can open in a new tab, and the gallery sets all of them', async 
 
 	await selectNth( page, GALLERY, 1 );
 	await openGallerySettings( page );
-	const all = page.getByRole( 'checkbox', { name: /^Open links in/ } );
+	const all = page.getByRole( 'checkbox', { name: 'Open links in new tab' } );
 	await expect( all ).toBeChecked();
 	await all.click();
 	await expect(

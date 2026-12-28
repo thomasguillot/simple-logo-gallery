@@ -4,7 +4,7 @@ Read this before you change Simple Logo Gallery, also when a coding agent does t
 
 ## What it is
 
-Simple Logo Gallery is a WordPress plugin with one block: a row of logos, sized to look balanced next to each other.
+Simple Logo Gallery is a WordPress plugin with one block: a row of logos that all look equally large.
 
 | Word on the screen | In code | What it is |
 | --- | --- | --- |

@@ -5,7 +5,7 @@
 	"version": "1.5.1",
 	"title": "Logo",
 	"category": "media",
-	"description": "A logo in a Simple Logo Gallery.",
+	"description": "Display a logo, with an optional link.",
 	"parent": [ "simple-logo-gallery/logo-gallery" ],
 	"textdomain": "simple-logo-gallery",
 	"attributes": {

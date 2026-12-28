@@ -2,7 +2,7 @@
 	"name": "simple-logo-gallery",
 	"version": "1.5.1",
 	"private": true,
-	"description": "A WordPress block that shows a row of logos sized to look balanced next to each other.",
+	"description": "A WordPress block for a row of logos that all look equally large, whatever their shape.",
 	"author": "Thomas Guillot",
 	"license": "GPL-2.0-or-later",
 	"homepage": "https://github.com/thomasguillot/simple-logo-gallery",

@@ -1,10 +1,10 @@
 # Simple Logo Gallery
 
-A WordPress block that shows a row of logos sized to look balanced next to each other.
+A WordPress block for a row of logos that all look equally large, whatever their shape.
 
-Put a wide wordmark next to a square badge and one of them always looks wrong. This block sizes each logo by its shape and how much ink it has, trims the transparent space around the artwork, and lines the logos up on their visual center.
+Logos come in all shapes. At the same height, a long name looks huge next to a round badge. This block looks at the shape of each logo and how bold it is, ignores the transparent space around it, and lines it up with the others.
 
-![The same eight logos at one height, and in a Simple Logo Gallery block](.wordpress-org/screenshot-1.png)
+![Eight logos at one height, and the same logos with the plugin, where they look equally large](.wordpress-org/screenshot-1.png)
 
 ## Documentation
 

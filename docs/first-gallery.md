@@ -17,7 +17,7 @@ This page is for editors. Before you start, have your logo files at hand. [Prepa
 1. Drop your files on the box, choose **Upload**, or pick files already on your site with **Media Library**.
 2. Wait a moment. The logos show in the order you chose them, each already sized. There is nothing to set for that.
 
-<!-- site: Shot name="first-gallery-2" alt="A gallery of eight different logos in the editor, sized so that wide names and round badges look balanced." -->
+<!-- site: Shot name="first-gallery-2" alt="A gallery of eight different logos in the editor, sized so that wide names and round badges look equally large." -->
 
 ## Publish
 
