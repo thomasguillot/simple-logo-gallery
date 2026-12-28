@@ -955,6 +955,20 @@ test( 'an empty logo takes a file, or goes away', async ( { page } ) => {
 	expect( await getLogos( page ) ).toHaveLength( 8 );
 } );
 
+test( 'another block that somebody put between the logos by hand is kept', async ( {
+	page,
+} ) => {
+	const logo = { ...( await upload( page, wide ) ), alt: 'Wide' };
+	const text =
+		'<!-- wp:paragraph -->\n<p>Between the logos</p>\n<!-- /wp:paragraph -->';
+	await openPost(
+		page,
+		block( GALLERY, {}, block( LOGO, logo ) + text + block( LOGO, logo ) )
+	);
+	await waitForSizes( page );
+	expect( await save( page ) ).toContain( 'Between the logos' );
+} );
+
 test( 'an empty logo in saved content goes away when the post is opened', async ( {
 	page,
 } ) => {
