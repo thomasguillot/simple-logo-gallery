@@ -1898,6 +1898,200 @@ for ( const layout of [ 'wrap', 'marquee' ] ) {
 	} );
 }
 
+/**
+ * Drag files over the canvas, and drop them.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {{x: number, y: number}}          point  Place in the window.
+ * @param {string[]}                        files  Names of listing images.
+ * @param {boolean}                         isDrop Whether to let them go.
+ */
+async function dragFiles( page, { x, y }, files, isDrop = true ) {
+	const frame = await page
+		.locator( 'iframe[name="editor-canvas"]' )
+		.boundingBox();
+	await page.frame( { name: 'editor-canvas' } ).evaluate(
+		async ( [ clientX, clientY, contents, isDropped ] ) => {
+			const dataTransfer = new window.DataTransfer();
+			contents.forEach( ( { name, data } ) =>
+				dataTransfer.items.add(
+					new window.File(
+						[
+							Uint8Array.from( window.atob( data ), ( char ) =>
+								char.charCodeAt( 0 )
+							),
+						],
+						name,
+						{ type: 'image/png' }
+					)
+				)
+			);
+			const send = ( type ) =>
+				document.elementFromPoint( clientX, clientY ).dispatchEvent(
+					new window.DragEvent( type, {
+						bubbles: true,
+						cancelable: true,
+						clientX,
+						clientY,
+						dataTransfer,
+					} )
+				);
+			send( 'dragenter' );
+			send( 'dragover' );
+			// WordPress works out its own place a little later.
+			await new Promise( ( resolve ) => setTimeout( resolve, 400 ) );
+			send( 'dragover' );
+			if ( isDropped ) {
+				send( 'drop' );
+			}
+		},
+		[
+			x - frame.x,
+			y - frame.y,
+			files.map( ( name ) => ( {
+				name,
+				data: fs.readFileSync( path.join( images, name ), 'base64' ),
+			} ) ),
+			isDrop,
+		]
+	);
+}
+
+for ( const layout of [ 'wrap', 'row', 'marquee' ] ) {
+	test( `files land between two logos or on one, with the layout ${ layout }`, async ( {
+		page,
+	} ) => {
+		const marquee = await openMarquee( page, 4, { layout } );
+		const { copies, logos } = marquee;
+		const getNames = async () =>
+			( await getLogos( page ) ).map( ( { url } ) =>
+				path.basename( url ).replace( /(-\d+)?\.\w+$/, '' )
+			);
+		const undo = () =>
+			page.evaluate( () =>
+				window.wp.data.dispatch( 'core/editor' ).undo()
+			);
+		const start = [ 'pinewave', 'kettle', 'quillby', 'halfmoon' ];
+		const getMiddle = async ( logo ) => {
+			const { x, y, width, height } = await logo.boundingBox();
+			return { x: x + width / 2, y: y + height / 2, end: x + width };
+		};
+
+		// Between the second and the third. One of them is enough in a marquee
+		// that moves: over it, it stops.
+		let place = await getMiddle( logos.nth( 1 ) );
+		await dragFiles( page, place, [ square ], false );
+		await expect(
+			page.getByTestId( 'block-popover-drop-zone' )
+		).toBeVisible();
+		if ( layout === 'marquee' ) {
+			await expect( marquee.track ).toHaveCSS(
+				'animation-play-state',
+				'paused'
+			);
+		}
+		place = await getMiddle( logos.nth( 1 ) );
+		await dragFiles(
+			page,
+			{ x: place.end + 8, y: place.y },
+			[ square, wide ],
+			false
+		);
+		await expect(
+			page.getByTestId( 'block-list-insertion-point-indicator' )
+		).toBeVisible();
+		await dragFiles( page, { x: place.end + 8, y: place.y }, [
+			square,
+			wide,
+		] );
+		await expect
+			.poll( getNames )
+			.toEqual( [
+				'pinewave',
+				'kettle',
+				'icon-128x128',
+				'banner-772x250',
+				'quillby',
+				'halfmoon',
+			] );
+		await waitForSizes( page );
+		await expect
+			.poll( () =>
+				page.evaluate( () =>
+					window.wp.data
+						.select( 'core/block-editor' )
+						.getBlockIndex(
+							window.wp.data
+								.select( 'core/block-editor' )
+								.getSelectedBlockClientId()
+						)
+				)
+			)
+			.toBe( 2 );
+		await undo();
+		await undo();
+		await expect.poll( getNames ).toEqual( start );
+
+		// On a logo, which keeps its link, and then on it with two files.
+		await page.evaluate( ( name ) => {
+			const { getBlocksByName } =
+				window.wp.data.select( 'core/block-editor' );
+			window.wp.data
+				.dispatch( 'core/block-editor' )
+				.updateBlockAttributes( getBlocksByName( name )[ 3 ], {
+					href: 'https://a.example/',
+				} );
+		}, LOGO );
+		await selectNth( page, LOGO, 3 );
+		await page.waitForTimeout( 500 );
+		await dragFiles( page, await getMiddle( logos.nth( 3 ) ), [ wide ] );
+		await expect
+			.poll( getNames )
+			.toEqual( [ 'pinewave', 'kettle', 'quillby', 'banner-772x250' ] );
+		await waitForSizes( page );
+		const [ , , , replaced ] = await getLogos( page );
+		expect( replaced.href ).toBe( 'https://a.example/' );
+		expect( replaced.w / replaced.h ).toBeGreaterThan( 2 );
+		await dragFiles( page, await getMiddle( logos.nth( 3 ) ), [
+			square,
+			wide,
+		] );
+		await expect
+			.poll( getNames )
+			.toEqual( [
+				'pinewave',
+				'kettle',
+				'quillby',
+				'icon-128x128',
+				'banner-772x250',
+			] );
+
+		if ( layout === 'marquee' ) {
+			await waitForSizes( page );
+			// The row is on its way to the new logo.
+			await page.waitForTimeout( 500 );
+			await marquee.gallery.hover();
+			await page.mouse.wheel( 350, 0 );
+			await page.waitForTimeout( 300 );
+			const names = await getNames();
+			const view = await marquee.gallery.boundingBox();
+			const middles = [];
+			for ( const copy of await copies.all() ) {
+				middles.push( await getMiddle( copy ) );
+			}
+			// At the ends, the row moves under the pointer.
+			const index = middles.findIndex(
+				( { x } ) => x > view.x + 80 && x < view.x + view.width - 80
+			);
+			expect( index ).not.toBe( -1 );
+			await dragFiles( page, middles[ index ], [ square ] );
+			names[ index % 5 ] = 'icon-128x128';
+			await expect.poll( getNames ).toEqual( names );
+			expect( ( await getLogos( page ) )[ index % 5 ].id ).toBeDefined();
+		}
+	} );
+}
+
 test( 'every logo of a marquee can be reached while it stands still', async ( {
 	page,
 } ) => {

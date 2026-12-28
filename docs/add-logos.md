@@ -17,6 +17,10 @@ Before you choose **Update gallery**, you can also drag logos into another order
 
 A logo whose file is not in this site's Media Library, such as one in content copied from another site, is not listed in the window. It stays in the gallery, ahead of the listed logos. Move or remove it on the page.
 
+## Drop files on the page
+
+Drag files from your computer onto the gallery. A line shows where they go between two logos. On a logo, the files take its place. One file keeps the link of the logo.
+
 ## Add one logo next to another
 
 1. Click the logo that the new one should follow.

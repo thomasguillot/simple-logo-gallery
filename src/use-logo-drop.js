@@ -3,7 +3,7 @@
  */
 import { store as blockEditorStore } from '@wordpress/block-editor';
 import { useDispatch, useSelect } from '@wordpress/data';
-import { useEffect } from '@wordpress/element';
+import { useEffect, useRef } from '@wordpress/element';
 
 /**
  * Internal dependencies
@@ -11,22 +11,32 @@ import { useEffect } from '@wordpress/element';
 import { endDrag, followDrag, getDragged } from './row';
 
 /**
- * Drop dragged logos where the pointer is, in this gallery or from another one.
+ * Drop dragged logos where the pointer is, in this gallery or from another one,
+ * and files between two logos or on one, which they replace.
  *
  * WordPress works out no place for a block that is not in its inserter, and
  * then moves it to the front. With the inserter it would offer empty logos.
  *
- * @param {string}           clientId Client ID of the gallery.
- * @param {HTMLElement|null} area     List of the logos, or the row of a marquee.
- * @param {string}           logoName Name of the logo block.
+ * @param {Object}                                                      props
+ * @param {string}                                                      props.clientId Client ID of the gallery.
+ * @param {HTMLElement|null}                                            props.area     List of the logos, or the row of a marquee.
+ * @param {string}                                                      props.logoName Name of the logo block.
+ * @param {(files: File[], index: number, replacedId?: string) => void} props.upload   See useUploads().
+ * @param {(hasFiles: boolean) => void}                                 props.onFiles  Called with whether files are over the gallery.
  */
-export function useLogoDrop( clientId, area, logoName ) {
+export function useLogoDrop( { clientId, area, logoName, upload, onFiles } ) {
+	const latestUpload = useRef( upload );
+	useEffect( () => {
+		latestUpload.current = upload;
+	} );
 	const {
 		canInsertBlockType,
+		getBlockEditingMode,
 		getBlockIndex,
 		getBlockName,
 		getBlockRootClientId,
 		getDraggedBlockClientIds,
+		getSettings,
 	} = useSelect( blockEditorStore );
 	const { hideInsertionPoint, moveBlocksToPosition, showInsertionPoint } =
 		useDispatch( blockEditorStore );
@@ -91,10 +101,67 @@ export function useLogoDrop( clientId, area, logoName ) {
 					}
 				}
 			);
-			return { index, item };
+			return { index, item, isOnLogo: nearest === 0 };
+		};
+
+		const isFileDrag = ( { dataTransfer } ) =>
+			!! getSettings().mediaUpload &&
+			dataTransfer.types.includes( 'Files' ) &&
+			! getDraggedBlockClientIds().length;
+
+		const getFilePlace = ( event ) => {
+			const { index, item, isOnLogo } = getDropPlace( event );
+			const id = item?.dataset.logo ?? item?.dataset.block;
+			const isReplacing =
+				isOnLogo && getBlockEditingMode( id ) !== 'disabled';
+			return {
+				item,
+				index: isReplacing ? getBlockIndex( id ) : index,
+				replacedId: isReplacing ? id : undefined,
+				isAllowed:
+					isReplacing || canInsertBlockType( logoName, clientId ),
+			};
+		};
+
+		const onFilesOver = ( event ) => {
+			// Keeps the drop zone of WordPress from pointing at another place.
+			event.preventDefault();
+			onFiles( true );
+			const { index, item, replacedId, isAllowed } =
+				getFilePlace( event );
+			if ( isRow && item ) {
+				followDrag( area, item, event.clientX );
+			}
+			if ( isAllowed ) {
+				showInsertionPoint( clientId, index, {
+					operation: replacedId ? 'replace' : 'insert',
+				} );
+			} else {
+				hideInsertionPoint();
+			}
+		};
+
+		const onFilesDrop = ( event ) => {
+			event.preventDefault();
+			hideInsertionPoint();
+			const { index, replacedId, isAllowed } = getFilePlace( event );
+			const files = Array.from( event.dataTransfer.files );
+			if ( isAllowed && files.length ) {
+				latestUpload.current(
+					canInsertBlockType( logoName, clientId )
+						? files
+						: files.slice( 0, 1 ),
+					index,
+					replacedId
+				);
+			}
 		};
 
 		const onDragOver = ( event ) => {
+			if ( isFileDrag( event ) ) {
+				onFilesOver( event );
+				return;
+			}
 			if ( getDraggedLogos().length ) {
 				const { index, item } = getDropPlace( event );
 				if ( isRow && item ) {
@@ -107,6 +174,10 @@ export function useLogoDrop( clientId, area, logoName ) {
 		};
 
 		const onDrop = ( event ) => {
+			if ( isFileDrag( event ) ) {
+				onFilesDrop( event );
+				return;
+			}
 			const ids = getDraggedLogos();
 			if ( ! ids.length ) {
 				return;
@@ -134,14 +205,31 @@ export function useLogoDrop( clientId, area, logoName ) {
 			);
 		};
 
-		const onDragEnd = () => isRow && endDrag( area );
+		const onDragEnd = () => {
+			onFiles( false );
+			if ( isRow ) {
+				endDrag( area );
+			}
+		};
+		// No event says that a drag of files has ended somewhere else.
+		const onDragLeave = ( event ) => {
+			if (
+				isFileDrag( event ) &&
+				! area.contains( event.relatedTarget )
+			) {
+				hideInsertionPoint();
+				onDragEnd();
+			}
+		};
 
-		area.addEventListener( 'dragover', onDragOver );
+		area.addEventListener( 'dragover', onDragOver, true );
+		area.addEventListener( 'dragleave', onDragLeave );
 		area.addEventListener( 'drop', onDrop, true );
 		area.addEventListener( 'drop', onDragEnd );
 		area.addEventListener( 'dragend', onDragEnd );
 		return () => {
-			area.removeEventListener( 'dragover', onDragOver );
+			area.removeEventListener( 'dragover', onDragOver, true );
+			area.removeEventListener( 'dragleave', onDragLeave );
 			area.removeEventListener( 'drop', onDrop, true );
 			area.removeEventListener( 'drop', onDragEnd );
 			area.removeEventListener( 'dragend', onDragEnd );
@@ -150,13 +238,16 @@ export function useLogoDrop( clientId, area, logoName ) {
 		area,
 		canInsertBlockType,
 		clientId,
+		getBlockEditingMode,
 		getBlockIndex,
 		getBlockName,
 		getBlockRootClientId,
 		getDraggedBlockClientIds,
+		getSettings,
 		hideInsertionPoint,
 		logoName,
 		moveBlocksToPosition,
+		onFiles,
 		showInsertionPoint,
 	] );
 }

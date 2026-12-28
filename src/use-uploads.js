@@ -42,9 +42,11 @@ export function useUploads( clientId, logoName ) {
 		createErrorNotice( error?.message || error, { type: 'snackbar' } );
 	};
 
-	const upload = ( files, index ) => {
+	const upload = ( files, index, replacedId ) => {
 		const nextId = getBlocks( clientId )[ index ]?.clientId;
 		const ids = files.map( () => null );
+		// One file changes the logo, which keeps its link. More need new logos.
+		const isChange = files.length === 1;
 		const isHere = ( id ) =>
 			!! id && getBlockRootClientId( id ) === clientId;
 		let selectedId = getSelectedBlockClientId();
@@ -63,6 +65,12 @@ export function useUploads( clientId, logoName ) {
 				return;
 			}
 
+			if ( isChange && isHere( replacedId ) ) {
+				ids[ position ] = replacedId;
+				updateBlockAttributes( replacedId, { ...logo, ...UNMEASURED } );
+				return;
+			}
+
 			const block = createBlock( logoName, logo );
 			const blocks = getBlocks( clientId );
 			const getIndex = ( other ) =>
@@ -78,11 +86,9 @@ export function useUploads( clientId, logoName ) {
 			const isSelectionKept = getSelectedBlockClientId() === selectedId;
 			replaceInnerBlocks(
 				clientId,
-				blocks.toSpliced(
-					place === -1 ? blocks.length : place,
-					0,
-					block
-				),
+				blocks
+					.toSpliced( place === -1 ? blocks.length : place, 0, block )
+					.filter( ( item ) => item.clientId !== replacedId ),
 				false
 			);
 			if ( isSelectionKept ) {

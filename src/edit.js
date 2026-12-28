@@ -141,18 +141,26 @@ export default function Edit( {
 				logoBlocks.map( ( block ) => block.attributes )
 			)
 		: {};
+	const [ hasFiles, setHasFiles ] = useState( false );
 	const isStill = useStillRow(
 		isInLine ? viewport : null,
 		clientId,
 		LOGO_BLOCK,
-		[ ...Object.values( marqueeStyle ), marqueeReverse ].join()
+		[ ...Object.values( marqueeStyle ), marqueeReverse ].join(),
+		hasFiles
 	);
 	const isScrolling = isInLine && ! isStill;
-	useLogoDrop( clientId, isInLine ? viewport : list, LOGO_BLOCK );
+	const { upload, onError, isUploading } = useUploads( clientId, LOGO_BLOCK );
+	useLogoDrop( {
+		clientId,
+		area: isInLine ? viewport : list,
+		logoName: LOGO_BLOCK,
+		upload,
+		onFiles: setHasFiles,
+	} );
 	const { getBlocks } = useSelect( blockEditorStore );
 	const { createErrorNotice, createSuccessNotice } =
 		useDispatch( noticesStore );
-	const { upload, onError, isUploading } = useUploads( clientId, LOGO_BLOCK );
 	const { replaceInnerBlocks, selectBlock, updateBlockAttributes } =
 		useDispatch( blockEditorStore );
 	const registry = useRegistry();

@@ -48,17 +48,18 @@ export function useReducedMotion() {
 
 /**
  * Hold a marquee where it is while it or one of its logos is selected, and while
- * a logo is dragged, which could land in it. Meanwhile it can be scrolled by
+ * a logo or a file is dragged, which could land in it. Meanwhile it can be scrolled by
  * hand, and shows the selected logo.
  *
  * @param {HTMLElement|null} viewport Element that cuts the row off at its ends.
  * @param {string}           clientId Client ID of the gallery.
  * @param {string}           logoName Name of the logo block.
  * @param {string}           timing   Changes with the length and the direction of the loop.
+ * @param {boolean}          hasFiles Whether files are dragged over it.
  * @return {boolean} True when it stands still.
  */
-export function useStillRow( viewport, clientId, logoName, timing ) {
-	const { isStill, selectedId, position } = useSelect(
+export function useStillRow( viewport, clientId, logoName, timing, hasFiles ) {
+	const { isInUse, selectedId, position } = useSelect(
 		( select ) => {
 			const {
 				getBlockIndex,
@@ -73,7 +74,7 @@ export function useStillRow( viewport, clientId, logoName, timing ) {
 			const id = getSelectedBlockClientId();
 			const isLogo = id && getBlockRootClientId( id ) === clientId;
 			return {
-				isStill:
+				isInUse:
 					isBlockSelected( clientId ) ||
 					isBlockMultiSelected( clientId ) ||
 					hasSelectedInnerBlock( clientId, true ) ||
@@ -86,6 +87,7 @@ export function useStillRow( viewport, clientId, logoName, timing ) {
 		},
 		[ clientId, logoName ]
 	);
+	const isStill = isInUse || hasFiles;
 	const pressedId = useRef( null );
 	const isFirstPress = useRef( false );
 	const isHeld = useRef( isStill );

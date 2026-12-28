@@ -107,6 +107,7 @@ Yes. Select a logo and use the link button in its toolbar. The gallery's setting
 * Find the spacing in Styles, under Dimensions, as "Block spacing"
 * Find the same link icon as on an image
 * Keep Link and Replace out of the way while several logos are selected. Before, Replace put one logo in place of all of them
+* Drop files from your computer between two logos to add them, or on a logo to replace it
 * Drop a dragged logo where you let it go. Before, it jumped to the front of the gallery
 * Find "Measure logos again" in the settings of the gallery. The panel "Logos" is gone
 * Lay out the gallery from right to left in the editor too, on sites in such a language
