@@ -6,24 +6,28 @@ import {
 	InspectorControls,
 	LinkControl,
 	MediaReplaceFlow,
-	MediaUpload,
-	MediaUploadCheck,
+	MediaPlaceholder,
 	store as blockEditorStore,
-	useBlockEditingMode,
 	useBlockProps,
 } from '@wordpress/block-editor';
-import { createBlock } from '@wordpress/blocks';
-import { Popover, ToolbarButton, ToolbarGroup } from '@wordpress/components';
+import {
+	Popover,
+	Spinner,
+	ToolbarButton,
+	ToolbarGroup,
+} from '@wordpress/components';
 import { useDispatch, useSelect } from '@wordpress/data';
-import { useContext, useEffect, useState } from '@wordpress/element';
+import { useContext, useEffect, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import { link as linkIcon, plus } from '@wordpress/icons';
+import { link as linkIcon, siteLogo } from '@wordpress/icons';
 
 /**
  * Internal dependencies
  */
 import { MediaContext } from '../media';
 import { DuotoneContext, ScrollingContext } from '../marquee';
+import { useAutomaticChange } from '../use-automatic-change';
+import { useUploads } from '../use-uploads';
 import {
 	UNMEASURED,
 	getItemClass,
@@ -36,60 +40,67 @@ import { LogoPicture } from './picture';
 import { useMeasurement } from './use-measurement';
 
 /**
- * Add a logo after the selected one. WordPress has such a button for images in
- * a Gallery since 7.2, but only for blocks that its inserter offers, and it adds
- * an empty one.
+ * What a logo without an image shows, as an empty Image block does: buttons to
+ * choose one. It goes away when somebody leaves it empty.
  *
- * @param {Object} props
- * @param {string} props.clientId Client ID of the selected logo.
- * @param {string} props.name     Name of the logo block.
- * @return {Element|null} The button, or nothing where logos cannot be added.
+ * @param {Object}  props
+ * @param {string}  props.clientId   Client ID of the logo.
+ * @param {string}  props.name       Name of the logo block.
+ * @param {boolean} props.isSelected Whether the logo is selected.
+ * @param {Object}  props.onSelect   Called with the item of the Media Library.
+ * @return {Element} The placeholder.
  */
-function AddLogoButton( { clientId, name } ) {
-	const isEditingAll = useBlockEditingMode() === 'default';
-	const canAdd = useSelect(
-		( select ) => {
-			const { canInsertBlockType, getBlockRootClientId } =
-				select( blockEditorStore );
-			return canInsertBlockType( name, getBlockRootClientId( clientId ) );
-		},
-		[ clientId, name ]
+function LogoPlaceholder( { clientId, name, isSelected, onSelect } ) {
+	const { getBlockIndex } = useSelect( blockEditorStore );
+	const galleryId = useSelect(
+		( select ) =>
+			select( blockEditorStore ).getBlockRootClientId( clientId ),
+		[ clientId ]
 	);
-	const { getBlockIndex, getBlockRootClientId } =
-		useSelect( blockEditorStore );
-	const { insertBlock } = useDispatch( blockEditorStore );
+	const { removeBlock } = useDispatch( blockEditorStore );
+	const changeAutomatically = useAutomaticChange( clientId );
+	const { upload, onError, isUploading } = useUploads( galleryId, name );
 
-	if ( ! isEditingAll || ! canAdd ) {
-		return null;
-	}
+	const wasSelected = useRef( false );
+	useEffect( () => {
+		if ( isSelected ) {
+			wasSelected.current = true;
+		} else if ( wasSelected.current && ! isUploading ) {
+			changeAutomatically( () => removeBlock( clientId, false ) );
+		}
+	}, [
+		changeAutomatically,
+		clientId,
+		isSelected,
+		isUploading,
+		removeBlock,
+	] );
 
 	return (
-		<MediaUploadCheck>
-			<BlockControls group="parent">
-				<MediaUpload
-					title={ __( 'Add logo', 'simple-logo-gallery' ) }
-					allowedTypes={ [ 'image' ] }
-					onSelect={ ( media ) => {
-						const logo = logoFromMedia( media );
-						if ( logo ) {
-							insertBlock(
-								createBlock( name, logo ),
-								getBlockIndex( clientId ) + 1,
-								getBlockRootClientId( clientId )
-							);
-						}
-					} }
-					render={ ( { open } ) => (
-						<ToolbarButton
-							icon={ plus }
-							label={ __( 'Add logo', 'simple-logo-gallery' ) }
-							aria-haspopup="dialog"
-							onClick={ open }
-						/>
-					) }
-				/>
-			</BlockControls>
-		</MediaUploadCheck>
+		<MediaPlaceholder
+			icon={ siteLogo }
+			labels={ {
+				title: __( 'Logo', 'simple-logo-gallery' ),
+				instructions: '',
+			} }
+			accept="image/*"
+			allowedTypes={ [ 'image' ] }
+			disableDropZone
+			handleUpload={ false }
+			onError={ onError }
+			onSelect={ ( selection ) => {
+				const file = selection[ 0 ] ?? selection;
+				if (
+					Object.prototype.toString.call( file ) === '[object File]'
+				) {
+					upload( [ file ], getBlockIndex( clientId ), clientId );
+				} else {
+					onSelect( file );
+				}
+			} }
+		>
+			{ isUploading && <Spinner /> }
+		</MediaPlaceholder>
 	);
 }
 
@@ -111,6 +122,14 @@ export default function LogoEdit( {
 	);
 	const isAltKnown = hasOwnAlt || ! id || ! isLoading;
 
+	const onSelectMedia = ( media ) => {
+		const next = logoFromMedia( media );
+		if ( next ) {
+			// A different file needs measuring again.
+			setAttributes( { ...next, ...UNMEASURED } );
+		}
+	};
+
 	useMeasurement( clientId, attributes );
 
 	useEffect( () => {
@@ -122,7 +141,7 @@ export default function LogoEdit( {
 	// A scrolling logo can be dragged once a click has put it in rows.
 	const isScrolling = useContext( ScrollingContext );
 	const blockProps = useBlockProps( {
-		className: getItemClass( attributes ),
+		className: `${ getItemClass( attributes ) }${ url ? '' : ' is-empty' }`,
 		style: getItemStyle( attributes ),
 		...( isScrolling && { draggable: false } ),
 	} );
@@ -137,9 +156,8 @@ export default function LogoEdit( {
 
 	return (
 		<>
-			{ isSelected && (
+			{ isSelected && !! url && (
 				<>
-					<AddLogoButton clientId={ clientId } name={ name } />
 					<BlockControls group="block">
 						<ToolbarGroup>
 							<ToolbarButton
@@ -167,21 +185,12 @@ export default function LogoEdit( {
 							mediaURL={ url }
 							allowedTypes={ [ 'image' ] }
 							accept="image/*"
-							onSelect={ ( media ) => {
-								const next = logoFromMedia( media );
-								if ( next ) {
-									// A different file needs measuring again.
-									setAttributes( {
-										...next,
-										...UNMEASURED,
-									} );
-								}
-							} }
+							onSelect={ onSelectMedia }
 						/>
 					</BlockControls>
 				</>
 			) }
-			{ isSelected && isAltKnown && (
+			{ isSelected && !! url && isAltKnown && (
 				<InspectorControls group="content">
 					<AltTextControl
 						value={ alt }
@@ -214,7 +223,16 @@ export default function LogoEdit( {
 				</Popover>
 			) }
 			<li { ...blockProps }>
-				<LogoPicture logo={ attributes } alt={ alt } />
+				{ url ? (
+					<LogoPicture logo={ attributes } alt={ alt } />
+				) : (
+					<LogoPlaceholder
+						clientId={ clientId }
+						name={ name }
+						isSelected={ isSelected }
+						onSelect={ onSelectMedia }
+					/>
+				) }
 			</li>
 		</>
 	);

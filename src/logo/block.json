@@ -50,7 +50,6 @@
 			"duotone": true
 		},
 		"html": false,
-		"inserter": false,
 		"reusable": false,
 		"interactivity": {
 			"clientNavigation": true

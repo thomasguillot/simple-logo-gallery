@@ -738,102 +738,134 @@ test( 'a new logo copies the alt text of the Media Library, and keeps its own', 
 	expect( await getPrintedAlts( page ) ).toEqual( [ 'icon-128×128' ] );
 } );
 
-test( 'a logo is added after the selected one from its toolbar', async ( {
+test( 'the toolbar of a logo adds an empty one after it, as that of an image does', async ( {
 	page,
 } ) => {
-	const first = { ...( await upload( page, wide ) ), w: 3, h: 1 };
-	const added = await upload( page, square );
-	await setAlt( page, added.id, 'Icon' );
-	const last = {
-		url: '/wp-content/plugins/simple-logo-gallery/logo.png',
-		w: 1,
+	test.skip(
+		process.env.WP_VERSION === '7.0',
+		'WordPress has this button since 7.2.'
+	);
+	const first = {
+		...( await upload( page, wide ) ),
+		alt: 'Wide',
+		w: 3,
 		h: 1,
 	};
-	const layouts = [ 'wrap', 'row', 'marquee' ];
+	const last = { ...first, alt: 'Last' };
+	const gallery = ( attributes ) =>
+		block(
+			GALLERY,
+			attributes,
+			block( LOGO, first ) + block( LOGO, last )
+		);
 	await openPost(
 		page,
-		layouts
-			.map( ( layout ) =>
-				block(
-					GALLERY,
-					{ layout },
-					block( LOGO, first ) + block( LOGO, last )
-				)
-			)
-			.join( '' ) +
+		gallery( {} ) +
+			gallery( { layout: 'marquee' } ) +
 			block(
 				'group',
 				{ templateLock: 'all' },
-				`<div class="wp-block-group">${ block(
-					GALLERY,
-					{},
-					block( LOGO, first )
-				) }</div>`
+				`<div class="wp-block-group">${ gallery( {} ) }</div>`
 			)
 	);
 	const toolbar = page.getByRole( 'toolbar', { name: 'Block tools' } );
-	const button = toolbar.getByRole( 'button', {
-		name: 'Add logo',
-		exact: true,
-	} );
-	const getGallery = ( index ) =>
-		page.evaluate(
-			( [ name, position ] ) => {
-				const { getBlock, getBlocksByName, getSelectedBlockClientId } =
-					window.wp.data.select( 'core/block-editor' );
-				return getBlock(
-					getBlocksByName( name )[ position ]
-				).innerBlocks.map( ( { clientId, attributes } ) => ( {
-					id: attributes.id,
-					alt: attributes.alt,
-					hasOwnAlt: attributes.hasOwnAlt,
-					isMeasured: attributes.w > 0,
-					isSelected: clientId === getSelectedBlockClientId(),
-				} ) );
-			},
-			[ GALLERY, index ]
-		);
-
-	for ( const index of layouts.keys() ) {
-		const before = await getGallery( index );
-		await selectNth( page, LOGO, index * 2 );
-		await expect( button ).toBeVisible();
-		await page.keyboard.press( 'Alt+F10' );
-		await expect( toolbar.locator( ':focus' ) ).toHaveCount( 1 );
-		await expect( async () => {
-			await page.keyboard.press( 'ArrowRight' );
-			await expect( button ).toBeFocused( { timeout: 100 } );
-		} ).toPass();
-		await page.keyboard.press( 'Enter' );
-		await pickMedia( page, added.id );
+	const parent = toolbar.locator( '.block-editor-block-parent-selector' );
+	const button = parent.getByRole( 'button', { name: 'Add logo' } );
+	for ( const index of [ 0, 2 ] ) {
+		await selectNth( page, LOGO, index );
+		await expect( button ).toHaveCount( 1 );
+		await button.click();
 		await expect
-			.poll( async () => ( await getGallery( index ) )[ 1 ] )
-			.toEqual( {
-				id: added.id,
-				alt: 'Icon',
-				hasOwnAlt: true,
-				isMeasured: true,
-				isSelected: true,
-			} );
-		expect( ( await getGallery( index ) ).map( ( { id } ) => id ) ).toEqual(
-			[ first.id, added.id, undefined ]
-		);
-
-		await page.evaluate( () =>
-			window.wp.data.dispatch( 'core/editor' ).undo()
-		);
-		expect( ( await getGallery( index ) ).map( ( { id } ) => id ) ).toEqual(
-			before.map( ( { id } ) => id )
-		);
+			.poll( async () =>
+				( await getLogos( page ) ).map( ( { url } ) => !! url )
+			)
+			.toEqual(
+				[ 0, 1, 2, 3, 4, 5, 6 ].map( ( place ) => place !== index + 1 )
+			);
+		await selectNth( page, GALLERY, 0 );
+		await expect
+			.poll( async () => ( await getLogos( page ) ).length )
+			.toBe( 6 );
 	}
-	expect( await hasUndo( page ) ).toBe( false );
-
 	// Nothing can be added where the layout is locked.
-	await selectNth( page, LOGO, 6 );
+	await selectNth( page, LOGO, 4 );
 	await expect(
 		toolbar.getByRole( 'button', { name: 'Replace' } )
 	).toBeVisible();
 	await expect( button ).toHaveCount( 0 );
+} );
+
+test( 'an empty logo takes a file, or goes away', async ( { page } ) => {
+	const first = { ...( await upload( page, wide ) ), alt: 'Wide' };
+	const icon = await upload( page, square );
+	await setAlt( page, icon.id, 'Icon' );
+	await openPost(
+		page,
+		block( GALLERY, {}, block( LOGO, first ) + block( LOGO, first ) )
+	);
+	await waitForSizes( page );
+	const [ { w, h } ] = await getLogos( page );
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const addEmpty = () =>
+		page.evaluate(
+			( [ gallery, name, attributes ] ) => {
+				const { getBlocksByName } =
+					window.wp.data.select( 'core/block-editor' );
+				window.wp.data.dispatch( 'core/block-editor' ).insertBlock(
+					// WordPress gives it the size of the logo beside it.
+					window.wp.blocks.createBlock( name, attributes ),
+					1,
+					getBlocksByName( gallery )[ 0 ]
+				);
+			},
+			[ GALLERY, LOGO, { w, h } ]
+		);
+	const placeholder = canvas.locator(
+		'.wp-block-simple-logo-gallery__item.is-empty'
+	);
+	const getAlts = async () =>
+		( await getLogos( page ) ).map( ( { alt } ) => alt );
+
+	await addEmpty();
+	await expect( placeholder ).toBeVisible();
+	await selectFirst( page, GALLERY );
+	await expect.poll( getAlts ).toEqual( [ 'Wide', 'Wide' ] );
+
+	await addEmpty();
+	await placeholder.getByRole( 'button', { name: 'Media Library' } ).click();
+	await pickMedia( page, icon.id );
+	await expect.poll( getAlts ).toEqual( [ 'Wide', 'Icon', 'Wide' ] );
+	await waitForSizes( page );
+	const [ , added ] = await getLogos( page );
+	expect( added.id ).toBe( icon.id );
+	expect( added.w / added.h ).toBeLessThan( w / h / 2 );
+	await selectFirst( page, GALLERY );
+	await expect.poll( getAlts ).toEqual( [ 'Wide', 'Icon', 'Wide' ] );
+
+	await addEmpty();
+	await placeholder
+		.locator( 'input[type="file"]' )
+		.setInputFiles( path.join( images, square ) );
+	await expect
+		.poll( async () =>
+			( await getLogos( page ) ).map( ( { id } ) => !! id )
+		)
+		.toEqual( [ true, true, true, true ] );
+	expect( ( await getLogos( page ) )[ 1 ].url ).toContain( 'icon-128x128' );
+
+	// The page leaves out one that was saved.
+	await addEmpty();
+	expect( await save( page ) ).toContain(
+		'wp:simple-logo-gallery/logo {"w"'
+	);
+	await page.goto(
+		await page.evaluate( () =>
+			window.wp.data.select( 'core/editor' ).getPermalink()
+		)
+	);
+	await expect(
+		page.locator( '.wp-block-simple-logo-gallery__item' )
+	).toHaveCount( 4 );
 } );
 
 test( 'several selected logos cannot be replaced or linked', async ( {
@@ -1748,6 +1780,10 @@ test( 'a double-click on a scrolling logo selects only that logo', async ( {
 		[ 2, 'Below' ],
 		[ 3, 'Below the logos' ],
 	] ) {
+		if ( clicks === 3 && process.env.WP_VERSION === '7.0' ) {
+			// It has the selection of the third click, but does not show it.
+			continue;
+		}
 		await selectFirst( page, GALLERY );
 		await expectRows( marquee );
 		await canvas
@@ -1755,7 +1791,8 @@ test( 'a double-click on a scrolling logo selects only that logo', async ( {
 			.hover( { position: { x: 20, y: 10 } } );
 		for ( let count = 1; count <= clicks; count++ ) {
 			await pressAgain( count );
-			await page.waitForTimeout( 60 );
+			// About as fast as people click.
+			await page.waitForTimeout( 120 );
 		}
 		await expect
 			.poll( () =>

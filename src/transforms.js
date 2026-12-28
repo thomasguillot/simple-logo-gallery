@@ -132,22 +132,27 @@ export default {
 				createBlock(
 					'core/gallery',
 					{ align, ...getColorAttributes( gallery ) },
-					logos.map( ( { attributes: logo } ) =>
-						createBlock( 'core/image', {
-							id: logo.id,
-							url: logo.url,
-							alt: getLogoAlt( logo, getMediaItem( logo.id ) ),
-							...getDuotoneAttributes( logo ),
-							...( logo.href && {
-								href: logo.href,
-								linkDestination: 'custom',
-								...( linkTarget && {
-									linkTarget,
-									rel: 'noopener',
+					logos
+						.filter( ( { attributes: { url } } ) => url )
+						.map( ( { attributes: logo } ) =>
+							createBlock( 'core/image', {
+								id: logo.id,
+								url: logo.url,
+								alt: getLogoAlt(
+									logo,
+									getMediaItem( logo.id )
+								),
+								...getDuotoneAttributes( logo ),
+								...( logo.href && {
+									href: logo.href,
+									linkDestination: 'custom',
+									...( linkTarget && {
+										linkTarget,
+										rel: 'noopener',
+									} ),
 								} ),
-							} ),
-						} )
-					)
+							} )
+						)
 				),
 		},
 	],

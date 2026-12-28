@@ -6,11 +6,8 @@ import { useDispatch, useSelect } from '@wordpress/data';
 import { useEffect, useRef } from '@wordpress/element';
 
 /**
- * Drop dragged logos where the pointer is, in this gallery or from another one,
- * and files between two logos or on one, which they replace.
- *
- * WordPress works out no place for a block that is not in its inserter, and
- * then moves it to the front. With the inserter it would offer empty logos.
+ * Drop files between two logos, or on one, which they replace. WordPress drops
+ * dragged logos by itself.
  *
  * @param {Object}                                                      props
  * @param {string}                                                      props.clientId   Client ID of the gallery.
@@ -39,7 +36,7 @@ export function useLogoDrop( {
 		getDraggedBlockClientIds,
 		getSettings,
 	} = useSelect( blockEditorStore );
-	const { hideInsertionPoint, moveBlocksToPosition, showInsertionPoint } =
+	const { hideInsertionPoint, showInsertionPoint } =
 		useDispatch( blockEditorStore );
 
 	useEffect( () => {
@@ -47,14 +44,14 @@ export function useLogoDrop( {
 			return;
 		}
 
-		const getDraggedLogos = () => {
+		const canDropLogos = () => {
 			const ids = getDraggedBlockClientIds();
-			const canDrop =
+			return (
 				ids.length > 0 &&
 				ids.every( ( id ) => getBlockName( id ) === logoName ) &&
 				( getBlockRootClientId( ids[ 0 ] ) === clientId ||
-					canInsertBlockType( logoName, clientId ) );
-			return canDrop ? ids : [];
+					canInsertBlockType( logoName, clientId ) )
+			);
 		};
 
 		const getDropPlace = ( { clientX, clientY } ) => {
@@ -65,24 +62,13 @@ export function useLogoDrop( {
 				area.ownerDocument.defaultView.getComputedStyle(
 					area.querySelector( '[data-block]' ) ?? area
 				);
-			// Hidden logos have no element. WordPress moves the dragged ones along
-			// with the pointer, and puts an empty copy beside them.
+			// Hidden logos have no element.
 			area.querySelectorAll( '[data-block]' ).forEach( ( element ) => {
-				if ( ! element.getClientRects().length ) {
-					return;
-				}
-				const box = element.getBoundingClientRect();
-				const movedX = parseFloat( element.style.left ) || 0;
-				const movedY = parseFloat( element.style.top ) || 0;
-				const left = box.left - movedX;
-				const right = box.right - movedX;
+				const { left, right, top, bottom } =
+					element.getBoundingClientRect();
 				const distance = Math.hypot(
 					Math.max( left - clientX, 0, clientX - right ),
-					Math.max(
-						box.top - movedY - clientY,
-						0,
-						clientY - box.bottom + movedY
-					)
+					Math.max( top - clientY, 0, clientY - bottom )
 				);
 				if ( distance < nearest ) {
 					nearest = distance;
@@ -148,45 +134,15 @@ export function useLogoDrop( {
 		const onDragOver = ( event ) => {
 			if ( isFileDrag( event ) ) {
 				onFilesOver( event );
-				return;
-			}
-			if ( getDraggedLogos().length ) {
+			} else if ( canDropLogos() ) {
 				onOver( true );
-				const { index } = getDropPlace( event );
-				showInsertionPoint( clientId, index, { operation: 'insert' } );
 			}
 		};
 
 		const onDrop = ( event ) => {
 			if ( isFileDrag( event ) ) {
 				onFilesDrop( event );
-				return;
 			}
-			const ids = getDraggedLogos();
-			if ( ! ids.length ) {
-				return;
-			}
-			// Tells the drop zone of WordPress that the drop is handled.
-			event.preventDefault();
-			hideInsertionPoint();
-
-			const { index } = getDropPlace( event );
-			const rootId = getBlockRootClientId( ids[ 0 ] );
-			const first = getBlockIndex( ids[ 0 ] );
-			const isSameGallery = rootId === clientId;
-			if (
-				isSameGallery &&
-				index >= first &&
-				index <= first + ids.length
-			) {
-				return;
-			}
-			moveBlocksToPosition(
-				ids,
-				rootId,
-				clientId,
-				isSameGallery && index > first ? index - ids.length : index
-			);
 		};
 
 		const onDragEnd = () => onOver( false );
@@ -222,7 +178,6 @@ export function useLogoDrop( {
 		getSettings,
 		hideInsertionPoint,
 		logoName,
-		moveBlocksToPosition,
 		onOver,
 		showInsertionPoint,
 	] );

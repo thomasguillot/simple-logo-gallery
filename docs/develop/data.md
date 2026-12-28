@@ -39,7 +39,7 @@ A number outside its limits is brought to the nearest one.
 
 | Attribute | Value |
 | --- | --- |
-| `id`, `url` | The image. A logo without a `url` is not printed |
+| `id`, `url` | The image. A logo without a `url` is not printed. The editor shows buttons to choose one |
 | `alt` | The alternative text. Absent when it is empty |
 | `hasOwnAlt` | `true` when `alt` belongs to the logo, also when it is empty. Without it, see [Alternative text](#alternative-text) |
 | `href` | The link |
