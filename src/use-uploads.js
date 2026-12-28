@@ -26,9 +26,14 @@ import { UNMEASURED, logoFromMedia } from './utils';
  */
 export function useUploads( clientId, logoName ) {
 	const [ pending, setPending ] = useState( 0 );
-	const { getBlockAttributes, getBlockRootClientId, getBlocks, getSettings } =
-		useSelect( blockEditorStore );
-	const { replaceInnerBlocks, updateBlockAttributes } =
+	const {
+		getBlockAttributes,
+		getBlockRootClientId,
+		getBlocks,
+		getSelectedBlockClientId,
+		getSettings,
+	} = useSelect( blockEditorStore );
+	const { replaceInnerBlocks, selectBlock, updateBlockAttributes } =
 		useDispatch( blockEditorStore );
 	const { createErrorNotice } = useDispatch( noticesStore );
 
@@ -42,6 +47,7 @@ export function useUploads( clientId, logoName ) {
 		const ids = files.map( () => null );
 		const isHere = ( id ) =>
 			!! id && getBlockRootClientId( id ) === clientId;
+		let selectedId = getSelectedBlockClientId();
 
 		const add = ( position, logo ) => {
 			const id = ids[ position ];
@@ -69,6 +75,7 @@ export function useUploads( clientId, logoName ) {
 					);
 			ids[ position ] = block.clientId;
 
+			const isSelectionKept = getSelectedBlockClientId() === selectedId;
 			replaceInnerBlocks(
 				clientId,
 				blocks.toSpliced(
@@ -78,6 +85,10 @@ export function useUploads( clientId, logoName ) {
 				),
 				false
 			);
+			if ( isSelectionKept ) {
+				selectedId = ids.find( isHere );
+				selectBlock( selectedId );
+			}
 		};
 
 		setPending( files.length );

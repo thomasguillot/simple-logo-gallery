@@ -153,7 +153,7 @@ export default function Edit( {
 	const { createErrorNotice, createSuccessNotice } =
 		useDispatch( noticesStore );
 	const { upload, onError, isUploading } = useUploads( clientId, LOGO_BLOCK );
-	const { replaceInnerBlocks, updateBlockAttributes } =
+	const { replaceInnerBlocks, selectBlock, updateBlockAttributes } =
 		useDispatch( blockEditorStore );
 	const registry = useRegistry();
 	const changeAutomatically = useAutomaticChange( clientId );
@@ -312,6 +312,14 @@ export default function Edit( {
 				: createBlock( LOGO_BLOCK, logo );
 		} );
 		replaceInnerBlocks( clientId, blocks, false );
+
+		const firstNew = blocks.find(
+			( { clientId: logoId } ) =>
+				! logoBlocks.some( ( block ) => block.clientId === logoId )
+		);
+		if ( firstNew ) {
+			selectBlock( firstNew.clientId );
+		}
 	};
 
 	const addLogos = ( selection ) => {

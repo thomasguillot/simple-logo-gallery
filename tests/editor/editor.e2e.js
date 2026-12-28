@@ -994,6 +994,34 @@ test( 'Add takes logos from the library and from the computer, and keeps the oth
 	expect( ( await getLogos( page ) ).slice( 0, 2 ) ).toEqual( before );
 } );
 
+test( 'the first new logo is selected, and comes into view in a marquee', async ( {
+	page,
+} ) => {
+	const { logos } = await openMarquee( page );
+	const [ first, second ] = [
+		await upload( page, square ),
+		await upload( page, wide ),
+	];
+	await setAlt( page, first.id, 'First' );
+	await selectFirst( page, GALLERY );
+	await addFromLibrary( page, [ first.id, second.id ] );
+	await expect( logos ).toHaveCount( 10 );
+	await expect.poll( () => getSelected( page ) ).toBe( 'First' );
+
+	const viewport = page
+		.frameLocator( 'iframe[name="editor-canvas"]' )
+		.locator( '.wp-block-simple-logo-gallery__viewport' );
+	await expect
+		.poll( async () => {
+			const logo = await logos.nth( 8 ).boundingBox();
+			const view = await viewport.boundingBox();
+			return (
+				logo.x >= view.x && logo.x + logo.width <= view.x + view.width
+			);
+		} )
+		.toBe( true );
+} );
+
 test( 'uploaded logos keep the order they were selected in', async ( {
 	page,
 } ) => {
@@ -1032,6 +1060,13 @@ test( 'uploaded logos keep the order they were selected in', async ( {
 	await expect
 		.poll( async () => ( await getLogos( page ) ).map( ( { id } ) => id ) )
 		.toEqual( [ 1, 2, 3 ] );
+	expect(
+		await page.evaluate(
+			() =>
+				window.wp.data.select( 'core/block-editor' ).getSelectedBlock()
+					.attributes.id
+		)
+	).toBe( 1 );
 } );
 
 test( 'the outline of a selected logo holds its artwork', async ( {
