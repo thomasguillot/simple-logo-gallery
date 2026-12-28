@@ -341,11 +341,22 @@ test( 'a new gallery starts with more spacing and no pause button, and an older 
 	await openPost( page, saved );
 	const spacing = page
 		.getByRole( 'region', { name: 'Editor settings' } )
-		.getByRole( 'spinbutton', { name: 'Spacing' } );
+		.getByRole( 'spinbutton', { name: 'Block spacing' } );
 	await selectFirst( page, GALLERY );
-	await openGallerySettings( page );
+	await openGallerySettings( page, 'Styles' );
 	await expect( spacing ).toHaveValue( '16' );
 	expect( await isDirty( page ) ).toBe( false );
+
+	await spacing.fill( '200' );
+	await spacing.press( 'Tab' );
+	expect( await save( page ) ).toContain( 'logo-gallery {"gap":128}' );
+	await page.evaluate( ( name ) => {
+		const { getBlocksByName } =
+			window.wp.data.select( 'core/block-editor' );
+		window.wp.data
+			.dispatch( 'core/block-editor' )
+			.updateBlockAttributes( getBlocksByName( name ), { gap: 16 } );
+	}, GALLERY );
 
 	await page.getByRole( 'button', { name: 'Block Inserter' } ).click();
 	await page.getByRole( 'searchbox', { name: 'Search' } ).fill( 'marquee' );

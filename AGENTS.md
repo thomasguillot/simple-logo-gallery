@@ -11,7 +11,7 @@ Simple Logo Gallery is a WordPress plugin with one block: a row of logos, sized 
 | Simple Logo Gallery | `simple-logo-gallery/logo-gallery` | The block. Gallery in short, when it is clear |
 | Logo | `simple-logo-gallery/logo` | One logo in it, a block of its own |
 | Layout: Wrap, One row, Marquee | `layout`: `wrap`, `row`, `marquee` | How the logos are placed |
-| Size, Size on small screens, Spacing | `baseSize`, `baseSizeMobile`, `gap` | The settings of the size |
+| Size, Size on small screens, Block spacing | `baseSize`, `baseSizeMobile`, `gap` | The settings of the size |
 | Measure logos again | `w`, `h`, `crop`, `dy` | What the editor finds out about a logo, and saves |
 
 - Explain the sizing in words for somebody who has never thought about logos. Numbers and names of values belong in `docs/develop/` only.
@@ -162,7 +162,7 @@ Alternative text:
 - **People:** Nora Vail, an author of the demo, has uploaded the files.
 - **Theme:** Ipsum, which the demo has.
 - **Media Library:** WordPress refuses SVG files, so upload PNG copies of the logos there.
-- **Settings:** the defaults of a new gallery, Size 48 and Spacing 32, unless the page is about them.
+- **Settings:** the defaults of a new gallery, Size 48 and Block spacing 32, unless the page is about them.
 - **A marquee** is taken with its motion on, after three seconds, with the pointer away.
 - **Format:** PNG, because logos are flat.
 

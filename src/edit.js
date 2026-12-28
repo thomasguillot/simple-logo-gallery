@@ -27,6 +27,9 @@ import {
 	ToolbarButton,
 	ToolbarGroup,
 	useBaseControlProps,
+	// The panel of core that this goes into has no stable equivalent yet.
+	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
+	__experimentalToolsPanelItem as ToolsPanelItem,
 } from '@wordpress/components';
 import { useDispatch, useRegistry, useSelect } from '@wordpress/data';
 import { useEffect, useMemo, useState } from '@wordpress/element';
@@ -37,6 +40,7 @@ import { store as noticesStore } from '@wordpress/notices';
 /**
  * Internal dependencies
  */
+import metadata from './block.json';
 import icon from './icon';
 import {
 	MarqueeCopies,
@@ -66,6 +70,9 @@ import {
 
 const LOGO_BLOCK = 'simple-logo-gallery/logo';
 const ALLOWED_BLOCKS = [ LOGO_BLOCK ];
+
+/** Spacing of a new gallery. The default belongs to those saved without one. */
+const NEW_GAP = metadata.variations[ 0 ].attributes.gap;
 
 const LAYOUTS = [
 	{ value: 'wrap', label: __( 'Wrap', 'simple-logo-gallery' ) },
@@ -650,20 +657,6 @@ export default function Edit( {
 						__next40pxDefaultSize
 						__nextHasNoMarginBottom
 					/>
-					<RangeControl
-						label={ __( 'Spacing', 'simple-logo-gallery' ) }
-						value={ gap }
-						onChange={ ( value ) =>
-							setAttributes( {
-								gap: clampNumber( value, GAP ),
-							} )
-						}
-						min={ GAP.min }
-						max={ GAP.max }
-						step={ 1 }
-						__next40pxDefaultSize
-						__nextHasNoMarginBottom
-					/>
 					{ hasLinks && (
 						<ToggleControl
 							label={ __(
@@ -696,6 +689,31 @@ export default function Edit( {
 						</Button>
 					</BaseControl>
 				</PanelBody>
+			</InspectorControls>
+			<InspectorControls
+				group="dimensions"
+				resetAllFilter={ ( values ) => ( { ...values, gap: NEW_GAP } ) }
+			>
+				<ToolsPanelItem
+					label={ __( 'Block spacing', 'simple-logo-gallery' ) }
+					hasValue={ () => gap !== NEW_GAP }
+					onDeselect={ () => setAttributes( { gap: NEW_GAP } ) }
+					isShownByDefault
+					panelId={ clientId }
+				>
+					<RangeControl
+						label={ __( 'Block spacing', 'simple-logo-gallery' ) }
+						value={ gap }
+						onChange={ ( value ) =>
+							setAttributes( { gap: clampNumber( value, GAP ) } )
+						}
+						min={ GAP.min }
+						max={ GAP.max }
+						step={ 1 }
+						__next40pxDefaultSize
+						__nextHasNoMarginBottom
+					/>
+				</ToolsPanelItem>
 			</InspectorControls>
 			<div { ...blockProps }>
 				{ isMarquee ? (

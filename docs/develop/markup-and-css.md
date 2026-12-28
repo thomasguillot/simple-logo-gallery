@@ -57,7 +57,7 @@ The gallery and each logo also take the classes typed under **Advanced**, **Addi
 
 | Property | Set on | What it is |
 | --- | --- | --- |
-| `--slg-size`, `--slg-gap` | Gallery, inline | **Size** and **Spacing** |
+| `--slg-size`, `--slg-gap` | Gallery, inline | **Size** and **Block spacing** |
 | `--slg-size-sm`, `--slg-gap-sm` | Gallery, inline | Only when **Size on small screens** is set |
 | `--slg-current-size`, `--slg-current-gap` | Gallery, stylesheet | The values in use at this screen width |
 | `--slg-count` | Gallery, inline | Number of logos |

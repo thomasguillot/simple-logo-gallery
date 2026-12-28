@@ -88,7 +88,7 @@ Yes. Select a logo and use the link button in its toolbar. The gallery's setting
 == Screenshots ==
 
 1. The same eight logos at one height, and in a Simple Logo Gallery block.
-2. The block in the editor, with its size, spacing and layout controls.
+2. The block in the editor, with the list of its logos in the sidebar.
 3. Select a logo to move, link, replace or remove it, or to edit its alt text.
 4. On a phone, logos wrap onto evenly filled rows.
 
@@ -102,6 +102,7 @@ Yes. Select a logo and use the link button in its toolbar. The gallery's setting
 * Add a logo after the one you select, with the plus in its toolbar
 * See all logos in a list when you open the sidebar of the gallery. A selected logo has an arrow back to its gallery
 * Choose the layout from a list
+* Find the spacing in Styles, under Dimensions, as "Block spacing"
 * Find the same link icon as on an image
 * Keep Link and Replace out of the way while several logos are selected. Before, Replace put one logo in place of all of them
 * Drop a dragged logo where you let it go. Before, it jumped to the front of the gallery

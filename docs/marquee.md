@@ -19,7 +19,7 @@ Click a scrolling logo to select it. While the gallery or one of its logos is se
 
 The pause button does nothing in the editor. Small previews of patterns and pages show the marquee standing still.
 
-A few logos repeat to fill the loop. In a very wide gallery with only a few logos, the space between them can be larger than **Spacing**.
+A few logos repeat to fill the loop. In a very wide gallery with only a few logos, the space between them can be larger than **Block spacing**.
 
 ## The pause button
 
