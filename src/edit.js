@@ -43,7 +43,12 @@ import { store as noticesStore } from '@wordpress/notices';
  * Internal dependencies
  */
 import icon from './icon';
-import { MarqueeCopies, ScrollingContext, useIsScrolling } from './marquee';
+import {
+	MarqueeCopies,
+	ScrollingContext,
+	useReducedMotion,
+	useStillRow,
+} from './marquee';
 import { measureLogos } from './measure';
 import { getMediaListQuery, loadMedia } from './media';
 import { useAutomaticChange } from './use-automatic-change';
@@ -77,7 +82,7 @@ const LAYOUT_HELP = {
 		'simple-logo-gallery'
 	),
 	marquee: __(
-		'Logos scroll in a loop. They stand still while you edit them.',
+		'Logos scroll in a loop. It stands still while you edit it.',
 		'simple-logo-gallery'
 	),
 };
@@ -105,7 +110,7 @@ export default function Edit( {
 	const layout = getLayout( attributes );
 	const isMarquee = layout === 'marquee';
 	const hasPauseButton = isMarquee && marqueePauseButton;
-	const [ wrapper, setWrapper ] = useState( null );
+	const [ viewport, setViewport ] = useState( null );
 	const [ list, setList ] = useState( null );
 	// The first one with a color wins, as in the stylesheet of WordPress.
 	const palettes = useSettings(
@@ -122,13 +127,22 @@ export default function Edit( {
 		( select ) => select( blockEditorStore ).getBlocks( clientId ),
 		[ clientId ]
 	);
-	const isScrolling = useIsScrolling(
-		isMarquee && logoBlocks.length > 0,
+	const isReduced = useReducedMotion();
+	const isInLine = isMarquee && logoBlocks.length > 0 && ! isReduced;
+	const marqueeStyle = isInLine
+		? getMarqueeStyle(
+				attributes,
+				logoBlocks.map( ( block ) => block.attributes )
+			)
+		: {};
+	const isStill = useStillRow(
+		isInLine ? viewport : null,
 		clientId,
-		wrapper,
-		LOGO_BLOCK
+		LOGO_BLOCK,
+		[ ...Object.values( marqueeStyle ), marqueeReverse ].join()
 	);
-	useLogoDrop( clientId, list, LOGO_BLOCK );
+	const isScrolling = isInLine && ! isStill;
+	useLogoDrop( clientId, isInLine ? viewport : list, LOGO_BLOCK );
 	const { getBlocks, getSettings } = useSelect( blockEditorStore );
 	const { createErrorNotice, createSuccessNotice } =
 		useDispatch( noticesStore );
@@ -219,13 +233,7 @@ export default function Edit( {
 	if ( layout === 'row' ) {
 		classes.push( 'is-single-row' );
 	}
-	const marqueeStyle = isScrolling
-		? getMarqueeStyle(
-				attributes,
-				logoBlocks.map( ( block ) => block.attributes )
-			)
-		: {};
-	if ( isScrolling ) {
+	if ( isInLine ) {
 		classes.push( 'is-layout-marquee' );
 		if ( marqueeReverse ) {
 			classes.push( 'is-marquee-reverse' );
@@ -235,7 +243,6 @@ export default function Edit( {
 	// What scrolls can be dragged once a click has made it stand still.
 	const blockProps = useBlockProps( {
 		...( isScrolling && { draggable: false } ),
-		ref: setWrapper,
 		className: classes.join( ' ' ),
 		style: {
 			...getWrapperStyle( attributes ),
@@ -682,17 +689,25 @@ export default function Edit( {
 			</InspectorControls>
 			<div { ...blockProps }>
 				{ isMarquee ? (
-					<div className="wp-block-simple-logo-gallery__viewport">
+					<div
+						ref={ setViewport }
+						className="wp-block-simple-logo-gallery__viewport"
+					>
 						<div
 							className="wp-block-simple-logo-gallery__track"
 							// Previews are small and can show many galleries at
 							// once, and a mouse cannot pause them.
-							style={ isPreview ? { animation: 'none' } : {} }
+							style={ {
+								animationName: isPreview ? 'none' : undefined,
+								animationPlayState: isStill
+									? 'paused'
+									: undefined,
+							} }
 						>
 							<ScrollingContext.Provider value={ isScrolling }>
 								<ul { ...innerBlocksProps } />
 							</ScrollingContext.Provider>
-							{ isScrolling && (
+							{ isInLine && (
 								<MarqueeCopies
 									logoBlocks={ logoBlocks }
 									list={ list }

@@ -92,7 +92,7 @@ Yes. Select a logo and use the link button in its toolbar. The gallery's setting
 
 = 1.6.0 =
 
-* A marquee scrolls in the editor too, as on your site. It stands still while you select the gallery or one of its logos, so that you can edit them
+* A marquee scrolls in the editor too, as on your site. It stands still where it is while you edit it, and you can scroll it by hand to reach every logo
 * Give the gallery a background color. The pause button of a marquee is then black or white, whichever is easier to see
 * Drop a dragged logo where you let it go. Before, it jumped to the front of the gallery
 * Find "Measure logos again" in the settings of the gallery. The panel "Logos" is gone

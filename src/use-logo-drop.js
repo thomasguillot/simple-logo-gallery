@@ -6,16 +6,21 @@ import { useDispatch, useSelect } from '@wordpress/data';
 import { useEffect } from '@wordpress/element';
 
 /**
+ * Internal dependencies
+ */
+import { endDrag, followDrag, getDragged } from './row';
+
+/**
  * Drop dragged logos where the pointer is, in this gallery or from another one.
  *
  * WordPress works out no place for a block that is not in its inserter, and
  * then moves it to the front. With the inserter it would offer empty logos.
  *
  * @param {string}           clientId Client ID of the gallery.
- * @param {HTMLElement|null} list     List of the logos.
+ * @param {HTMLElement|null} area     List of the logos, or the row of a marquee.
  * @param {string}           logoName Name of the logo block.
  */
-export function useLogoDrop( clientId, list, logoName ) {
+export function useLogoDrop( clientId, area, logoName ) {
 	const {
 		canInsertBlockType,
 		getBlockIndex,
@@ -27,9 +32,10 @@ export function useLogoDrop( clientId, list, logoName ) {
 		useDispatch( blockEditorStore );
 
 	useEffect( () => {
-		if ( ! list ) {
+		if ( ! area ) {
 			return;
 		}
+		const isRow = ! area.matches( 'ul' );
 
 		const getDraggedLogos = () => {
 			const ids = getDraggedBlockClientIds();
@@ -41,20 +47,27 @@ export function useLogoDrop( clientId, list, logoName ) {
 			return canDrop ? ids : [];
 		};
 
-		const getDropIndex = ( { clientX, clientY } ) => {
+		const getDropPlace = ( { clientX, clientY } ) => {
 			let index = 0;
+			let item = null;
 			let nearest = Infinity;
 			const { direction } =
-				list.ownerDocument.defaultView.getComputedStyle( list );
+				area.ownerDocument.defaultView.getComputedStyle(
+					area.querySelector( '[data-block]' ) ?? area
+				);
 			// Hidden logos have no element. WordPress moves the dragged ones along
 			// with the pointer, and puts an empty copy beside them.
-			list.querySelectorAll( ':scope > [data-block]' ).forEach(
+			area.querySelectorAll( '[data-block], [data-logo]' ).forEach(
 				( element ) => {
 					if ( ! element.getClientRects().length ) {
 						return;
 					}
 					const box = element.getBoundingClientRect();
-					const movedX = parseFloat( element.style.left ) || 0;
+					const movedX =
+						( parseFloat( element.style.left ) || 0 ) +
+						( element.classList.contains( 'is-dragging' )
+							? getDragged( element.parentNode )
+							: 0 );
 					const movedY = parseFloat( element.style.top ) || 0;
 					const left = box.left - movedX;
 					const right = box.right - movedX;
@@ -70,20 +83,26 @@ export function useLogoDrop( clientId, list, logoName ) {
 						nearest = distance;
 						const isRightHalf = clientX > ( left + right ) / 2;
 						const isAfter = isRightHalf === ( direction !== 'rtl' );
+						const { block, logo } = element.dataset;
 						index =
-							getBlockIndex( element.dataset.block ) +
+							getBlockIndex( logo ?? block ) +
 							( isAfter ? 1 : 0 );
+						item = element;
 					}
 				}
 			);
-			return index;
+			return { index, item };
 		};
 
 		const onDragOver = ( event ) => {
 			if ( getDraggedLogos().length ) {
-				showInsertionPoint( clientId, getDropIndex( event ), {
-					operation: 'insert',
-				} );
+				const { index, item } = getDropPlace( event );
+				if ( isRow && item ) {
+					// The copies are outside of the drop zone of WordPress.
+					event.preventDefault();
+					followDrag( area, item, event.clientX );
+				}
+				showInsertionPoint( clientId, index, { operation: 'insert' } );
 			}
 		};
 
@@ -96,7 +115,7 @@ export function useLogoDrop( clientId, list, logoName ) {
 			event.preventDefault();
 			hideInsertionPoint();
 
-			const index = getDropIndex( event );
+			const { index } = getDropPlace( event );
 			const rootId = getBlockRootClientId( ids[ 0 ] );
 			const first = getBlockIndex( ids[ 0 ] );
 			const isSameGallery = rootId === clientId;
@@ -115,13 +134,20 @@ export function useLogoDrop( clientId, list, logoName ) {
 			);
 		};
 
-		list.addEventListener( 'dragover', onDragOver );
-		list.addEventListener( 'drop', onDrop, true );
+		const onDragEnd = () => isRow && endDrag( area );
+
+		area.addEventListener( 'dragover', onDragOver );
+		area.addEventListener( 'drop', onDrop, true );
+		area.addEventListener( 'drop', onDragEnd );
+		area.addEventListener( 'dragend', onDragEnd );
 		return () => {
-			list.removeEventListener( 'dragover', onDragOver );
-			list.removeEventListener( 'drop', onDrop, true );
+			area.removeEventListener( 'dragover', onDragOver );
+			area.removeEventListener( 'drop', onDrop, true );
+			area.removeEventListener( 'drop', onDragEnd );
+			area.removeEventListener( 'dragend', onDragEnd );
 		};
 	}, [
+		area,
 		canInsertBlockType,
 		clientId,
 		getBlockIndex,
@@ -129,7 +155,6 @@ export function useLogoDrop( clientId, list, logoName ) {
 		getBlockRootClientId,
 		getDraggedBlockClientIds,
 		hideInsertionPoint,
-		list,
 		logoName,
 		moveBlocksToPosition,
 		showInsertionPoint,

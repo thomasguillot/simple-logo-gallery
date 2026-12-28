@@ -6,6 +6,7 @@ import { useDispatch, useSelect } from '@wordpress/data';
 import {
 	createContext,
 	useEffect,
+	useLayoutEffect,
 	useRef,
 	useState,
 	useSyncExternalStore,
@@ -16,12 +17,17 @@ import {
  */
 import { LogoPicture } from './logo/picture';
 import { getItemClass, getItemStyle, isPublished } from './utils';
+import {
+	bringIntoView,
+	clearEdges,
+	keepPlace,
+	putListAt,
+	scrollByHand,
+	stopRow,
+} from './row';
 
 /** Whether the gallery around a logo scrolls. */
 export const ScrollingContext = createContext( false );
-
-/** How long a second click can still belong to a double-click, in milliseconds. */
-const DOUBLE_CLICK = 500;
 
 const stillness = window.matchMedia( '(prefers-reduced-motion: reduce)' );
 
@@ -30,7 +36,7 @@ const stillness = window.matchMedia( '(prefers-reduced-motion: reduce)' );
  *
  * @return {boolean} True when nothing may move.
  */
-function useReducedMotion() {
+export function useReducedMotion() {
 	return useSyncExternalStore(
 		( onChange ) => {
 			stillness.addEventListener( 'change', onChange );
@@ -41,156 +47,131 @@ function useReducedMotion() {
 }
 
 /**
- * Whether the gallery is in use, but without a change during a click. The
- * gallery changes its height with its selection, and a click has to end on what
- * it started on, also when that is a block below. The logos stop for a click at
- * once, and start again when no second click can follow.
+ * Hold a marquee where it is while it or one of its logos is selected, and while
+ * a logo is dragged, which could land in it. Meanwhile it can be scrolled by
+ * hand, and shows the selected logo.
  *
- * @param {boolean}          isInUse
- * @param {HTMLElement|null} element Element of the gallery.
- * @return {boolean} The value, as it was before the button went down.
+ * @param {HTMLElement|null} viewport Element that cuts the row off at its ends.
+ * @param {string}           clientId Client ID of the gallery.
+ * @param {string}           logoName Name of the logo block.
+ * @param {string}           timing   Changes with the length and the direction of the loop.
+ * @return {boolean} True when it stands still.
  */
-function useAfterClick( isInUse, element ) {
-	const [ settled, setSettled ] = useState( isInUse );
-	const isPressed = useRef( false );
-	const timer = useRef( 0 );
-	const latest = useRef( isInUse );
-
-	useEffect( () => {
-		latest.current = isInUse;
-		if ( ! isPressed.current && ( isInUse || ! timer.current ) ) {
-			setSettled( isInUse );
-		}
-	}, [ isInUse ] );
-
-	useEffect( () => {
-		const view = element?.ownerDocument.defaultView;
-		if ( ! view ) {
-			return;
-		}
-		const onMove = ( { buttons } ) => ! buttons && release();
-		// No mouse moves arrive during a drag, so one without a button means
-		// that a drag or a press ended out of sight.
-		function release() {
-			isPressed.current = false;
-			view.removeEventListener( 'mouseup', release );
-			view.removeEventListener( 'dragend', release );
-			view.removeEventListener( 'mousemove', onMove );
-			if ( latest.current ) {
-				setSettled( true );
-			}
-			timer.current = setTimeout( () => {
-				timer.current = 0;
-				setSettled( latest.current );
-			}, DOUBLE_CLICK );
-		}
-		const press = ( { button } ) => {
-			if ( button !== 0 ) {
-				return;
-			}
-			clearTimeout( timer.current );
-			timer.current = 0;
-			isPressed.current = true;
-			view.addEventListener( 'mouseup', release );
-			view.addEventListener( 'dragend', release );
-			view.addEventListener( 'mousemove', onMove );
-		};
-		view.addEventListener( 'mousedown', press, true );
-		return () => {
-			view.removeEventListener( 'mousedown', press, true );
-			release();
-			clearTimeout( timer.current );
-			timer.current = 0;
-		};
-	}, [ element ] );
-
-	return settled;
-}
-
-/**
- * Ignore the second click of a double-click that started on scrolling logos. The
- * first one has put the logos in rows, so the second would land on another logo,
- * or on the toolbar, which is outside of the canvas.
- *
- * @param {boolean}          isScrolling
- * @param {HTMLElement|null} element     Element of the gallery.
- */
-function useSingleClick( isScrolling, element ) {
-	const wasScrolling = useRef( isScrolling );
-	useEffect( () => {
-		wasScrolling.current = isScrolling;
-	}, [ isScrolling ] );
-
-	useEffect( () => {
-		const view = element?.ownerDocument.defaultView;
-		if ( ! view ) {
-			return;
-		}
-		let hasStarted = false;
-		const onClick = ( event ) => {
-			if ( event.detail > 1 && hasStarted ) {
-				event.preventDefault();
-				event.stopImmediatePropagation();
-			} else if ( event.type === 'mousedown' ) {
-				hasStarted =
-					wasScrolling.current && element.contains( event.target );
-			}
-		};
-		const views = new Set( [ view, window ] );
-		const types = [ 'mousedown', 'click', 'dblclick' ];
-		views.forEach( ( target ) =>
-			types.forEach( ( type ) =>
-				target.addEventListener( type, onClick, true )
-			)
-		);
-		return () =>
-			views.forEach( ( target ) =>
-				types.forEach( ( type ) =>
-					target.removeEventListener( type, onClick, true )
-				)
-			);
-	}, [ element ] );
-}
-
-/**
- * Whether a marquee scrolls now. It stands still while it or one of its logos is
- * selected, while a logo is dragged, which could land in it, and for authors who
- * ask for less motion.
- *
- * @param {boolean}          canScroll Whether the gallery is a marquee with logos.
- * @param {string}           clientId  Client ID of the gallery.
- * @param {HTMLElement|null} element   Element of the gallery.
- * @param {string}           logoName  Name of the logo block.
- * @return {boolean} True when it scrolls.
- */
-export function useIsScrolling( canScroll, clientId, element, logoName ) {
-	const { isInUse, isLogoDragged } = useSelect(
+export function useStillRow( viewport, clientId, logoName, timing ) {
+	const { isStill, selectedId, position } = useSelect(
 		( select ) => {
 			const {
+				getBlockIndex,
 				getBlockName,
+				getBlockRootClientId,
 				getDraggedBlockClientIds,
+				getSelectedBlockClientId,
 				hasSelectedInnerBlock,
 				isBlockMultiSelected,
 				isBlockSelected,
 			} = select( blockEditorStore );
+			const id = getSelectedBlockClientId();
+			const isLogo = id && getBlockRootClientId( id ) === clientId;
 			return {
-				isInUse:
+				isStill:
 					isBlockSelected( clientId ) ||
 					isBlockMultiSelected( clientId ) ||
-					hasSelectedInnerBlock( clientId, true ),
-				isLogoDragged: getDraggedBlockClientIds().some(
-					( id ) => getBlockName( id ) === logoName
-				),
+					hasSelectedInnerBlock( clientId, true ) ||
+					getDraggedBlockClientIds().some(
+						( dragged ) => getBlockName( dragged ) === logoName
+					),
+				selectedId: isLogo ? id : null,
+				position: isLogo ? getBlockIndex( id ) : -1,
 			};
 		},
 		[ clientId, logoName ]
 	);
-	const isStill = useAfterClick( isInUse, element );
-	const isReduced = useReducedMotion();
-	const isScrolling =
-		canScroll && ! isStill && ! isLogoDragged && ! isReduced;
-	useSingleClick( isScrolling, element );
-	return isScrolling;
+	const pressedId = useRef( null );
+	const isFirstPress = useRef( false );
+	const isHeld = useRef( isStill );
+	useEffect( () => {
+		isHeld.current = isStill;
+	}, [ isStill ] );
+
+	useLayoutEffect( () => {
+		if ( viewport ) {
+			keepPlace( viewport );
+		}
+	}, [ viewport, timing ] );
+
+	useEffect( () => {
+		if ( ! viewport ) {
+			return;
+		}
+		// What was clicked stays under the pointer.
+		if ( selectedId && selectedId === pressedId.current ) {
+			clearEdges( viewport, selectedId );
+		} else {
+			bringIntoView( viewport, selectedId );
+		}
+		pressedId.current = null;
+	}, [ viewport, selectedId, position, timing ] );
+
+	useEffect( () => {
+		if ( ! viewport ) {
+			return;
+		}
+		const onPress = ( { target } ) => {
+			stopRow( viewport );
+			const { block, logo } =
+				target.closest( '[data-block], [data-logo]' )?.dataset ?? {};
+			pressedId.current = logo ?? block;
+			isFirstPress.current = ! isHeld.current;
+		};
+		// A click that moves a little must not drag what it just stopped.
+		const onDragStart = ( event ) => {
+			if ( isFirstPress.current ) {
+				event.preventDefault();
+				event.stopImmediatePropagation();
+			}
+		};
+		const gallery = viewport.parentNode;
+		gallery.addEventListener( 'dragstart', onDragStart, true );
+		viewport.addEventListener( 'mousedown', onPress, true );
+		return () => {
+			gallery.removeEventListener( 'dragstart', onDragStart, true );
+			viewport.removeEventListener( 'mousedown', onPress, true );
+		};
+	}, [ viewport ] );
+
+	useEffect( () => {
+		if ( ! viewport || ! isStill ) {
+			return;
+		}
+		const scroll = ( distance ) =>
+			scrollByHand( viewport, distance, selectedId );
+		const onWheel = ( event ) => {
+			const { deltaMode, deltaX, deltaY, shiftKey } = event;
+			const distance = deltaX || ( shiftKey ? deltaY : 0 );
+			if ( Math.abs( distance ) >= Math.abs( shiftKey ? 0 : deltaY ) ) {
+				event.preventDefault();
+				scroll( distance * ( deltaMode ? 16 : 1 ) );
+			}
+		};
+		let touchX = 0;
+		const onTouchStart = ( { touches } ) => {
+			touchX = touches[ 0 ].clientX;
+		};
+		const onTouchMove = ( { touches } ) => {
+			scroll( touchX - touches[ 0 ].clientX );
+			touchX = touches[ 0 ].clientX;
+		};
+		viewport.addEventListener( 'wheel', onWheel, { passive: false } );
+		viewport.addEventListener( 'touchstart', onTouchStart );
+		viewport.addEventListener( 'touchmove', onTouchMove );
+		return () => {
+			viewport.removeEventListener( 'wheel', onWheel );
+			viewport.removeEventListener( 'touchstart', onTouchStart );
+			viewport.removeEventListener( 'touchmove', onTouchMove );
+		};
+	}, [ viewport, isStill, selectedId ] );
+
+	return isStill;
 }
 
 /**
@@ -209,8 +190,9 @@ function useShownLogos( logoBlocks, list ) {
 			return;
 		}
 		const update = () => {
+			// A hidden logo has an element while it is selected.
 			const shown = Array.from(
-				list.children,
+				list.querySelectorAll( ':scope > :not(.is-block-hidden)' ),
 				( { dataset } ) => dataset.block
 			);
 			setHiddenIds(
@@ -237,7 +219,8 @@ function useShownLogos( logoBlocks, list ) {
 
 /**
  * The copies that fill the loop of a marquee. They are pictures, not blocks: a
- * press on one selects the logo it shows, as a press on the logo does.
+ * press on one puts the real logos in its place, which nobody can see, and
+ * selects the logo.
  *
  * @param {Object}           props
  * @param {Object[]}         props.logoBlocks
@@ -255,6 +238,8 @@ export function MarqueeCopies( { logoBlocks, list, repeat } ) {
 			key={ index }
 			className="wp-block-simple-logo-gallery__list"
 			aria-hidden="true"
+			// Leaves a place between each two for the list of the real logos.
+			style={ { order: 2 * index + 1 } }
 		>
 			{ shownLogos.map( ( { clientId, attributes } ) => (
 				// The logo itself is there for the keyboard.
@@ -267,6 +252,7 @@ export function MarqueeCopies( { logoBlocks, list, repeat } ) {
 					]
 						.filter( Boolean )
 						.join( ' ' ) }
+					data-logo={ clientId }
 					style={ getItemStyle( attributes ) }
 					onMouseDown={ ( event ) => {
 						if (
@@ -276,6 +262,7 @@ export function MarqueeCopies( { logoBlocks, list, repeat } ) {
 						) {
 							// Focus would go to the gallery and select that.
 							event.preventDefault();
+							putListAt( list, event.currentTarget.parentNode );
 							selectBlock( clientId );
 						}
 					} }

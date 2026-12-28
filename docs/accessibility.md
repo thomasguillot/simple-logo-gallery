@@ -11,7 +11,7 @@ This page is for everyone.
 - A marquee repeats the logos to make its loop. The copies are hidden from screen readers and from the Tab key.
 - A marquee has a [pause button](marquee.md#the-pause-button) for the keyboard and screen readers. Its name is **Pause logos**. In a gallery that you add in the editor, others see it only when you turn it on.
 - Visitors who ask for less motion get [rows that stand still](marquee.md#visitors-who-ask-for-less-motion). So do authors in the editor.
-- In the editor, a marquee stands still while the gallery or one of its logos is selected. The keyboard selects them as in any other layout.
+- In the editor, a marquee stands still while the gallery or one of its logos is selected. The keyboard selects them as in any other layout, and the selected logo comes into view.
 
 ## What is up to you
 

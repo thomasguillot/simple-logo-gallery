@@ -894,10 +894,48 @@ const countRows = ( logos ) =>
 			).size
 	);
 
+const isHeld = ( track ) =>
+	track.evaluate( ( { style } ) => style.animationPlayState === 'paused' );
+
 const expectScrolling = async ( { track, copies } ) => {
 	await expect( track ).toHaveCSS( 'animation-name', 'slg-marquee' );
 	await expect( copies.first() ).toBeAttached();
+	await expect.poll( () => isHeld( track ) ).toBe( false );
 };
+
+const expectStill = async ( { track, logos, copies } ) => {
+	await expect( track ).toHaveCSS( 'animation-name', 'slg-marquee' );
+	await expect( copies.first() ).toBeAttached();
+	await expect.poll( () => isHeld( track ) ).toBe( true );
+	expect( await countRows( logos ) ).toBe( 1 );
+};
+
+/**
+ * Measure the selected logo in the canvas, and what is around it.
+ *
+ * @param {Object} marquee Locators from openMarquee().
+ * @return {Promise<Object>} Pixels.
+ */
+const measureRow = ( marquee ) =>
+	marquee.gallery.evaluate( ( element ) => {
+		const { ownerDocument } = element;
+		const area = element
+			.querySelector( '.wp-block-simple-logo-gallery__viewport' )
+			.getBoundingClientRect();
+		const box = element
+			.querySelector( 'li.is-selected' )
+			?.getBoundingClientRect();
+		return {
+			left: box && box.left - area.left,
+			right: box && area.right - box.right,
+			width: area.width,
+			height: element.offsetHeight,
+			below: Array.from( ownerDocument.querySelectorAll( 'p' ) )
+				.at( -1 )
+				.getBoundingClientRect().top,
+			scrolled: ownerDocument.defaultView.scrollY,
+		};
+	} );
 
 const expectRows = async ( { track, logos, copies } ) => {
 	await expect( track ).toHaveCSS( 'animation-name', 'none' );
@@ -921,7 +959,7 @@ const getOrder = ( page ) =>
  * @param {boolean}                         isCopy  Whether to click a copy.
  * @param {boolean}                         isGap   Whether to click beside it.
  * @param {boolean}                         isOff   Whether logos are disabled.
- * @return {Promise<string>} Name of the logo.
+ * @return {Promise<Object>} Name of the logo, and its place in the canvas.
  */
 async function clickMovingLogo( page, marquee, isCopy, isGap, isOff ) {
 	const { gallery, track } = marquee;
@@ -961,6 +999,25 @@ async function clickMovingLogo( page, marquee, isCopy, isGap, isOff ) {
 		.poll( async () => ( target = await find() ), { timeout: 60_000 } )
 		.not.toBeNull();
 	await page.mouse.move( frame.x + target.x, frame.y + target.y );
+	await expect( track ).toHaveCSS( 'animation-play-state', 'paused' );
+	// The row has moved on until the pointer stopped it.
+	target.left = await gallery.evaluate(
+		( element, [ x, y ] ) => {
+			const item = element.ownerDocument
+				.elementFromPoint( x, y )
+				.closest( 'li' );
+			return (
+				item &&
+				item.getBoundingClientRect().left -
+					element
+						.querySelector(
+							'.wp-block-simple-logo-gallery__viewport'
+						)
+						.getBoundingClientRect().left
+			);
+		},
+		[ target.x, target.y ]
+	);
 	await page.mouse.down();
 	// A hand is never quite still, and takes a moment.
 	await page.waitForTimeout( 100 );
@@ -974,7 +1031,7 @@ async function clickMovingLogo( page, marquee, isCopy, isGap, isOff ) {
 		.poll( () => getSelected( page ) )
 		.toBe( isGap || isOff ? GALLERY : target.name );
 	await page.mouse.up();
-	return target.name;
+	return target;
 }
 
 test( 'a marquee scrolls until it or one of its logos is selected', async ( {
@@ -999,21 +1056,31 @@ test( 'a marquee scrolls until it or one of its logos is selected', async ( {
 		items.forEach( ( item ) => ( item.isSame = true ) )
 	);
 
-	for ( const isCopy of [ false, true ] ) {
-		const name = await clickMovingLogo( page, marquee, isCopy );
-		await expect.poll( () => getSelected( page ) ).toBe( name );
-		await expectRows( marquee );
+	const before = await measureRow( marquee );
+	for ( const isCopy of [ false, true, false, true ] ) {
+		const { name, left } = await clickMovingLogo( page, marquee, isCopy );
+		await expectStill( marquee );
 		await expect( logos.getByAltText( name ) ).toBeVisible();
+		// The real logo is where the one was that was clicked.
+		await page.waitForTimeout( 400 );
+		const during = await measureRow( marquee );
+		expect( during.left ).toBeCloseTo( left, 1 );
+		expect( during.height ).toBe( before.height );
+		expect( during.below ).toBe( before.below );
 
-		// The page moves up when the rows close, but not under the pointer.
-		await canvas.getByText( 'Below' ).click( { delay: 100 } );
+		await page.mouse.move( 0, 0 );
+		await canvas.getByText( 'Below' ).click();
 		await expect.poll( () => getSelected( page ) ).toBe( 'core/paragraph' );
 		await expectScrolling( marquee );
+		const after = await measureRow( marquee );
+		expect( after.height ).toBe( before.height );
+		expect( after.below ).toBe( before.below );
+		await selectFirst( page, 'core/paragraph' );
 		await page.mouse.move( 0, 0 );
 	}
 
 	await selectFirst( page, GALLERY );
-	await expectRows( marquee );
+	await expectStill( marquee );
 	await selectFirst( page, 'core/paragraph' );
 	await expectScrolling( marquee );
 	await page.evaluate( () => {
@@ -1022,7 +1089,7 @@ test( 'a marquee scrolls until it or one of its logos is selected', async ( {
 			.dispatch( 'core/block-editor' )
 			.multiSelect( getBlockOrder()[ 0 ], getBlockOrder()[ 1 ] );
 	} );
-	await expectRows( marquee );
+	await expectStill( marquee );
 	await selectFirst( page, 'core/paragraph' );
 	await expectScrolling( marquee );
 
@@ -1207,17 +1274,17 @@ test( 'a double-click on a scrolling logo selects only that logo', async ( {
 	page,
 } ) => {
 	const marquee = await openMarquee( page );
-	const { canvas, gallery, logos } = marquee;
+	const { canvas, logos } = marquee;
 	const order = await getOrder( page );
 	const pressAgain = async ( clickCount ) => {
 		await page.mouse.down( { clickCount } );
 		await page.mouse.up( { clickCount } );
 	};
 
-	for ( const isCopy of [ false, true, false, true ] ) {
-		const name = await clickMovingLogo( page, marquee, isCopy );
-		await expectRows( marquee );
-		// The toolbar has opened too, and can be under the pointer.
+	for ( const isCopy of [ false, true ] ) {
+		const { name } = await clickMovingLogo( page, marquee, isCopy );
+		await expectStill( marquee );
+		// The toolbar has opened too, and must not be under the pointer.
 		await expect(
 			page.getByRole( 'toolbar', { name: 'Block tools' } )
 		).toBeVisible();
@@ -1232,24 +1299,14 @@ test( 'a double-click on a scrolling logo selects only that logo', async ( {
 	}
 
 	// Two clicks on different logos are two clicks, however fast.
-	await clickMovingLogo( page, marquee, false );
-	await expectRows( marquee );
-	await logos.last().click();
-	await expect.poll( () => getSelected( page ) ).toBe( 'marrow' );
+	await selectNth( page, LOGO, 1 );
+	await page.waitForTimeout( 400 );
+	await selectNth( page, LOGO, 3 );
+	await page.waitForTimeout( 400 );
+	await logos.nth( 3 ).click();
+	await logos.nth( 2 ).click();
+	await expect.poll( () => getSelected( page ) ).toBe( 'quillby' );
 
-	// Once the logos stand still, a double-click is like any other.
-	const presses = await gallery.evaluateHandle( ( element ) => {
-		const seen = [];
-		element.addEventListener( 'mousedown', ( event ) =>
-			seen.push( event.detail )
-		);
-		return seen;
-	} );
-	await logos.nth( 6 ).dblclick();
-	await expect.poll( () => getSelected( page ) ).toBe( 'tessel' );
-	expect( await presses.jsonValue() ).toEqual( [ 1, 2 ] );
-
-	// The text moves up when the logos scroll again, but not between two clicks.
 	await canvas.getByText( 'Below' ).dblclick( { delay: 50 } );
 	expect(
 		await canvas
@@ -1285,7 +1342,7 @@ test( 'a marquee stands still while a logo is dragged, and in previews', async (
 			window.wp.data.dispatch( 'core/block-editor' ).stopDraggingBlocks()
 		);
 	await drag( LOGO );
-	await expectRows( marquee );
+	await expectStill( marquee );
 	await drop();
 	await expectScrolling( marquee );
 	await drag( 'core/paragraph' );
@@ -1307,7 +1364,8 @@ for ( const layout of [ 'wrap', 'marquee' ] ) {
 	test( `a logo lands where it is dropped, with the layout ${ layout }`, async ( {
 		page,
 	} ) => {
-		const { logos } = await openMarquee( page, 8, { layout } );
+		const marquee = await openMarquee( page, 8, { layout } );
+		const { logos } = marquee;
 		const start = await getOrder( page );
 		const undo = () =>
 			page.evaluate( () =>
@@ -1322,10 +1380,30 @@ for ( const layout of [ 'wrap', 'marquee' ] ) {
 		] ) {
 			await selectNth( page, LOGO, from );
 			await expect( logos.nth( from ) ).toBeFocused();
-			await expect.poll( () => countRows( logos ) ).toBeGreaterThan( 1 );
+			await expect
+				.poll( () => countRows( logos ) )
+				.toBe( layout === 'wrap' ? 2 : 1 );
 			// Waits until the logo has stopped moving after an undo.
 			await logos.nth( from ).hover();
-			const target = await logos.nth( to ).boundingBox();
+			let target = await logos.nth( to ).boundingBox();
+			if ( layout === 'marquee' ) {
+				// Make room at the side where the other logo is the nearest,
+				// which can be a copy.
+				const isRight = ( to - from + 8 ) % 8 < 5;
+				const { left } = await measureRow( marquee );
+				await page.mouse.wheel( left - ( isRight ? 20 : 400 ), 0 );
+				await page.waitForTimeout( 200 );
+				const dragged = await logos.nth( from ).boundingBox();
+				const distance = ( isRight ? 1 : -1 ) * 128;
+				const steps = isRight
+					? ( to - from + 8 ) % 8
+					: ( from - to + 8 ) % 8;
+				target = { ...dragged, x: dragged.x + steps * distance };
+				await page.mouse.move(
+					dragged.x + dragged.width / 2,
+					dragged.y + dragged.height / 2
+				);
+			}
 			await page.mouse.down();
 			await page.mouse.move(
 				target.x + target.width * ( side === 'right' ? 0.9 : 0.1 ),
@@ -1345,6 +1423,96 @@ for ( const layout of [ 'wrap', 'marquee' ] ) {
 		}
 	} );
 }
+
+test( 'every logo of a marquee can be reached while it stands still', async ( {
+	page,
+} ) => {
+	const marquee = await openMarquee( page );
+	const { gallery, logos } = marquee;
+	const toolbar = page.getByRole( 'toolbar', { name: 'Block tools' } );
+	const frame = await page
+		.locator( 'iframe[name="editor-canvas"]' )
+		.boundingBox();
+	const before = await measureRow( marquee );
+	const expectInView = async () => {
+		await expect
+			.poll( async () => {
+				const { left, right } = await measureRow( marquee );
+				// The fade at each end is 72 pixels wide.
+				return Math.min( left, right );
+			} )
+			.toBeGreaterThan( 71 );
+		const row = await measureRow( marquee );
+		expect( row.scrolled ).toBe( 0 );
+		expect( row.below ).toBe( before.below );
+	};
+
+	for ( const index of [ 0, 7, 3, 5, 1 ] ) {
+		await selectNth( page, LOGO, index );
+		await expectInView();
+	}
+	for ( const name of [ 'quillby', 'halfmoon', 'oddfellow', 'nimbus' ] ) {
+		await page.keyboard.press( 'ArrowRight' );
+		await expect.poll( () => getSelected( page ) ).toBe( name );
+		await expectInView();
+	}
+	expect( await isDirty( page ) ).toBe( false );
+	await toolbar.getByRole( 'button', { name: 'Move right' } ).click();
+	await expectInView();
+	await toolbar.getByRole( 'button', { name: 'Move right' } ).click();
+	await expectInView();
+	await page.waitForTimeout( 500 );
+
+	// By hand, also farther than the row is long.
+	const start = await measureRow( marquee );
+	await gallery.hover();
+	await page.mouse.wheel( 120, 0 );
+	await expect
+		.poll( async () => ( await measureRow( marquee ) ).left )
+		.toBeCloseTo( start.left - 120, 0 );
+	await expect
+		.poll( async () => {
+			const tools = await toolbar.boundingBox();
+			const logo = await logos.nth( 7 ).boundingBox();
+			return (
+				Math.round( logo.y - tools.y - tools.height ) === 8 &&
+				tools.x < logo.x + logo.width &&
+				tools.x + tools.width > logo.x
+			);
+		} )
+		.toBe( true );
+	expect( ( await logos.nth( 7 ).boundingBox() ).x ).toBeGreaterThan(
+		frame.x
+	);
+	await page.mouse.wheel( 1024 - 120, 0 );
+	await expect
+		.poll( async () => ( await measureRow( marquee ) ).left )
+		.toBeCloseTo( start.left, 0 );
+
+	// Another speed or direction does not move what stands still.
+	const place = ( await measureRow( marquee ) ).left;
+	for ( const change of [
+		{ marqueeSpeed: 150 },
+		{ marqueeReverse: true },
+		{ marqueeSpeed: 20 },
+	] ) {
+		await page.evaluate(
+			( [ name, attributes ] ) => {
+				const { getBlocksByName } =
+					window.wp.data.select( 'core/block-editor' );
+				window.wp.data
+					.dispatch( 'core/block-editor' )
+					.updateBlockAttributes(
+						getBlocksByName( name ),
+						attributes
+					);
+			},
+			[ GALLERY, change ]
+		);
+		await page.waitForTimeout( 200 );
+		expect( ( await measureRow( marquee ) ).left ).toBeCloseTo( place, 0 );
+	}
+} );
 
 test( 'the copies of a marquee leave out hidden logos and do not select disabled ones', async ( {
 	page,

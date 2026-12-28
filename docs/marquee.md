@@ -15,7 +15,7 @@ This page is for site owners and editors.
 
 <!-- site: Shot name="marquee-1" alt="The settings of a marquee in the sidebar: Layout set to Marquee, the Speed slider, Reverse direction and Show pause button." -->
 
-While the gallery or one of its logos is selected, the logos stand still in rows, so that you can move, replace and link them. Click a scrolling logo to select it.
+Click a scrolling logo to select it. While the gallery or one of its logos is selected, the marquee stands still where it is, so that you can move, replace and link the logos. To reach the others, scroll the row sideways, or use the arrow keys or the List View. Click another block, and it scrolls on.
 
 The pause button does nothing in the editor. Small previews of patterns and pages show the marquee standing still.
 
@@ -45,4 +45,4 @@ The logos also stop:
 
 ## Visitors who ask for less motion
 
-Some people set their device to reduce motion. They see the logos in wrapping rows, standing still, with no button. If your own device is set that way, the logos stand still in the editor too. Feed readers get wrapping rows too.
+Some people set their device to reduce motion. They see the logos in wrapping rows, standing still, with no button. If your own device is set that way, the logos stand still in rows in the editor too. Feed readers get wrapping rows too.
