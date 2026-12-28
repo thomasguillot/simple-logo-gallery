@@ -111,7 +111,7 @@ Yes. Select a logo and use the link button in its toolbar. The gallery's setting
 * Drop files from your computer between two logos to add them, or on a logo to replace it
 * Drop a dragged logo where you let it go. Before, it jumped to the front of the gallery
 * Get the right size after a logo's file changed: select the gallery and save the page. "Measure logos again" and the panel "Logos" are gone
-* Lay out the gallery from right to left in the editor too, on sites in such a language
+* Lay out the gallery from right to left on sites in such a language. This was missing in the editor, and on sites that link the stylesheet of the block instead of printing it in the page: there, galleries aligned left or right change sides, and a marquee no longer has an empty stretch
 
 = 1.5.1 =
 
