@@ -2814,7 +2814,7 @@ const leaveAndReturn = ( page ) =>
 test( 'a logo whose file changed gets its size when the gallery is selected', async ( {
 	page,
 } ) => {
-	const old = { w: 1, h: 1, crop: [ 0.1, 0.1, 0.8, 0.8 ], dy: 0.05 };
+	const old = { w: 1.5, h: 1, crop: [ 0.1, 0.1, 0.8, 0.8 ], dy: 0.05 };
 	const broken = await upload( page, wide );
 	const working = await upload( page, square );
 	const address = `**/${ path.basename( broken.url ) }*`;
@@ -2864,7 +2864,7 @@ test( 'a logo whose file changed gets its size when the gallery is selected', as
 		.poll( async () => ( await getLogos( page ) )[ 0 ].w )
 		.toBeGreaterThan( 2 );
 	expect( checks ).toHaveLength( 4 );
-	expect( await save( page ) ).not.toContain( '"w":1,' );
+	expect( await save( page ) ).not.toContain( '"w":1.5,' );
 
 	// The media window was open.
 	await selectFirst( page, GALLERY );
@@ -2912,12 +2912,17 @@ for ( const deviceScaleFactor of [ 1, 2 ] ) {
 					dy,
 				} )
 			);
-			// As another browser would have measured them.
-			const others = logos.map( ( logo ) => ( {
-				...logo,
-				w: logo.w * 1.15,
-				h: logo.h * 1.15,
-			} ) );
+			// As another browser would have measured them: one that loses
+			// thin lines finds less artwork, and makes it larger.
+			const others = logos.map( ( logo ) => {
+				const [ x, y, width, height ] = logo.crop ?? [ 0, 0, 1, 1 ];
+				return {
+					...logo,
+					w: logo.w * 0.66 * 1.4,
+					h: logo.h * 0.9 * 1.4,
+					crop: [ x, y, width * 0.66, height * 0.9 ],
+				};
+			} );
 			await page.goto( '/wp-admin/post-new.php' );
 			await page.waitForFunction( () => window.wp?.apiFetch );
 			await openPost(
@@ -2946,6 +2951,82 @@ for ( const deviceScaleFactor of [ 1, 2 ] ) {
 		} );
 	} );
 }
+
+test( 'a file replaced after the post was saved gives another size, and a copied one does not', async ( {
+	page,
+} ) => {
+	const { url, id } = await upload( page, square );
+	// Its shape is right, as after a file of the same shape took its place.
+	const old = { w: 0.5, h: 0.5, crop: [ 0.2, 0.2, 0.6, 0.6 ] };
+	const hour = 60 * 60 * 1000;
+	const saved = Date.now();
+	const times = {};
+	const reply = ( name, change ) =>
+		page.route( name, async ( route ) => {
+			if ( route.request().method() !== 'GET' ) {
+				return route.fallback();
+			}
+			const response = await route.fetch();
+			return route.fulfill( {
+				response,
+				...( await change( response ) ),
+			} );
+		} );
+	await openPost(
+		page,
+		block( GALLERY, {}, block( LOGO, { id, url, ...old } ) )
+	);
+	await reply(
+		( address ) =>
+			/\/wp\/v2\/media(\?|&|$)/.test(
+				decodeURIComponent( address.href )
+			),
+		async ( response ) => ( {
+			json: ( await response.json() ).map( ( item ) => ( {
+				...item,
+				modified_gmt: new Date( times.item )
+					.toISOString()
+					.slice( 0, 19 ),
+			} ) ),
+		} )
+	);
+	let checks = 0;
+	await reply( `**/${ path.basename( url ) }*`, ( response ) => {
+		checks++;
+		return {
+			headers: {
+				...response.headers(),
+				'last-modified': new Date( times.file ).toUTCString(),
+				date: new Date( times.now ).toUTCString(),
+			},
+		};
+	} );
+	await page.evaluate( () =>
+		window.wp.data.dispatch( 'core/block-editor' ).clearSelectedBlock()
+	);
+	const look = async ( values ) => {
+		Object.assign( times, values );
+		const before = checks;
+		await selectFirst( page, GALLERY );
+		await leaveAndReturn( page );
+		await expect.poll( () => checks ).toBeGreaterThan( before );
+		await page.waitForTimeout( 1000 );
+		return ( await getLogos( page ) )[ 0 ].w !== old.w;
+	};
+	const now = saved + 10 * hour;
+	// Copied files are all new, and the item can be newer than the post too.
+	expect(
+		await look( { now, file: saved + 5 * hour, item: saved - hour } )
+	).toBe( false );
+	expect(
+		await look( { now, file: saved + 5 * hour, item: saved + 3 * hour } )
+	).toBe( false );
+	expect( await isDirty( page ) ).toBe( false );
+	expect(
+		await look( { now, file: saved + 5 * hour, item: saved + 5 * hour } )
+	).toBe( true );
+	expect( await isDirty( page ) ).toBe( true );
+} );
 
 test( 'only logos that can be edited get another size', async ( { page } ) => {
 	const old = { w: 1, h: 1, crop: [ 0.1, 0.1, 0.8, 0.8 ] };

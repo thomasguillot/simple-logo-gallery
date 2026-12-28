@@ -17,7 +17,15 @@ You can also drag a file from your computer onto the logo.
 
 ## After the file changed
 
-Do this when you edited the image in the Media Library, or swapped the file under the same name.
+The size of a logo belongs to the file it was measured on. The way that always works is to choose the file again with **Replace**.
+
+The editor notices these changes by itself:
+
+- You edited the image in the Media Library.
+- You swapped the file under the same name for one of another shape.
+- A plugin replaced the file in the Media Library, an hour or more after you last saved the page.
+
+Then you do not need **Replace**:
 
 1. Open the page in the editor.
 2. Click the gallery. The editor looks at the files, and gives a logo that changed its new size.
@@ -25,8 +33,6 @@ Do this when you edited the image in the Media Library, or swapped the file unde
 
 You can only save when a size changed. Do the same on each page that shows the logo.
 
+Everything else goes unnoticed, for example a file of the same shape that you put on the server yourself, or an SVG. Choose the file again with **Replace** then. The same goes for a file that was given a different name outside the editor.
+
 If the editor cannot read a file, the logo keeps its size. So does a logo that you cannot edit, such as one in a synced pattern. Edit the pattern itself.
-
-A small change in a file of the same shape can go unnoticed. Choose the file again with **Replace** then.
-
-A file that was given a different name outside the editor has to be chosen again with **Replace**.

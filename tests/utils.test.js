@@ -26,7 +26,8 @@ import {
 	hasSolidEdges,
 	metricsFromDimensions,
 	metricsFromNormalized,
-	isSamePicture,
+	hasOtherShape,
+	isReplacedSince,
 } from '../src/metrics';
 import sizing from './fixtures/sizing.json';
 
@@ -427,53 +428,80 @@ describe( 'getLayout', () => {
 	} );
 } );
 
-describe( 'isSamePicture', () => {
-	// The same file in Chrome, Firefox and Safari.
+describe( 'hasOtherShape', () => {
+	// One file of 700 by 200 pixels with thin lines, in Chrome, Safari and Firefox.
 	const chrome = {
-		w: 2.283,
-		h: 0.373,
-		crop: [ 0.1788, 0.3862, 0.6425, 0.2276 ],
-		dy: 0.108,
-	};
-	const firefox = {
-		w: 2.177,
-		h: 0.373,
-		crop: [ 0.1938, 0.3862, 0.6125, 0.2276 ],
-		dy: 0.099,
+		w: 3.518,
+		h: 0.723,
+		crop: [ 0.0229, 0.165, 0.9314, 0.67 ],
 	};
 	const safari = {
-		w: 2.131,
-		h: 0.448,
-		crop: [ 0.1788, 0.3537, 0.6425, 0.2927 ],
-		dy: 0.079,
+		w: 3.434,
+		h: 0.706,
+		crop: [ 0.0229, 0.165, 0.9314, 0.67 ],
+	};
+	const firefox = {
+		w: 2.934,
+		h: 0.807,
+		crop: [ 0.0229, 0.205, 0.6129, 0.59 ],
 	};
 
 	it( 'accepts what browsers make of one file', () => {
-		expect( isSamePicture( chrome, chrome ) ).toBe( true );
-		expect( isSamePicture( chrome, firefox ) ).toBe( true );
-		expect( isSamePicture( firefox, safari ) ).toBe( true );
-		expect( isSamePicture( safari, chrome ) ).toBe( true );
+		for ( const logo of [ chrome, safari, firefox ] ) {
+			expect( hasOtherShape( logo, 700, 200 ) ).toBe( false );
+		}
 	} );
 
-	it( 'notices margins that were cut off', () => {
-		expect( isSamePicture( chrome, { w: 2.28, h: 0.375 } ) ).toBe( false );
-		expect(
-			isSamePicture(
-				{ w: 1, h: 1, crop: [ 0.05, 0, 0.9, 1 ] },
-				{ w: 1, h: 1 }
-			)
-		).toBe( false );
+	it( 'notices a file of other proportions', () => {
+		expect( hasOtherShape( chrome, 652, 134 ) ).toBe( true );
+		expect( hasOtherShape( { w: 1, h: 1 }, 100, 90 ) ).toBe( true );
 	} );
 
-	it( 'notices another picture in a file of the same proportions', () => {
-		expect( isSamePicture( { w: 1, h: 1 }, { w: 1.5, h: 1.5 } ) ).toBe(
+	it( 'allows for rounding in very thin artwork and small files', () => {
+		const hairline = { w: 9.3, h: 0.0107, crop: [ 0.1, 0.5, 0.8, 0.0008 ] };
+		expect( hasOtherShape( hairline, 2400, 2400 ) ).toBe( false );
+		expect( hasOtherShape( { w: 10.95, h: 0.0913 }, 1000, 8 ) ).toBe(
 			false
 		);
+	} );
+
+	it( 'claims nothing about a file without a size', () => {
+		expect( hasOtherShape( chrome, 0, 0 ) ).toBe( false );
+	} );
+} );
+
+describe( 'isReplacedSince', () => {
+	const minute = 60 * 1000;
+	const day = 24 * 60 * minute;
+	const post = 100 * day;
+	const file = 110 * day;
+	const replaced = { post, file, item: file + 1000, reply: 120 * day };
+
+	it( 'notices a file that a plugin replaced after the post was saved', () => {
+		expect( isReplacedSince( replaced ) ).toBe( true );
+	} );
+
+	it( 'finds no proof in a copied site or a restored backup', () => {
+		// Every file is new, also after somebody changed the item.
+		expect( isReplacedSince( { ...replaced, item: 90 * day } ) ).toBe(
+			false
+		);
+		expect( isReplacedSince( { ...replaced, item: 105 * day } ) ).toBe(
+			false
+		);
+	} );
+
+	it( 'finds no proof when clocks differ, or a time is missing', () => {
+		const near = post + 10 * minute;
 		expect(
-			isSamePicture(
-				{ w: 1, h: 1, crop: [ 0, 0, 0.5, 0.5 ] },
-				{ w: 1, h: 1, crop: [ 0.5, 0.5, 0.5, 0.5 ] }
-			)
+			isReplacedSince( { ...replaced, file: near, item: near } )
 		).toBe( false );
+		// A server that sends the present time.
+		expect( isReplacedSince( { ...replaced, reply: file } ) ).toBe( false );
+		for ( const key of Object.keys( replaced ) ) {
+			expect( isReplacedSince( { ...replaced, [ key ]: NaN } ) ).toBe(
+				false
+			);
+		}
 	} );
 } );

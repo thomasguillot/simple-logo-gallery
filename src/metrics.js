@@ -13,13 +13,6 @@ export const REFERENCE_SIZE = 1000;
 const MAX_PICTURE = { w: 6, h: 3 };
 
 /**
- * How far two measurements of one file can be apart. A browser always finds the
- * same, but another one scales the image down in its own way: up to 21% in size,
- * 0.09 at the edges of the crop, 0.08 in the nudge and 0.2% in the proportions.
- */
-const TOLERANCE = { size: 0.25, crop: 0.125, dy: 0.125, proportions: 0.02 };
-
-/**
  * Round to a fixed number of decimals, dropping trailing zeros.
  *
  * @param {number} value
@@ -144,38 +137,54 @@ export function metricsFromNormalized( normalized, isSolid = false ) {
 }
 
 /**
- * Whether two measurements can be of the same picture. The proportions of the
- * whole file, which follow from a size and its crop, show most other files.
+ * Whether a size was measured on a file of another shape. Browsers find
+ * different edges in one picture, but a size and its crop always give the
+ * proportions of the whole file, apart from what rounding takes away.
  *
- * @param {Object} a `{ w, h, crop?, dy? }`.
- * @param {Object} b The other one.
- * @return {boolean} False when the picture has changed.
+ * @param {Object} logo   `{ w, h, crop? }`.
+ * @param {number} width  Width of the file now, in pixels.
+ * @param {number} height Its height.
+ * @return {boolean} True when it was another file.
  */
-export function isSamePicture( a, b ) {
-	const isNear = ( x, y, tolerance ) =>
-		Math.abs( x - y ) <= tolerance * Math.max( x, y );
-	const [ first, second ] = [ a, b ].map( ( { w, h, crop, dy = 0 } ) => {
-		const [ x, y, width, height ] = crop ?? [ 0, 0, 1, 1 ];
-		return {
-			w,
-			h,
-			dy,
-			edges: [ x, y, x + width, y + height ],
-			proportions: ( w * height ) / ( h * width ),
-		};
-	} );
+export function hasOtherShape( logo, width, height ) {
+	const { w, h, crop } = logo;
+	if ( ! ( width > 0 ) || ! ( height > 0 ) ) {
+		return false;
+	}
+	const [ , , cropWidth, cropHeight ] = crop ?? [ 0, 0, 1, 1 ];
+	const before = ( w * cropHeight ) / ( h * cropWidth );
+	const rounding =
+		0.0005 * ( 1 / w + 1 / h ) +
+		0.0001 * ( 1 / cropWidth + 1 / cropHeight ) +
+		1 / width +
+		1 / height;
 	return (
-		isNear(
-			first.proportions,
-			second.proportions,
-			TOLERANCE.proportions
-		) &&
-		isNear( first.w, second.w, TOLERANCE.size ) &&
-		isNear( first.h, second.h, TOLERANCE.size ) &&
-		Math.abs( first.dy - second.dy ) <= TOLERANCE.dy &&
-		first.edges.every(
-			( edge, index ) =>
-				Math.abs( edge - second.edges[ index ] ) <= TOLERANCE.crop
-		)
+		Math.abs( Math.log( ( before * height ) / width ) ) > 0.02 + rounding
+	);
+}
+
+const MINUTE = 60 * 1000;
+
+/**
+ * Whether a file was put in the place of another one after the post was saved.
+ * All times are in milliseconds.
+ *
+ * The time of a file alone proves nothing: copying a site or restoring a backup
+ * makes every file new. A plugin that replaces a file writes the file and the
+ * item of the Media Library together. Clocks can differ, so it has to be clearly
+ * later than the post. Some servers send the present time for every file.
+ *
+ * @param {Object} times
+ * @param {number} times.file  When the file was changed.
+ * @param {number} times.item  When its item in the Media Library was changed.
+ * @param {number} times.post  When the post was saved.
+ * @param {number} times.reply When the server sent the file.
+ * @return {boolean} False too when a time is not known.
+ */
+export function isReplacedSince( { file, item, post, reply } ) {
+	return (
+		file - post >= 60 * MINUTE &&
+		Math.abs( file - item ) <= 2 * MINUTE &&
+		reply - file >= MINUTE
 	);
 }

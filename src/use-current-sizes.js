@@ -11,12 +11,14 @@ import { useEffect, useRef, useState } from '@wordpress/element';
  */
 import { measureLogos } from './measure';
 import { getMediaListQuery } from './media';
-import { isSamePicture } from './metrics';
+import { hasOtherShape, isReplacedSince } from './metrics';
 import { useAutomaticChange } from './use-automatic-change';
 import { isMeasured, isMediaOf } from './utils';
 
-/** What was measured of each file since the editor opened, by its address. */
-const files = new Map();
+const SIZE = [ 'w', 'h', 'crop', 'dy' ];
+
+/** What WordPress adds to a file name when an image is edited there. */
+const EDIT = /-e\d{13}/g;
 
 /** Galleries wait for each other. */
 let queue = Promise.resolve();
@@ -26,45 +28,118 @@ const waitUntilIdle = () =>
 		( window.requestIdleCallback ?? window.setTimeout )( () => resolve() )
 	);
 
-/**
- * Measure the file that is at an address now. The browser asks whether its copy
- * is still current, and downloads and measures only a file that is not.
- *
- * @param {string} url
- * @return {Promise<Object|null>} Metrics, or null when the pixels cannot be read.
- */
-async function measureCurrentFile( url ) {
-	try {
-		const response = await window.fetch( url, { cache: 'no-cache' } );
-		if ( ! response.ok ) {
-			return null;
-		}
-		const blob = await response.blob();
-		const version = [
-			response.headers.get( 'etag' ),
-			response.headers.get( 'last-modified' ),
-			blob.size,
-		].join();
-		if ( files.get( url )?.version !== version ) {
-			const copy = URL.createObjectURL( blob );
-			const results = await measureLogos( [ copy ], true );
-			URL.revokeObjectURL( copy );
-			files.set( url, { version, metrics: results.get( copy ) } );
-		}
-		return files.get( url ).metrics;
-	} catch {
-		return null;
-	}
-}
+const getTime = ( date ) => new Date( date ?? NaN ).getTime();
 
 /**
  * Get the marks WordPress adds to a file name when an image is edited in the
  * Media Library.
  *
  * @param {string} url
- * @return {string} The marks.
+ * @return {string[]} The marks.
  */
-const getEdits = ( url ) => ( url.match( /-e\d{13}/g ) ?? [] ).join();
+const getEdits = ( url ) => url.match( EDIT ) ?? [];
+
+const getFileName = ( url ) =>
+	url
+		.replace( /[?#].*/, '' )
+		.split( '/' )
+		.pop()
+		.replace( EDIT, '' );
+
+/**
+ * Get when the post that holds a gallery was saved.
+ *
+ * @param {Object} registry Data registry.
+ * @param {string} clientId Client ID of the gallery.
+ * @return {number} NaN for a gallery in a template or a pattern.
+ */
+function getPostTime( registry, clientId ) {
+	const { areInnerBlocksControlled, getBlockName, getBlockParents } =
+		registry.select( blockEditorStore );
+	const { getCurrentPostAttribute, getRenderingMode } =
+		registry.select( 'core/editor' ) ?? {};
+	const container = getBlockParents( clientId, true ).find( ( id ) =>
+		areInnerBlocksControlled( id )
+	);
+	const isInPost = container
+		? getBlockName( container ) === 'core/post-content'
+		: getRenderingMode?.() === 'post-only';
+	const date = isInPost && getCurrentPostAttribute( 'modified_gmt' );
+	return date ? getTime( `${ date }Z` ) : NaN;
+}
+
+/**
+ * Get the shape of an image.
+ *
+ * @param {string} url
+ * @return {Promise<number[]>} Width and height in pixels.
+ */
+const getShape = ( url ) =>
+	new Promise( ( resolve, reject ) => {
+		const image = new window.Image();
+		image.onload = () =>
+			resolve( [ image.naturalWidth, image.naturalHeight ] );
+		image.onerror = reject;
+		image.src = url;
+	} );
+
+/**
+ * Measure a logo again when there is proof that its file changed. Another size
+ * is no proof: browsers draw a large picture smaller in their own ways, and can
+ * lose its thin lines. Without proof, the logo stays as it is.
+ *
+ * @param {Object}           logo Block attributes.
+ * @param {Object|undefined} item Item of the Media Library.
+ * @param {number}           post When the post was saved.
+ * @return {Promise<Object|null>} The attributes that change, or null.
+ */
+async function getNewSize( logo, item, post ) {
+	// The site prints the file the Media Library has now.
+	const url = item?.source_url ?? logo.url;
+	try {
+		// The browser downloads only a file that is not in its cache.
+		const response = await window.fetch( url, { cache: 'no-cache' } );
+		if ( ! response.ok ) {
+			return null;
+		}
+		const file = await response.blob();
+		const copy = URL.createObjectURL( file );
+		try {
+			const edits = getEdits( logo.url );
+			const isEdited = getEdits( url ).some(
+				( edit ) => ! edits.includes( edit )
+			);
+			// Browsers do not agree on the shape of every SVG, and a file with
+			// another name can be another size of the same picture.
+			const isOtherShape = async () =>
+				! file.type.includes( 'svg' ) &&
+				getFileName( url ) === getFileName( logo.url ) &&
+				hasOtherShape( logo, ...( await getShape( copy ) ) );
+			const isReplaced = () =>
+				!! item?.modified_gmt &&
+				new URL( response.url ).origin === window.location.origin &&
+				isReplacedSince( {
+					file: getTime( response.headers.get( 'last-modified' ) ),
+					item: getTime( `${ item.modified_gmt }Z` ),
+					post,
+					reply: getTime( response.headers.get( 'date' ) ),
+				} );
+			if ( ! isEdited && ! isReplaced() && ! ( await isOtherShape() ) ) {
+				return null;
+			}
+			const metrics = ( await measureLogos( [ copy ], true ) ).get(
+				copy
+			);
+			return (
+				metrics && { url, crop: undefined, dy: undefined, ...metrics }
+			);
+		} finally {
+			URL.revokeObjectURL( copy );
+		}
+	} catch {
+		return null;
+	}
+}
 
 /**
  * Correct the sizes of logos whose file has changed since they were measured.
@@ -146,6 +221,7 @@ export function useCurrentSizes( { clientId, isInUse, element } ) {
 		const { updateBlockAttributes } = registry.dispatch( blockEditorStore );
 		const canCorrect = ( { clientId: id, attributes } ) =>
 			!! attributes.url &&
+			! attributes.blob &&
 			! isBlobURL( attributes.url ) &&
 			isMeasured( attributes ) &&
 			getBlockEditingMode( id ) !== 'disabled' &&
@@ -166,21 +242,25 @@ export function useCurrentSizes( { clientId, isInUse, element } ) {
 						.catch( () => [] )
 				: [];
 
+			const post = getPostTime( registry, clientId );
 			const changes = [];
 			for ( const { clientId: logoId, attributes: logo } of logos ) {
-				// The site prints the file the Media Library has now.
 				const item = items?.find( ( { id } ) => id === logo.id );
-				const url = isMediaOf( item, logo.url )
-					? item.source_url
-					: logo.url;
 				await waitUntilIdle();
-				const metrics = await measureCurrentFile( url );
+				const size = await getNewSize(
+					logo,
+					isMediaOf( item, logo.url ) ? item : undefined,
+					post
+				);
 				if (
-					metrics &&
-					( getEdits( url ) !== getEdits( logo.url ) ||
-						! isSamePicture( logo, metrics ) )
+					size &&
+					[ 'url', ...SIZE ].some(
+						( key ) =>
+							JSON.stringify( size[ key ] ) !==
+							JSON.stringify( logo[ key ] )
+					)
 				) {
-					changes.push( { logoId, logo, url, metrics } );
+					changes.push( { logoId, logo, size } );
 				}
 			}
 
@@ -189,7 +269,7 @@ export function useCurrentSizes( { clientId, isInUse, element } ) {
 				const attributes = getBlockAttributes( logoId );
 				return (
 					!! attributes &&
-					[ 'url', 'w', 'h', 'crop', 'dy' ].every(
+					[ 'url', ...SIZE ].every(
 						( key ) => attributes[ key ] === logo[ key ]
 					)
 				);
@@ -197,14 +277,9 @@ export function useCurrentSizes( { clientId, isInUse, element } ) {
 			if ( current.length ) {
 				changeAutomatically(
 					...current.map(
-						( { logoId, url, metrics } ) =>
+						( { logoId, size } ) =>
 							() =>
-								updateBlockAttributes( logoId, {
-									url,
-									crop: undefined,
-									dy: undefined,
-									...metrics,
-								} )
+								updateBlockAttributes( logoId, size )
 					)
 				);
 			}

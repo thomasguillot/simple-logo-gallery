@@ -65,7 +65,7 @@ They don't fit on one row. For more room, set the block to wide or full width, o
 
 = Why does a logo look the wrong size after I replaced its file? =
 
-Open the page in the editor, select the gallery and save. The editor looks at the files and corrects the size of a logo that changed. If the new file has a different name, or the size stays wrong, select the logo and use Replace in its toolbar.
+Open the page in the editor, select the gallery and save. The editor corrects the size of a logo when it is sure that its file changed, for example after you edited the image in the Media Library. If the size stays wrong, select the logo and use Replace in its toolbar.
 
 = What does the block load on my site? =
 
@@ -117,7 +117,7 @@ Yes. Select a logo and choose Link in its toolbar. To open one link in a new tab
 * Replace only the logo you chose, also when you select others while the file uploads
 * Hide Add in a gallery whose layout is locked
 * Show logos in a synced pattern in the editor as large as on the page
-* Correct the size of a logo when its file has changed: select the gallery and save the page. "Measure logos again" and the panel "Logos" are gone
+* Correct the size of a logo when its file has clearly changed: select the gallery and save the page. Use Replace when a change is not noticed. "Measure logos again" and the panel "Logos" are gone
 * Lay out the gallery from right to left on sites in such a language, also in the editor. On some sites, galleries aligned left or right change sides, and a marquee no longer has an empty stretch
 
 = 1.5.1 =

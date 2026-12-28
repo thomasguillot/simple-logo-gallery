@@ -25,7 +25,7 @@ The editor measures a logo when you add it. Visitors get the result.
 | A tall logo stands above the others | It has the same area as they do, so it is taller | Use the wide version of the logo, if there is one |
 | A logo is much smaller than the rest | The file has a faint shadow or stray dots far from the artwork | Trim the file, and [replace it](replace-a-logo.md) |
 | A logo sits in a visible box | The file has a [solid background](logo-files.md#solid-backgrounds) | Use a transparent PNG |
-| It was right before the file changed | The page still has the old size | [Click the gallery and save the page](replace-a-logo.md#after-the-file-changed) |
+| It was right before the file changed | The page still has the old size | [Click the gallery and save the page, or replace the logo](replace-a-logo.md#after-the-file-changed) |
 
 ## Size one logo differently
 

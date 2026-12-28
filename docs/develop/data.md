@@ -54,15 +54,15 @@ A number outside its limits is brought to the nearest one.
 
 The editor measures a logo with [logo-soup](https://github.com/sanity-labs/logo-soup) when it has no size. An image with a solid background gets no `crop` and no `dy`. If the browser may not read the pixels of an image, only its width and height are used.
 
-When a gallery or one of its logos is selected, the editor measures the files that the Media Library has now, in the background. It does so the first time, and again after a media window was closed or the browser window was left. It downloads and measures a file again only when it has changed. Opening a post changes nothing.
+When a gallery or one of its logos is selected, the editor asks for the files that the Media Library has now, in the background. It does so the first time, and again after a media window was closed or the browser window was left. It downloads a file only when it has changed. Opening a post changes nothing.
 
-The new numbers replace the saved ones in these cases:
+It measures a logo again, and replaces the saved numbers, only with proof that its file changed. Another result is no proof: browsers scale large images down in different ways, and one of them can lose thin lines. Any of these is proof:
 
-- The image was edited in the Media Library, which gives its file another name.
-- The proportions of the file differ by more than 2%.
-- `w` or `h` differs by more than 25%, or an edge of `crop` or `dy` by more than 0.125.
+- The name of the file has a mark that WordPress adds when somebody edits an image, such as `-e1700000000000`, and the saved `url` does not have it.
+- The proportions of the file do not fit `w`, `h` and `crop`, by more than 2% and what rounding explains. This does not count for an SVG, or for a file with another name.
+- The file is on the same server and was changed at least an hour after the post was saved, and within two minutes of its item in the Media Library. Plugins that replace a file write both. The time of the file alone is no proof, because copying a site or restoring a backup makes every file new. This only counts for a gallery in the post itself.
 
-Smaller differences stay, because browsers scale images down in different ways. The change is not an undo step, and it is saved with the post. A file whose pixels cannot be read changes nothing. The same goes for a logo that is locked against editing. Sizes that code writes by hand are replaced too when they do not fit the file.
+A change without proof goes unnoticed. The change is not an undo step, and it is saved with the post. A file whose pixels cannot be read changes nothing. The same goes for a logo that is locked against editing. Sizes that code writes by hand are replaced too when they do not fit the proportions of the file.
 
 Galleries saved by version 1 have no measurements. They are sized from the dimensions of the attachment until the post is saved in the editor.
 
