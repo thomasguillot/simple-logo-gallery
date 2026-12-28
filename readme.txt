@@ -110,6 +110,7 @@ Yes. Select a logo and use the link button in its toolbar. The gallery's setting
 * Keep Link and Replace out of the way while several logos are selected. Before, Replace put one logo in place of all of them
 * Drop files from your computer between two logos to add them, or on a logo to replace it
 * Drop a dragged logo where you let it go. Before, it jumped to the front of the gallery
+* Put a new file only in the logo you chose it for, also when you select other logos while it uploads
 * Get the right size after a logo's file changed: select the gallery and save the page. "Measure logos again" and the panel "Logos" are gone
 * Lay out the gallery from right to left on sites in such a language. This was missing in the editor, and on sites that link the stylesheet of the block instead of printing it in the page: there, galleries aligned left or right change sides, and a marquee no longer has an empty stretch
 

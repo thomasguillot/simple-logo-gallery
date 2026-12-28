@@ -3072,6 +3072,49 @@ test( 'a stray speck does not change the size of a logo', async ( {
 	expect( speck ).toEqual( clean );
 } );
 
+test( 'an uploaded replacement only goes into the logo it was chosen for', async ( {
+	page,
+} ) => {
+	const logo = { ...( await upload( page, wide ) ), w: 3, h: 1 };
+	await openPost(
+		page,
+		block( GALLERY, {}, block( LOGO, logo ).repeat( 3 ) )
+	);
+	let release;
+	const held = new Promise( ( resolve ) => ( release = resolve ) );
+	await page.route(
+		( url ) => /\/wp\/v2\/media/.test( decodeURIComponent( url.href ) ),
+		async ( route ) => {
+			if ( route.request().method() === 'POST' ) {
+				await held;
+			}
+			await route.continue();
+		}
+	);
+	await selectFirst( page, LOGO );
+	await page
+		.getByRole( 'toolbar', { name: 'Block tools' } )
+		.getByRole( 'button', { name: 'Replace' } )
+		.click();
+	const chooser = page.waitForEvent( 'filechooser' );
+	await page.getByRole( 'menuitem', { name: 'Upload' } ).click();
+	await ( await chooser ).setFiles( path.join( images, square ) );
+	await page.evaluate( ( name ) => {
+		const ids = window.wp.data
+			.select( 'core/block-editor' )
+			.getBlocksByName( name );
+		window.wp.data
+			.dispatch( 'core/block-editor' )
+			.multiSelect( ids[ 1 ], ids[ 2 ] );
+	}, LOGO );
+	release();
+	await expect
+		.poll( async () =>
+			( await getLogos( page ) ).map( ( { id } ) => id === logo.id )
+		)
+		.toEqual( [ false, true, true ] );
+} );
+
 test( 'logos can be added, replaced and linked inside a pattern', async ( {
 	page,
 } ) => {

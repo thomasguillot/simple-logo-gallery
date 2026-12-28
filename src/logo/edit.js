@@ -115,6 +115,8 @@ export default function LogoEdit( {
 	const [ isEditingLink, setIsEditingLink ] = useState( false );
 	const [ linkAnchor, setLinkAnchor ] = useState( null );
 
+	const { updateBlockAttributes } = useDispatch( blockEditorStore );
+
 	const { items, isLoading } = useContext( MediaContext );
 	const alt = getLogoAlt(
 		attributes,
@@ -126,7 +128,9 @@ export default function LogoEdit( {
 		const next = logoFromMedia( media );
 		if ( next ) {
 			// A different file needs measuring again.
-			setAttributes( { ...next, ...UNMEASURED } );
+			// setAttributes() writes to all selected blocks, and others can be
+			// selected when an upload is done.
+			updateBlockAttributes( clientId, { ...next, ...UNMEASURED } );
 		}
 	};
 
