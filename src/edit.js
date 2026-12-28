@@ -47,6 +47,7 @@ import { MarqueeCopies, ScrollingContext, useIsScrolling } from './marquee';
 import { measureLogos } from './measure';
 import { getMediaListQuery, loadMedia } from './media';
 import { useAutomaticChange } from './use-automatic-change';
+import { useLogoDrop } from './use-logo-drop';
 import {
 	GAP,
 	SIZE,
@@ -127,6 +128,7 @@ export default function Edit( {
 		wrapper,
 		LOGO_BLOCK
 	);
+	useLogoDrop( clientId, list, LOGO_BLOCK );
 	const { getBlocks, getSettings } = useSelect( blockEditorStore );
 	const { createErrorNotice, createSuccessNotice } =
 		useDispatch( noticesStore );

@@ -1303,6 +1303,49 @@ test( 'a marquee stands still while a logo is dragged, and in previews', async (
 	expect( await countRows( logos ) ).toBe( 1 );
 } );
 
+for ( const layout of [ 'wrap', 'marquee' ] ) {
+	test( `a logo lands where it is dropped, with the layout ${ layout }`, async ( {
+		page,
+	} ) => {
+		const { logos } = await openMarquee( page, 8, { layout } );
+		const start = await getOrder( page );
+		const undo = () =>
+			page.evaluate( () =>
+				window.wp.data.dispatch( 'core/editor' ).undo()
+			);
+
+		for ( const [ from, to, side, order ] of [
+			[ 0, 3, 'right', [ 1, 2, 3, 0, 4, 5, 6, 7 ] ],
+			[ 0, 7, 'right', [ 1, 2, 3, 4, 5, 6, 7, 0 ] ],
+			[ 6, 1, 'left', [ 0, 6, 1, 2, 3, 4, 5, 7 ] ],
+			[ 2, 2, 'right', [ 0, 1, 2, 3, 4, 5, 6, 7 ] ],
+		] ) {
+			await selectNth( page, LOGO, from );
+			await expect( logos.nth( from ) ).toBeFocused();
+			await expect.poll( () => countRows( logos ) ).toBeGreaterThan( 1 );
+			// Waits until the logo has stopped moving after an undo.
+			await logos.nth( from ).hover();
+			const target = await logos.nth( to ).boundingBox();
+			await page.mouse.down();
+			await page.mouse.move(
+				target.x + target.width * ( side === 'right' ? 0.9 : 0.1 ),
+				target.y + target.height / 2,
+				{ steps: 25 }
+			);
+			await expect.poll( () => isDragging( page ) ).toBe( true );
+			await page.mouse.up();
+			await expect.poll( () => isDragging( page ) ).toBe( false );
+			const expected = order.map( ( index ) => start[ index ] );
+			await expect.poll( () => getOrder( page ) ).toEqual( expected );
+			if ( from !== to ) {
+				await undo();
+			}
+			await expect.poll( () => getOrder( page ) ).toEqual( start );
+			expect( await hasUndo( page ) ).toBe( false );
+		}
+	} );
+}
+
 test( 'the copies of a marquee leave out hidden logos and do not select disabled ones', async ( {
 	page,
 } ) => {
