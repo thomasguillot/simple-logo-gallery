@@ -8,9 +8,11 @@ import {
 	MediaPlaceholder,
 	MediaUpload,
 	MediaUploadCheck,
+	getColorClassName,
 	store as blockEditorStore,
 	useBlockProps,
 	useInnerBlocksProps,
+	useSettings,
 } from '@wordpress/block-editor';
 import { createBlock } from '@wordpress/blocks';
 import {
@@ -52,6 +54,7 @@ import {
 	SPEED,
 	addUploadedLogos,
 	clampNumber,
+	getBackground,
 	getLayout,
 	getMarqueeStyle,
 	getWrapperStyle,
@@ -103,6 +106,12 @@ export default function Edit( {
 	const hasPauseButton = isMarquee && marqueePauseButton;
 	const [ wrapper, setWrapper ] = useState( null );
 	const [ list, setList ] = useState( null );
+	// The first one with a color wins, as in the stylesheet of WordPress.
+	const palettes = useSettings(
+		'color.palette.custom',
+		'color.palette.theme',
+		'color.palette.default'
+	);
 	const isPreview = useSelect(
 		( select ) => !! select( blockEditorStore ).getSettings().isPreviewMode,
 		[]
@@ -229,6 +238,17 @@ export default function Edit( {
 		style: {
 			...getWrapperStyle( attributes ),
 			'--slg-count': logoBlocks.length,
+			'--slg-background': getBackground(
+				attributes,
+				getColorClassName(
+					'background-color',
+					attributes.backgroundColor
+				),
+				palettes
+					.flatMap( ( palette ) => palette || [] )
+					.find( ( { slug } ) => slug === attributes.backgroundColor )
+					?.color
+			),
 			...marqueeStyle,
 		},
 	} );

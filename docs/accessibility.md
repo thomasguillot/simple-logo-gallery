@@ -16,5 +16,5 @@ This page is for everyone.
 ## What is up to you
 
 - [A text for every logo](alt-text.md) that means something.
-- Enough contrast between the logos and the background.
+- Enough contrast between the logos and the background, also when you pick a [background color](one-color-logos.md#the-dark-section-itself) for the gallery.
 - The pause button of a marquee. Turn on **Show pause button**, unless the page has another way to stop the movement. Without it, people who use touch cannot stop the logos, and the marquee does not fully meet WCAG 2.2.2.

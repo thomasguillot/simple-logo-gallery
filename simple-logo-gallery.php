@@ -259,6 +259,45 @@ function simple_logo_gallery_get_settings( array $attributes ): array {
 }
 
 /**
+ * Whether a CSS color is more than half transparent.
+ *
+ * @param string $color CSS color.
+ * @return bool
+ */
+function simple_logo_gallery_is_see_through( string $color ): bool {
+	$alpha = '\s*(?:0*\.[0-4]\d*|0+(?:\.0*)?|0*[0-4]?\d(?:\.\d+)?%)\s*';
+	return 1 === preg_match( "~^(?:transparent|#(?:[\da-f]{3}[0-7]|[\da-f]{6}[0-7][\da-f])|(?:rgb|hsl)a?\((?:[^,()]+,){3}$alpha\)|[a-z]+\([^()/]+/$alpha\))$~i", $color );
+}
+
+/**
+ * Get the background color that the pause button has to stand out from.
+ *
+ * The color of the text still fits one that is more than half transparent,
+ * because the page shows through.
+ *
+ * @param array $attributes Block attributes.
+ * @return string CSS color, or an empty string.
+ */
+function simple_logo_gallery_get_background( array $attributes ): string {
+	$preset = $attributes['backgroundColor'] ?? '';
+	$color  = $attributes['style']['color']['background'] ?? '';
+	$value  = $color;
+	if ( is_string( $preset ) && '' !== $preset ) {
+		$palettes = wp_get_global_settings( array( 'color', 'palette' ) );
+		$colors   = array_merge( $palettes['default'] ?? array(), $palettes['theme'] ?? array(), $palettes['custom'] ?? array() );
+		$value    = array_column( $colors, 'color', 'slug' )[ $preset ] ?? '';
+		$color    = "var:preset|color|$preset";
+	}
+	if ( ! is_string( $color ) || simple_logo_gallery_is_see_through( $value ) ) {
+		return '';
+	}
+
+	// The same check that WordPress makes before it prints the background.
+	$styles = wp_style_engine_get_styles( array( 'color' => array( 'background' => $color ) ) );
+	return preg_match( '/^background-color:([^;]+);?$/', $styles['css'] ?? '', $matches ) ? $matches[1] : '';
+}
+
+/**
  * Reduce an image's address to the part of its file name that stays the same.
  *
  * Drops the folder, the format and what WordPress adds to a name: the size,
@@ -542,6 +581,11 @@ function simple_logo_gallery_render( array $attributes, string $content = '', ?W
 			simple_logo_gallery_css_number( $settings['small_size'], 1 ),
 			simple_logo_gallery_css_number( min( $settings['gap'], $settings['gap'] * $settings['small_size'] / $settings['size'] ), 1 )
 		);
+	}
+
+	$background = simple_logo_gallery_get_background( $attributes );
+	if ( '' !== $background ) {
+		$style .= "--slg-background:$background;";
 	}
 
 	if ( 'row' === $settings['layout'] ) {

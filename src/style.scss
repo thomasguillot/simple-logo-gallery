@@ -265,6 +265,24 @@
 	}
 }
 
+:where(.wp-block-simple-logo-gallery-logo-gallery.has-background) {
+	padding: var(--wp--style--block-background-padding, 1.25em 2.375em);
+}
+
+@supports (color: lab(from #000 l a b)) {
+
+	.wp-block-simple-logo-gallery-logo-gallery:where(.has-background) .wp-block-simple-logo-gallery__pause {
+		color: #{"lab(from var(--slg-background) calc((49.44 - l) * 100) 0 0 / 1)"};
+	}
+}
+
+@supports (color: contrast-color(#000)) {
+
+	.wp-block-simple-logo-gallery-logo-gallery:where(.has-background) .wp-block-simple-logo-gallery__pause {
+		color: contrast-color(var(--slg-background));
+	}
+}
+
 @media (prefers-reduced-motion: no-preference) {
 
 	.is-layout-flex > .wp-block-simple-logo-gallery-logo-gallery.is-layout-marquee {

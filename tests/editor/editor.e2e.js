@@ -335,8 +335,12 @@ test( 'a core Gallery becomes a logo gallery and back', async ( { page } ) => {
 		page,
 		block(
 			'gallery',
-			{ linkTo: 'none', align: 'wide' },
-			`<figure class="wp-block-gallery alignwide has-nested-images columns-default is-cropped">${ image(
+			{
+				linkTo: 'none',
+				align: 'wide',
+				style: { color: { background: '#1a2b3c' } },
+			},
+			`<figure class="wp-block-gallery alignwide has-nested-images columns-default is-cropped has-background" style="background-color:#1a2b3c">${ image(
 				thumbnail,
 				href
 			) }${ image( second ) }</figure>`
@@ -357,6 +361,7 @@ test( 'a core Gallery becomes a logo gallery and back', async ( { page } ) => {
 				.map( ( { name, attributes, innerBlocks } ) => ( {
 					name,
 					align: attributes.align,
+					background: attributes.style?.color?.background,
 					gap: attributes.gap,
 					linkTarget: attributes.linkTarget,
 					images: innerBlocks.map( ( inner ) => [
@@ -376,6 +381,7 @@ test( 'a core Gallery becomes a logo gallery and back', async ( { page } ) => {
 	expect( ( await getBlocks() )[ 0 ] ).toEqual( {
 		name: GALLERY,
 		align: 'wide',
+		background: '#1a2b3c',
 		gap: 32,
 		linkTarget: '_blank',
 		images: [ linked, plain ],
@@ -386,6 +392,7 @@ test( 'a core Gallery becomes a logo gallery and back', async ( { page } ) => {
 	expect( ( await getBlocks() )[ 0 ] ).toMatchObject( {
 		name: 'core/gallery',
 		align: 'wide',
+		background: '#1a2b3c',
 		images: [ linked, plain ],
 	} );
 
@@ -1085,6 +1092,96 @@ test( 'a marquee looks in the editor as it does on the page', async ( {
 	const onPage = page.locator( '.wp-block-simple-logo-gallery-logo-gallery' );
 	await onPage.evaluate( setWidth, width );
 	expect( inEditor ).toEqual( await read( onPage ) );
+} );
+
+test( 'a gallery has the background color picked for it, in the editor and on the page', async ( {
+	page,
+} ) => {
+	const { gallery } = await openMarquee( page );
+	await expect( gallery ).toHaveCSS( 'padding', '0px' );
+	const read = ( locator ) =>
+		locator.evaluate( ( element ) => {
+			const view = element.ownerDocument.defaultView;
+			const { backgroundColor, fontSize, padding } =
+				view.getComputedStyle( element );
+			const pause = element.querySelector(
+				'.wp-block-simple-logo-gallery__pause'
+			);
+			return {
+				backgroundColor,
+				// The canvas is narrower than the page, so text that grows with
+				// the screen is smaller there.
+				padding: padding
+					.split( ' ' )
+					.map( ( side ) =>
+						( parseFloat( side ) / parseFloat( fontSize ) ).toFixed(
+							2
+						)
+					),
+				pause: view.getComputedStyle( pause ).color,
+			};
+		} );
+	const readPage = async () => {
+		const address = await page.evaluate( () =>
+			window.wp.data.select( 'core/editor' ).getPermalink()
+		);
+		const front = await page.context().newPage();
+		await front.goto( address );
+		const result = await read(
+			front.locator( '.wp-block-simple-logo-gallery-logo-gallery' )
+		);
+		await front.close();
+		return result;
+	};
+
+	await selectFirst( page, GALLERY );
+	await openBlockSettings( page );
+	const settings = page.getByRole( 'region', { name: 'Editor settings' } );
+	await settings.getByRole( 'tab', { name: 'Styles' } ).click();
+	// WordPress 7.0 has Background under Color, and later ones the reverse.
+	await settings
+		.getByRole( 'button', { name: /^(Color|Background)$/ } )
+		.click();
+	await page
+		.getByRole( 'option', { name: /^(Color: )?(Black|Contrast)$/ } )
+		.first()
+		.click();
+	await page.keyboard.press( 'Escape' );
+	const content = await save( page );
+	expect( content ).toMatch( /"backgroundColor":"(black|contrast)"/ );
+	expect( content ).not.toContain( 'slg-background' );
+	await selectFirst( page, 'core/paragraph' );
+	await expect( gallery ).toHaveClass( /is-layout-marquee/ );
+	const dark = await read( gallery );
+	expect( dark.pause ).toBe( 'rgb(255, 255, 255)' );
+	expect( dark.padding ).toEqual( [ '1.25', '2.38' ] );
+	expect( await readPage() ).toEqual( dark );
+
+	await page.evaluate( ( name ) => {
+		const { getBlocksByName } =
+			window.wp.data.select( 'core/block-editor' );
+		window.wp.data
+			.dispatch( 'core/block-editor' )
+			.updateBlockAttributes( getBlocksByName( name ), {
+				backgroundColor: undefined,
+				style: {
+					color: { background: '#ffe08a' },
+					spacing: { padding: { top: '7px', left: '9px' } },
+				},
+			} );
+	}, GALLERY );
+	await save( page );
+	await selectFirst( page, 'core/paragraph' );
+	await expect( gallery ).toHaveClass( /is-layout-marquee/ );
+	const light = await read( gallery );
+	expect( light.backgroundColor ).toBe( 'rgb(255, 224, 138)' );
+	expect( light.pause ).toBe( 'rgb(0, 0, 0)' );
+	await expect( gallery ).toHaveCSS( 'padding-top', '7px' );
+	await expect( gallery ).toHaveCSS( 'padding-left', '9px' );
+	expect( await readPage() ).toMatchObject( {
+		backgroundColor: light.backgroundColor,
+		pause: light.pause,
+	} );
 } );
 
 test( 'a marquee stands still in the editor with reduced motion', async ( {

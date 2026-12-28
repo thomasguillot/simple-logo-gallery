@@ -55,6 +55,16 @@ Put it on `__item`, which is as big as the logo. A shadow on `__image` does not 
 }
 ```
 
+The background color of a gallery is not part of the fade: the logos fade out, and the color runs from edge to edge.
+
+## Change the color of the pause button
+
+```css
+.wp-block-simple-logo-gallery-logo-gallery.is-layout-marquee .wp-block-simple-logo-gallery__pause {
+	color: #ffe08a;
+}
+```
+
 ## Change the output in PHP
 
 The plugin has no hooks of its own. WordPress's [`render_block`](https://developer.wordpress.org/reference/hooks/render_block/) filters apply, such as `render_block_simple-logo-gallery/logo-gallery`.

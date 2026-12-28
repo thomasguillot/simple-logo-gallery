@@ -27,13 +27,29 @@ function getMediaItem( id, url ) {
 }
 
 /**
+ * Get the background color of a gallery, which both blocks save alike.
+ *
+ * @param {Object} gallery Attributes of either block.
+ * @return {Object} Attributes for the other block.
+ */
+function getBackgroundAttributes( gallery ) {
+	const { backgroundColor, style } = gallery;
+	const background = style?.color?.background;
+	return {
+		...( backgroundColor && { backgroundColor } ),
+		...( background && { style: { color: { background } } } ),
+	};
+}
+
+/**
  * Turn images into a logo gallery. Their links and alt texts stay.
  *
- * @param {Object[]} images Attributes of Image blocks.
- * @param {string}   align  Alignment of the gallery.
+ * @param {Object[]} images     Attributes of Image blocks.
+ * @param {string}   align      Alignment of the gallery.
+ * @param {Object}   attributes More attributes of the gallery.
  * @return {Object} Logo gallery block.
  */
-function createLogoGallery( images, align ) {
+function createLogoGallery( images, align, attributes = {} ) {
 	const linked = images.filter( ( { href } ) => href );
 	const isNewTab =
 		linked.length > 0 &&
@@ -45,6 +61,7 @@ function createLogoGallery( images, align ) {
 			...metadata.variations[ 0 ].attributes,
 			...( metadata.supports.align.includes( align ) && { align } ),
 			...( isNewTab && { linkTarget: '_blank' } ),
+			...attributes,
 		},
 		images
 			.filter( ( { url } ) => url && ! isBlobURL( url ) )
@@ -66,10 +83,11 @@ export default {
 			blocks: [ 'core/gallery' ],
 			// A gallery that WordPress fills on its own has no images to move.
 			isMatch: ( { dynamicContent } ) => ! dynamicContent,
-			transform: ( { align }, images ) =>
+			transform: ( gallery, images ) =>
 				createLogoGallery(
 					images.map( ( { attributes } ) => attributes ),
-					align
+					gallery.align,
+					getBackgroundAttributes( gallery )
 				),
 		},
 		{
@@ -91,10 +109,10 @@ export default {
 		{
 			type: 'block',
 			blocks: [ 'core/gallery' ],
-			transform: ( { align, linkTarget }, logos ) =>
+			transform: ( { align, linkTarget, ...gallery }, logos ) =>
 				createBlock(
 					'core/gallery',
-					{ align },
+					{ align, ...getBackgroundAttributes( gallery ) },
 					logos.map( ( { attributes: { id, url, alt, href } } ) =>
 						createBlock( 'core/image', {
 							id,

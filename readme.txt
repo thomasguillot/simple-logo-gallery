@@ -22,7 +22,7 @@ Simple Logo Gallery fixes that. Pick your logos from the Media Library and the b
 * **Simple controls.** Size, spacing and alignment. Each logo is its own block: move, replace, link or remove it right in the editor, like images in the core Gallery block.
 * **Alt text from the Media Library.** It stays up to date when you change it there.
 * **Coming from a Gallery?** Turn a core Gallery block, or several Image blocks, into a logo gallery from the block's toolbar, and back into a Gallery.
-* **Fits your theme.** Supports wide and full alignment, margin and padding, and duotone filters, so a set of mixed-color logos can share one look.
+* **Fits your theme.** Supports wide and full alignment, margin and padding, a background color, and duotone filters, so a set of mixed-color logos can share one look.
 
 The sizing uses [logo-soup](https://github.com/sanity-labs/logo-soup) by Sanity, which is bundled with the plugin under the MIT license and runs in your browser while you edit. The plugin makes no requests to any outside service.
 
@@ -49,7 +49,7 @@ The block shows the whole picture, background included, and sizes it by the artw
 
 = My logos are dark and so is my section. =
 
-Select the gallery, choose "Apply duotone filter" in its toolbar and set both Shadows and Highlights to white. It works on single-color logos with a transparent background.
+Select the gallery, choose "Apply duotone filter" in its toolbar and set both Shadows and Highlights to white. It works on single-color logos with a transparent background. The gallery can have a dark background color of its own: pick it under Styles in the sidebar.
 
 = I already have a Gallery of logos. Do I need to start again? =
 

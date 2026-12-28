@@ -240,5 +240,133 @@
 			"attributes": {},
 			"style": "--slg-marquee-duration:48.8s;--slg-marquee-repeat:2;"
 		}
+	],
+	"backgrounds": [
+		{
+			"name": "no color",
+			"attributes": {},
+			"background": ""
+		},
+		{
+			"name": "a color of the theme",
+			"attributes": {
+				"backgroundColor": "contrast"
+			},
+			"background": "var(--wp--preset--color--contrast)"
+		},
+		{
+			"name": "a custom color",
+			"attributes": {
+				"style": {
+					"color": {
+						"background": "#1a2b3c"
+					}
+				}
+			},
+			"background": "#1a2b3c"
+		},
+		{
+			"name": "a custom color that lets little through",
+			"attributes": {
+				"style": {
+					"color": {
+						"background": "#1a2b3c80"
+					}
+				}
+			},
+			"background": "#1a2b3c80"
+		},
+		{
+			"name": "a custom color that is more than half transparent",
+			"attributes": {
+				"style": {
+					"color": {
+						"background": "#1a2b3c7f"
+					}
+				}
+			},
+			"background": ""
+		},
+		{
+			"name": "a short color that is more than half transparent",
+			"attributes": {
+				"style": {
+					"color": {
+						"background": "#1237"
+					}
+				}
+			},
+			"background": ""
+		},
+		{
+			"name": "an opaque color of four digits",
+			"attributes": {
+				"style": {
+					"color": {
+						"background": "#123f"
+					}
+				}
+			},
+			"background": "#123f"
+		},
+		{
+			"name": "a transparent custom color",
+			"attributes": {
+				"style": {
+					"color": {
+						"background": "transparent"
+					}
+				}
+			},
+			"background": ""
+		},
+		{
+			"name": "a color of the theme in numbers",
+			"attributes": {
+				"backgroundColor": "numbers-a"
+			},
+			"preset": "rgb(0, 0, 0)",
+			"background": "var(--wp--preset--color--numbers-a)"
+		},
+		{
+			"name": "a color of the theme in numbers that lets little through",
+			"attributes": {
+				"backgroundColor": "numbers-b"
+			},
+			"preset": "rgba(0,0,0,0.5)",
+			"background": "var(--wp--preset--color--numbers-b)"
+		},
+		{
+			"name": "a color of the theme in numbers that is more than half transparent",
+			"attributes": {
+				"backgroundColor": "numbers-c"
+			},
+			"preset": "rgba(0, 0, 0, .2)",
+			"background": ""
+		},
+		{
+			"name": "a transparent color of the theme",
+			"attributes": {
+				"backgroundColor": "clear"
+			},
+			"preset": "transparent",
+			"background": ""
+		},
+		{
+			"name": "a color of the theme that is more than half transparent",
+			"attributes": {
+				"backgroundColor": "glass"
+			},
+			"preset": "oklch(1 0 0 / 10%)",
+			"background": ""
+		},
+		{
+			"name": "a color of the theme with a light and a dark value",
+			"attributes": {
+				"backgroundColor": "both"
+			},
+			"preset": "light-dark(oklch(0.2 0 0), oklch(0.9 0 0))",
+			"background": "var(--wp--preset--color--both)"
+		}
 	]
 }

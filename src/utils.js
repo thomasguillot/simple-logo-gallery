@@ -174,6 +174,41 @@ export function getWrapperStyle( attributes ) {
 }
 
 /**
+ * Whether a CSS color is more than half transparent. PHP has the same function,
+ * simple_logo_gallery_is_see_through().
+ *
+ * @param {string|undefined} color CSS color.
+ * @return {boolean} True when the page shows through more than the color.
+ */
+function isSeeThrough( color = '' ) {
+	const alpha = String.raw`\s*(?:0*\.[0-4]\d*|0+(?:\.0*)?|0*[0-4]?\d(?:\.\d+)?%)\s*`;
+	return new RegExp(
+		String.raw`^(?:transparent|#(?:[\da-f]{3}[0-7]|[\da-f]{6}[0-7][\da-f])|(?:rgb|hsl)a?\((?:[^,()]+,){3}${ alpha }\)|[a-z]+\([^()/]+/${ alpha }\))$`,
+		'i'
+	).test( color );
+}
+
+/**
+ * Get the background color that the pause button has to stand out from. The
+ * color of the text still fits one that is more than half transparent, because
+ * the page shows through. PHP has the same function,
+ * simple_logo_gallery_get_background().
+ *
+ * @param {Object}           attributes  Block attributes.
+ * @param {string|undefined} presetClass Class WordPress gives a color of the theme.
+ * @param {string|undefined} presetColor That color.
+ * @return {string|undefined} CSS color.
+ */
+export function getBackground( attributes, presetClass, presetColor ) {
+	const preset = presetClass?.match( /^has-(.+)-background-color$/ );
+	const custom = attributes.style?.color?.background;
+	if ( isSeeThrough( preset ? presetColor : custom ) ) {
+		return undefined;
+	}
+	return preset ? `var(--wp--preset--color--${ preset[ 1 ] })` : custom;
+}
+
+/**
  * Work out a marquee's loop. PHP has the same function,
  * simple_logo_gallery_get_marquee_loop().
  *

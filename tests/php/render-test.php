@@ -191,6 +191,57 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * WordPress prints the background. The pause button needs its color too.
+	 */
+	public function test_prints_the_background_color() {
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A local file.
+		$fixtures = json_decode( file_get_contents( dirname( __DIR__ ) . '/fixtures/sizing.json' ), true );
+		$logos    = array( array( 'url' => 'https://example.org/a.png' ) );
+
+		$palette = array();
+		foreach ( array_filter( array_column( $fixtures['backgrounds'], 'preset', 'name' ) ) as $name => $color ) {
+			$attributes = array_column( $fixtures['backgrounds'], 'attributes', 'name' )[ $name ];
+			$palette[]  = array(
+				'slug'  => $attributes['backgroundColor'],
+				'name'  => $name,
+				'color' => $color,
+			);
+		}
+		add_filter(
+			'wp_theme_json_data_theme',
+			static fn( $data ) => $data->update_with(
+				array(
+					'version'  => 3,
+					'settings' => array( 'color' => array( 'palette' => $palette ) ),
+				)
+			)
+		);
+		wp_clean_theme_json_cache();
+
+		foreach ( $fixtures['backgrounds'] as $case ) {
+			$style = $this->gallery_style( $this->render( $logos, $case['attributes'] ) ) . ';';
+			preg_match( '/--slg-background:([^;]+);/', $style, $matches );
+			$this->assertSame( $case['background'], $matches[1] ?? '', $case['name'] );
+		}
+
+		$preset = $this->render( $logos, array( 'backgroundColor' => 'contrast' ) );
+		$this->assertCount( 1, $this->attributes_of( $preset, 'has-contrast-background-color', 'class' ) );
+		$this->assertCount( 1, $this->attributes_of( $preset, 'has-background', 'class' ) );
+
+		$custom = $this->render( $logos, array( 'style' => array( 'color' => array( 'background' => '#1a2b3c' ) ) ) );
+		$this->assertCount( 1, $this->attributes_of( $custom, 'has-background', 'class' ) );
+		$this->assertStringContainsString( 'background-color:#1a2b3c', $this->gallery_style( $custom ) );
+
+		$this->assertStringNotContainsString( 'background', $this->render( $logos ) );
+
+		foreach ( array( 'red;"><script>', array( 'red' ) ) as $color ) {
+			$html = $this->render( $logos, array( 'style' => array( 'color' => array( 'background' => $color ) ) ) );
+			$this->assertStringNotContainsString( '--slg-background', $html );
+			$this->assertStringNotContainsString( '<script', $html );
+		}
+	}
+
+	/**
 	 * A version 1 block keeps its logos in an attribute, without sizes.
 	 */
 	public function test_prints_a_version_1_block() {

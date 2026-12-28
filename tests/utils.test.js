@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 import {
 	addUploadedLogos,
 	clampNumber,
+	getBackground,
 	getFileName,
 	getImageStyle,
 	getLayout,
@@ -182,6 +183,20 @@ describe( 'styles', () => {
 			expect( toCSS( getMarqueeStyle( attributes, withUrl ) ) ).toBe(
 				style
 			);
+		}
+	);
+} );
+
+describe( 'getBackground', () => {
+	it.each( sizing.backgrounds )(
+		'reads $name',
+		( { attributes, preset, background } ) => {
+			const { backgroundColor } = attributes;
+			const presetClass =
+				backgroundColor && `has-${ backgroundColor }-background-color`;
+			expect(
+				getBackground( attributes, presetClass, preset ) ?? ''
+			).toBe( background );
 		}
 	);
 } );
