@@ -358,6 +358,14 @@ export function logoFromMedia( item ) {
 	};
 }
 
+/** What a logo with another file loses: it has to be measured again. */
+export const UNMEASURED = {
+	w: undefined,
+	h: undefined,
+	crop: undefined,
+	dy: undefined,
+};
+
 /**
  * Whether two sets of attributes stand for the same logo. The file behind an
  * attachment can change, so its URL only counts when an ID is missing.
@@ -426,37 +434,4 @@ export function logosFromMedia(
 				: logo;
 		} ),
 	];
-}
-
-/**
- * Add uploaded files to the logos already in the block. WordPress reports an
- * upload several times, either one file per report or as a list that fills up
- * in any order, so new logos go where the list has them and a logo that is
- * already there only changes with its file.
- *
- * @param {Array|Object} media    Uploaded media item or items.
- * @param {Array}        existing Attributes of the current logos.
- * @return {Array} Attributes for the logos. Unchanged logos are the same objects.
- */
-export function addUploadedLogos( media, existing ) {
-	const uploaded = logosFromMedia( media );
-
-	return uploaded.reduce( ( logos, logo, index ) => {
-		const previous = logos.find( ( item ) => isSameLogo( item, logo ) );
-		if ( previous ) {
-			return previous.url === logo.url
-				? logos
-				: logos.map( ( item ) =>
-						item === previous ? updateLogo( item, logo ) : item
-					);
-		}
-		const next = logos.findIndex( ( item ) =>
-			uploaded
-				.slice( index + 1 )
-				.some( ( later ) => isSameLogo( item, later ) )
-		);
-		return next === -1
-			? [ ...logos, logo ]
-			: [ ...logos.slice( 0, next ), logo, ...logos.slice( next ) ];
-	}, existing );
 }

@@ -7,7 +7,6 @@ import { describe, expect, it } from 'vitest';
  * Internal dependencies
  */
 import {
-	addUploadedLogos,
 	clampNumber,
 	getBackground,
 	getFileName,
@@ -421,41 +420,6 @@ describe( 'logosFromMedia', () => {
 			logosFromMedia( { id: 3, source_url: 'c.png', alt_text: 'C' } )
 		).toEqual( [ { id: 3, url: 'c.png', alt: 'C', hasOwnAlt: true } ] );
 		expect( logosFromMedia( [ null, { id: 4 } ] ) ).toEqual( [] );
-	} );
-} );
-
-describe( 'addUploadedLogos', () => {
-	const a = { id: 1, url: 'a.png', alt: 'A', hasOwnAlt: true };
-	const b = { id: 2, url: 'b.png', alt: 'B', hasOwnAlt: true };
-	const pending = { url: 'blob:https://example.test/1' };
-
-	it( 'collects files that are reported one at a time, each only once', () => {
-		const logos = [ [ pending ], [ b ], [ a ], [ b ] ].reduce(
-			( current, media ) => addUploadedLogos( media, current ),
-			[]
-		);
-		expect( logos ).toEqual( [ b, a ] );
-	} );
-
-	it( 'keeps the order of a list that fills up out of order', () => {
-		const logos = [
-			[ pending, b ],
-			[ a, b ],
-		].reduce(
-			( current, media ) => addUploadedLogos( media, current ),
-			[]
-		);
-		expect( logos ).toEqual( [ a, b ] );
-	} );
-
-	it( 'follows a file whose address changes after the upload', () => {
-		const href = 'https://a.test';
-		expect(
-			addUploadedLogos(
-				[ { ...a, url: 'a-scaled.png' } ],
-				[ { ...a, href, w: 2, h: 0.5 }, b ]
-			)
-		).toEqual( [ { ...a, url: 'a-scaled.png', href }, b ] );
 	} );
 } );
 

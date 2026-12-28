@@ -6,8 +6,7 @@ import {
 	InspectorControls,
 	JustifyContentControl,
 	MediaPlaceholder,
-	MediaUpload,
-	MediaUploadCheck,
+	MediaReplaceFlow,
 	getColorClassName,
 	store as blockEditorStore,
 	useBlockProps,
@@ -25,7 +24,6 @@ import {
 	Spinner,
 	ToggleControl,
 	ToolbarButton,
-	ToolbarGroup,
 	useBaseControlProps,
 	// The panel of core that this goes into has no stable equivalent yet.
 	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
@@ -52,12 +50,12 @@ import { measureLogos } from './measure';
 import { MediaContext, getMediaListQuery, loadMedia } from './media';
 import { useAutomaticChange } from './use-automatic-change';
 import { useLogoDrop } from './use-logo-drop';
+import { useUploads } from './use-uploads';
 import {
 	GAP,
 	SIZE,
 	SMALL_SCREEN_RATIO,
 	SPEED,
-	addUploadedLogos,
 	clampNumber,
 	getBackground,
 	getLayout,
@@ -151,10 +149,10 @@ export default function Edit( {
 	);
 	const isScrolling = isInLine && ! isStill;
 	useLogoDrop( clientId, isInLine ? viewport : list, LOGO_BLOCK );
-	const { getBlocks, getSettings } = useSelect( blockEditorStore );
+	const { getBlocks } = useSelect( blockEditorStore );
 	const { createErrorNotice, createSuccessNotice } =
 		useDispatch( noticesStore );
-	const [ pendingUploads, setPendingUploads ] = useState( 0 );
+	const { upload, onError, isUploading } = useUploads( clientId, LOGO_BLOCK );
 	const { replaceInnerBlocks, updateBlockAttributes } =
 		useDispatch( blockEditorStore );
 	const registry = useRegistry();
@@ -195,15 +193,6 @@ export default function Edit( {
 	// Logos saved before 1.6.0 have the texts of the Media Library, in their
 	// settings and in a Gallery made from them. The media window changes those
 	// without telling the editor, and a transform cannot wait for them to load.
-	const refreshMedia = () => {
-		if (
-			logoBlocks.some(
-				( { attributes: { id, hasOwnAlt } } ) => id && ! hasOwnAlt
-			)
-		) {
-			loadMedia( registry, mediaIds );
-		}
-	};
 	const selectedId = useSelect(
 		( select ) => {
 			const { getSelectedBlockClientId, hasSelectedInnerBlock } =
@@ -215,7 +204,13 @@ export default function Edit( {
 		[ clientId, isSelected ]
 	);
 	useEffect( () => {
-		refreshMedia();
+		if (
+			logoBlocks.some(
+				( { attributes: { id, hasOwnAlt } } ) => id && ! hasOwnAlt
+			)
+		) {
+			loadMedia( registry, mediaIds );
+		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [ selectedId, mediaKey ] );
 
@@ -300,83 +295,32 @@ export default function Edit( {
 		}
 	);
 
-	const onSelectMedia = ( selection ) => {
-		if ( ! selection ) {
-			return;
-		}
-		replaceInnerBlocks(
-			clientId,
-			toBlocks(
-				logosFromMedia(
-					selection,
-					logoBlocks.map( ( block ) => block.attributes ),
-					isAttached
-				)
-			),
-			false
-		);
+	const addFromLibrary = ( items ) => {
+		const blocks = logosFromMedia(
+			items,
+			logoBlocks.map( ( block ) => ( {
+				...block.attributes,
+				clientId: block.clientId,
+			} ) ),
+			isAttached
+		).map( ( { clientId: logoId, ...logo } ) => {
+			const existing = logoBlocks.find(
+				( block ) => block.clientId === logoId
+			);
+			return existing
+				? { ...existing, attributes: logo }
+				: createBlock( LOGO_BLOCK, logo );
+		} );
+		replaceInnerBlocks( clientId, blocks, false );
 	};
 
-	// Uploads go on after the first logo has replaced the placeholder, so read
-	// the current logos on each call.
-	const addLogos = ( items ) => {
-		const blocks = getBlocks( clientId );
-		const current = blocks.map( ( block ) => block.attributes );
-		const next = addUploadedLogos( items, current );
-		if ( next === current ) {
-			return;
-		}
-		setPendingUploads( 0 );
-		replaceInnerBlocks(
-			clientId,
-			next.map(
-				( logo ) =>
-					blocks.find( ( block ) => block.attributes === logo ) ||
-					createBlock( LOGO_BLOCK, logo )
-			),
-			false
-		);
-	};
-
-	const onUploadError = ( error ) => {
-		setPendingUploads( ( count ) => Math.max( 0, count - 1 ) );
-		createErrorNotice( error?.message || error, { type: 'snackbar' } );
-	};
-
-	// Files finish in any order. Uploading each on its own tells which one a
-	// report is about, so the logos can keep the order of the selection.
-	const uploadFiles = ( files ) => {
-		const uploads = files.map( () => null );
-		setPendingUploads( files.length );
-		files.forEach( ( file, index ) =>
-			getSettings().mediaUpload?.( {
-				allowedTypes: [ 'image' ],
-				filesList: [ file ],
-				onFileChange: ( [ item ] ) => {
-					uploads[ index ] = item;
-					const ids = getBlocks( clientId ).map(
-						( block ) => block.attributes.id
-					);
-					// Leave out a logo that was removed since its upload.
-					addLogos(
-						uploads.filter(
-							( upload, position ) =>
-								position === index || ids.includes( upload?.id )
-						)
-					);
-				},
-				onError: onUploadError,
-			} )
-		);
-	};
-
-	const onSelectInPlaceholder = ( selection ) => {
+	const addLogos = ( selection ) => {
 		const items = Array.from( selection );
 		const isUpload = items.some(
 			( item ) =>
 				Object.prototype.toString.call( item ) === '[object File]'
 		);
-		return isUpload ? uploadFiles( items ) : addLogos( items );
+		return isUpload ? upload( items ) : addFromLibrary( items );
 	};
 
 	const measureAgain = async () => {
@@ -481,14 +425,14 @@ export default function Edit( {
 							'simple-logo-gallery'
 						),
 					} }
-					onSelect={ onSelectInPlaceholder }
+					onSelect={ addLogos }
 					handleUpload={ false }
-					onError={ onUploadError }
+					onError={ onError }
 					accept="image/*"
 					allowedTypes={ [ 'image' ] }
 					multiple
 				>
-					{ pendingUploads > 0 && <Spinner /> }
+					{ isUploading && <Spinner /> }
 				</MediaPlaceholder>
 			</div>
 		);
@@ -507,28 +451,27 @@ export default function Edit( {
 					}
 				/>
 			</BlockControls>
-			<BlockControls group="other">
-				<ToolbarGroup>
-					<MediaUploadCheck>
-						<MediaUpload
-							onSelect={ onSelectMedia }
-							onClose={ refreshMedia }
-							allowedTypes={ [ 'image' ] }
-							multiple
-							gallery
-							value={ attachedIds }
-							render={ ( { open } ) => (
-								<ToolbarButton
-									onClick={ open }
-									disabled={ isLoadingMedia }
-								>
-									{ __( 'Add logos', 'simple-logo-gallery' ) }
-								</ToolbarButton>
-							) }
-						/>
-					</MediaUploadCheck>
-				</ToolbarGroup>
-			</BlockControls>
+			{ isSelected && (
+				<BlockControls group="other">
+					<MediaReplaceFlow
+						name={ __( 'Add', 'simple-logo-gallery' ) }
+						allowedTypes={ [ 'image' ] }
+						accept="image/*"
+						multiple
+						mediaIds={ attachedIds }
+						addToGallery={ attachedIds.length > 0 }
+						handleUpload={ false }
+						onSelect={ addLogos }
+						variant="toolbar"
+						renderToggle={ ( props ) => (
+							<ToolbarButton
+								{ ...props }
+								disabled={ isLoadingMedia }
+							/>
+						) }
+					/>
+				</BlockControls>
+			) }
 			<InspectorControls>
 				<PanelBody title={ __( 'Settings', 'simple-logo-gallery' ) }>
 					<SelectControl

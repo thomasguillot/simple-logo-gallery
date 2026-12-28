@@ -31,4 +31,4 @@ This page is for editors. The plugin does not come with patterns of its own.
 
 ## Change a pattern that is not synced
 
-Each page has its own copy, and the editor keeps the design in place. You can replace, link and move logos, and use **Add logos**. For **Layout**, **Size** and the other settings, choose **Edit pattern** in the sidebar.
+Each page has its own copy, and the editor keeps the design in place. You can replace, link and move logos, and use **Add**. For **Layout**, **Size** and the other settings, choose **Edit pattern** in the sidebar.

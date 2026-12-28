@@ -25,6 +25,7 @@ import { link as linkIcon, plus } from '@wordpress/icons';
 import { MediaContext } from '../media';
 import { ScrollingContext } from '../marquee';
 import {
+	UNMEASURED,
 	getItemClass,
 	getItemStyle,
 	getLogoAlt,
@@ -164,10 +165,7 @@ export default function LogoEdit( {
 									// A different file needs measuring again.
 									setAttributes( {
 										...next,
-										w: undefined,
-										h: undefined,
-										crop: undefined,
-										dy: undefined,
+										...UNMEASURED,
 									} );
 								}
 							} }

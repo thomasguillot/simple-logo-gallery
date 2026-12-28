@@ -7,15 +7,13 @@ This page is for editors.
 ## Add logos
 
 1. Click the gallery. Its toolbar appears.
-2. Choose **Add logos**. A WordPress window opens, called **Edit gallery**.
-3. Choose **Add to gallery** on its left.
-4. Pick logos, or upload them under **Upload files**.
-5. Choose the **Add to gallery** button. You return to **Edit gallery**, with the new logos in the list.
-6. Choose **Update gallery**. The logos show on the page.
+2. Choose **Add**. For files on your computer, choose **Upload** and pick them. For logos that are already on your site, choose **Open Media Library**.
+3. In the Media Library, pick logos and choose **Add to gallery**. You see all the logos of the gallery, with the new ones at the end.
+4. Choose **Update gallery**. The logos show on the page.
 
-<!-- site: Shot name="add-logos-1" alt="The Edit gallery window of WordPress, listing the logos of the gallery, with Add to gallery on the left and the Update gallery button." -->
+<!-- site: Shot name="add-logos-1" alt="The menu of the Add button in the toolbar of a gallery, with Open Media Library and Upload." -->
 
-The window can also drag logos into another order and remove them. Captions that you type there do not show.
+Before you choose **Update gallery**, you can also drag logos into another order there and remove them. Captions that you type there do not show.
 
 A logo whose file is not in this site's Media Library, such as one in content copied from another site, is not listed in the window. It stays in the gallery, ahead of the listed logos. Move or remove it on the page.
 

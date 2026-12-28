@@ -226,6 +226,36 @@ async function pickMedia( page, id ) {
 }
 
 /**
+ * Add images of the Media Library to the selected gallery.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {number[]}                        ids
+ */
+async function addFromLibrary( page, ids ) {
+	await page
+		.getByRole( 'toolbar', { name: 'Block tools' } )
+		.getByRole( 'button', { name: 'Add', exact: true } )
+		.click();
+	await page.getByRole( 'menuitem', { name: 'Open Media Library' } ).click();
+	const dialog = page.getByRole( 'dialog' );
+	await dialog.getByRole( 'tab', { name: 'Media Library' } ).click();
+	for ( const id of ids ) {
+		await dialog
+			.locator( `[data-id="${ id }"]` )
+			.click( { modifiers: [ 'ControlOrMeta' ] } );
+	}
+	// The second names are for a gallery without images of the Media Library.
+	await dialog
+		.getByRole( 'button', {
+			name: /^(Add to gallery|Create a new gallery)$/,
+		} )
+		.click();
+	await dialog
+		.getByRole( 'button', { name: /^(Update|Insert) gallery$/ } )
+		.click();
+}
+
+/**
  * Open the post as a visitor, and get the alternative texts of its logos.
  *
  * @param {import('@playwright/test').Page} page
@@ -877,11 +907,10 @@ test( 'the sidebar lists the logos, and leads back from one to its gallery', asy
 	const settings = page.getByRole( 'region', { name: 'Editor settings' } );
 	await selectFirst( page, GALLERY );
 	await openBlockSettings( page );
-	const rows = settings.getByRole( 'treegrid' ).getByRole( 'row' );
-	await expect( rows ).toHaveCount( 2 );
-	await expect( rows.nth( 0 ) ).toContainText( 'Quillby' );
+	const names = settings.getByRole( 'treegrid' ).getByRole( 'link' );
+	await expect( names ).toHaveText( [ 'Quillby', 'Halfmoon' ] );
 
-	await rows.nth( 1 ).getByRole( 'link', { name: 'Halfmoon' } ).click();
+	await names.nth( 1 ).click();
 	await expect.poll( () => getSelected( page ) ).toBe( 'Halfmoon' );
 
 	await selectFirst( page, LOGO );
@@ -912,6 +941,57 @@ test( 'List View tells logos apart', async ( { page } ) => {
 	} );
 	await expect( list.getByRole( 'link', { name: 'Quillby' } ) ).toBeVisible();
 	await expect( list.getByRole( 'link', { name: 'banner' } ) ).toBeVisible();
+} );
+
+test( 'Add takes logos from the library and from the computer, and keeps the others', async ( {
+	page,
+} ) => {
+	const size = { w: 3, h: 1 };
+	const old = { ...( await upload( page, wide ) ), alt: 'Old', ...size };
+	const linked = {
+		...( await upload( page, square ) ),
+		alt: 'Linked',
+		hasOwnAlt: true,
+		href: 'https://a.example/',
+		...size,
+	};
+	const added = await upload( page, square );
+	await openPost(
+		page,
+		block( GALLERY, {}, block( LOGO, old ) + block( LOGO, linked ) )
+	);
+	const before = await getLogos( page );
+	const getClientIds = () =>
+		page.evaluate(
+			( name ) =>
+				window.wp.data
+					.select( 'core/block-editor' )
+					.getBlocksByName( name ),
+			LOGO
+		);
+	const clientIds = await getClientIds();
+
+	await selectFirst( page, GALLERY );
+	await addFromLibrary( page, [ added.id ] );
+	await expect
+		.poll( async () => ( await getLogos( page ) )[ 2 ]?.id )
+		.toBe( added.id );
+	expect( ( await getLogos( page ) ).slice( 0, 2 ) ).toEqual( before );
+	expect( ( await getClientIds() ).slice( 0, 2 ) ).toEqual( clientIds );
+
+	await selectFirst( page, GALLERY );
+	await page
+		.getByRole( 'toolbar', { name: 'Block tools' } )
+		.getByRole( 'button', { name: 'Add', exact: true } )
+		.click();
+	const chooser = page.waitForEvent( 'filechooser' );
+	await page.getByRole( 'menuitem', { name: 'Upload' } ).click();
+	await ( await chooser ).setFiles( path.join( images, wide ) );
+	await expect
+		.poll( async () => ( await getLogos( page ) ).length )
+		.toBe( 4 );
+	await waitForSizes( page );
+	expect( ( await getLogos( page ) ).slice( 0, 2 ) ).toEqual( before );
 } );
 
 test( 'uploaded logos keep the order they were selected in', async ( {
@@ -1994,18 +2074,15 @@ test( 'adding logos keeps those whose ID means another image here', async ( {
 			logos.map( ( logo ) => block( LOGO, logo ) ).join( '' )
 		)
 	);
+	const added = await upload( page, square );
 	await selectFirst( page, GALLERY );
-	await page
-		.getByRole( 'toolbar', { name: 'Block tools' } )
-		.getByRole( 'button', { name: 'Add logos' } )
-		.click();
-	await page.getByRole( 'button', { name: 'Update gallery' } ).click();
+	await addFromLibrary( page, [ added.id ] );
 
 	await expect
 		.poll( async () =>
 			( await getLogos( page ) ).map( ( { id, url } ) => [ id, url ] )
 		)
-		.toEqual( logos.map( ( { id, url } ) => [ id, url ] ) );
+		.toEqual( [ ...logos, added ].map( ( { id, url } ) => [ id, url ] ) );
 } );
 
 test( 'measuring again follows a file edited in the Media Library', async ( {
@@ -2530,6 +2607,6 @@ test( 'logos can be added, replaced and linked inside a pattern', async ( {
 
 	await selectFirst( page, GALLERY );
 	await expect(
-		toolbar.getByRole( 'button', { name: 'Add logos' } )
+		toolbar.getByRole( 'button', { name: 'Add', exact: true } )
 	).toBeVisible();
 } );

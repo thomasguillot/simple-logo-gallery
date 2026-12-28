@@ -1,0 +1,101 @@
+/**
+ * WordPress dependencies
+ */
+import { store as blockEditorStore } from '@wordpress/block-editor';
+import { createBlock } from '@wordpress/blocks';
+import { useDispatch, useSelect } from '@wordpress/data';
+import { useState } from '@wordpress/element';
+import { store as noticesStore } from '@wordpress/notices';
+
+/**
+ * Internal dependencies
+ */
+import { UNMEASURED, logoFromMedia } from './utils';
+
+/**
+ * Upload files as logos of a gallery.
+ *
+ * Files finish in any order, and WordPress can report one more than once.
+ * Uploading each on its own tells which one a report is about, so the logos keep
+ * the order of the files.
+ *
+ * @param {string} clientId Client ID of the gallery.
+ * @param {string} logoName Name of the logo block.
+ * @return {Object} Function that uploads files, one that shows an error, and
+ *                  whether to wait for the first logo.
+ */
+export function useUploads( clientId, logoName ) {
+	const [ pending, setPending ] = useState( 0 );
+	const { getBlockAttributes, getBlockRootClientId, getBlocks, getSettings } =
+		useSelect( blockEditorStore );
+	const { replaceInnerBlocks, updateBlockAttributes } =
+		useDispatch( blockEditorStore );
+	const { createErrorNotice } = useDispatch( noticesStore );
+
+	const onError = ( error ) => {
+		setPending( ( count ) => Math.max( 0, count - 1 ) );
+		createErrorNotice( error?.message || error, { type: 'snackbar' } );
+	};
+
+	const upload = ( files, index ) => {
+		const nextId = getBlocks( clientId )[ index ]?.clientId;
+		const ids = files.map( () => null );
+		const isHere = ( id ) =>
+			!! id && getBlockRootClientId( id ) === clientId;
+
+		const add = ( position, logo ) => {
+			const id = ids[ position ];
+			if ( id ) {
+				// Leave out a logo that was removed or replaced since its upload.
+				const current = isHere( id ) && getBlockAttributes( id );
+				if ( current?.id === logo.id && current.url !== logo.url ) {
+					updateBlockAttributes( id, {
+						url: logo.url,
+						...UNMEASURED,
+					} );
+				}
+				return;
+			}
+
+			const block = createBlock( logoName, logo );
+			const blocks = getBlocks( clientId );
+			const getIndex = ( other ) =>
+				blocks.findIndex( ( item ) => item.clientId === other );
+			const previousId = ids.slice( 0, position ).findLast( isHere );
+			const place = previousId
+				? getIndex( previousId ) + 1
+				: getIndex(
+						ids.slice( position + 1 ).find( isHere ) ?? nextId
+					);
+			ids[ position ] = block.clientId;
+
+			replaceInnerBlocks(
+				clientId,
+				blocks.toSpliced(
+					place === -1 ? blocks.length : place,
+					0,
+					block
+				),
+				false
+			);
+		};
+
+		setPending( files.length );
+		files.forEach( ( file, position ) =>
+			getSettings().mediaUpload?.( {
+				allowedTypes: [ 'image' ],
+				filesList: [ file ],
+				onFileChange: ( [ item ] ) => {
+					const logo = logoFromMedia( item );
+					if ( logo ) {
+						setPending( 0 );
+						add( position, logo );
+					}
+				},
+				onError,
+			} )
+		);
+	};
+
+	return { upload, onError, isUploading: pending > 0 };
+}
