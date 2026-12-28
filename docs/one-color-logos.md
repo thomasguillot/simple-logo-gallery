@@ -20,6 +20,16 @@ This page is for site owners and editors. The tool is WordPress's **Duotone**, w
 
 This works for single-color logos with a transparent background. A logo with a solid background turns into a white box. White details inside a dark shape, such as a letter on a round badge, take the same color as the shape and disappear. Your theme decides which colors are on offer, and whether **Shadows** and **Highlights** are there at all.
 
+## One logo in other colors
+
+A logo can have a duotone of its own, for example when it looks too light next to the others.
+
+1. Click the logo.
+2. Choose **Apply duotone filter** in its toolbar and pick the colors. They take the place of the ones of the gallery.
+3. To show the logo in its own colors while the others are repainted, choose **Unset**.
+
+The same choice is in the sidebar, under **Styles**.
+
 ## The dark section itself
 
 Give the gallery a background color:
@@ -36,5 +46,5 @@ To put a heading or other blocks on the same dark color, open **Options**, choos
 
 ## Go back
 
-- For the logos, choose **Apply duotone filter**, then **Clear**.
+- For the logos, choose **Apply duotone filter**, then **Clear**. A logo with a duotone of its own then has the one of the gallery again.
 - For the background, open the three dots beside **Background** and choose **Reset all**. In WordPress 7.0, they are beside **Color**.

@@ -30,7 +30,7 @@ Only these comments are saved, so nothing shows without the plugin. The plugin a
 | `marqueePauseButton` | Whether everybody sees the pause button. New galleries are saved with `false`. Without it, `true` |
 | `linkTarget` | `_blank`, or empty |
 | `backgroundColor` | Slug of a background color of the theme. WordPress adds this attribute |
-| `style` | WordPress's own settings, such as a custom background color in `color.background` |
+| `style` | WordPress's own settings, such as a custom background color in `color.background` and a duotone in `color.duotone` |
 | `singleRow`, `logos` | Read from galleries saved by older versions |
 
 A number outside its limits is brought to the nearest one.
@@ -46,6 +46,7 @@ A number outside its limits is brought to the nearest one.
 | `w`, `h` | Size as multiples of `baseSize` |
 | `crop` | Box around the artwork: x, y, width and height as shares of the image |
 | `dy` | Vertical move that lines up the visual center |
+| `style` | WordPress's own settings: a duotone in `color.duotone`. It replaces the one of the gallery. `unset` shows the colors of the file |
 
 ## Measuring
 

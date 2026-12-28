@@ -46,11 +46,19 @@
 	},
 	"supports": {
 		"customCSS": false,
+		"filter": {
+			"duotone": true
+		},
 		"html": false,
 		"inserter": false,
 		"reusable": false,
 		"interactivity": {
 			"clientNavigation": true
+		}
+	},
+	"selectors": {
+		"filter": {
+			"duotone": ".wp-block-simple-logo-gallery__item.wp-block-simple-logo-gallery__item .wp-block-simple-logo-gallery__image"
 		}
 	}
 }

@@ -25,22 +25,41 @@ const getMediaItem = ( id ) =>
 		: undefined;
 
 /**
- * Get the background color of a gallery, which both blocks save alike.
+ * Get the background color and the duotone of a gallery, which both blocks save
+ * alike.
  *
  * @param {Object} gallery Attributes of either block.
  * @return {Object} Attributes for the other block.
  */
-function getBackgroundAttributes( gallery ) {
+function getColorAttributes( gallery ) {
 	const { backgroundColor, style } = gallery;
-	const background = style?.color?.background;
+	const { background, duotone } = style?.color ?? {};
 	return {
 		...( backgroundColor && { backgroundColor } ),
-		...( background && { style: { color: { background } } } ),
+		...( ( background || duotone ) && {
+			style: {
+				color: {
+					...( background && { background } ),
+					...( duotone && { duotone } ),
+				},
+			},
+		} ),
 	};
 }
 
 /**
- * Turn images into a logo gallery. Their links and alt texts stay.
+ * Get the duotone of a logo or an image, which both blocks save alike.
+ *
+ * @param {Object} image Attributes of either block.
+ * @return {Object} Attributes for the other block.
+ */
+function getDuotoneAttributes( image ) {
+	const duotone = image.style?.color?.duotone;
+	return duotone ? { style: { color: { duotone } } } : {};
+}
+
+/**
+ * Turn images into a logo gallery. Their links, alt texts and duotones stay.
  *
  * @param {Object[]} images     Attributes of Image blocks.
  * @param {string}   align      Alignment of the gallery.
@@ -63,13 +82,14 @@ function createLogoGallery( images, align, attributes = {} ) {
 		},
 		images
 			.filter( ( { url } ) => url && ! isBlobURL( url ) )
-			.map( ( { id, url, alt, href } ) =>
+			.map( ( { id, url, alt, href, style } ) =>
 				createBlock( logoMetadata.name, {
 					...( id && { id } ),
 					url,
 					alt: alt || '',
 					hasOwnAlt: true,
 					...( href && { href } ),
+					...getDuotoneAttributes( { style } ),
 				} )
 			)
 	);
@@ -86,7 +106,7 @@ export default {
 				createLogoGallery(
 					images.map( ( { attributes } ) => attributes ),
 					gallery.align,
-					getBackgroundAttributes( gallery )
+					getColorAttributes( gallery )
 				),
 		},
 		{
@@ -111,12 +131,13 @@ export default {
 			transform: ( { align, linkTarget, ...gallery }, logos ) =>
 				createBlock(
 					'core/gallery',
-					{ align, ...getBackgroundAttributes( gallery ) },
+					{ align, ...getColorAttributes( gallery ) },
 					logos.map( ( { attributes: logo } ) =>
 						createBlock( 'core/image', {
 							id: logo.id,
 							url: logo.url,
 							alt: getLogoAlt( logo, getMediaItem( logo.id ) ),
+							...getDuotoneAttributes( logo ),
 							...( logo.href && {
 								href: logo.href,
 								linkDestination: 'custom',

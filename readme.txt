@@ -22,7 +22,7 @@ Simple Logo Gallery fixes that. Pick your logos from the Media Library and the b
 * **Simple controls.** Size, spacing and alignment. Each logo is its own block: move, replace, link or remove it right in the editor, like images in the core Gallery block.
 * **Alt text for each logo.** A new logo starts with the text of the Media Library. Change it in the logo's settings, as for an image in the core Gallery block.
 * **Coming from a Gallery?** Turn a core Gallery block, or several Image blocks, into a logo gallery from the block's toolbar, and back into a Gallery.
-* **Fits your theme.** Supports wide and full alignment, margin and padding, a background color, and duotone filters, so a set of mixed-color logos can share one look.
+* **Fits your theme.** Supports wide and full alignment, margin and padding, a background color, and duotone filters, so a set of mixed-color logos can share one look. A logo can have a duotone of its own.
 
 The sizing uses [logo-soup](https://github.com/sanity-labs/logo-soup) by Sanity, which is bundled with the plugin under the MIT license and runs in your browser while you edit. The plugin makes no requests to any outside service.
 
@@ -98,6 +98,7 @@ Yes. Select a logo and use the link button in its toolbar. The gallery's setting
 
 * A marquee scrolls in the editor too, as on your site. It stands still where it is while you edit it, and you can scroll it by hand to reach every logo
 * Give the gallery a background color. The pause button of a marquee is then black or white, whichever is easier to see
+* Give a logo a duotone of its own, for example to correct its color. It takes the place of the one of the gallery
 * Edit the alt text of a logo in the sidebar, as for an image in the core Gallery block. New logos copy it from the Media Library. Logos you already have keep following the Media Library until you change their text
 * Add logos with a menu that has Upload too. The Media Library opens on "Add to gallery", ready to pick from
 * Find the first new logo selected after you add some. A marquee brings it into view

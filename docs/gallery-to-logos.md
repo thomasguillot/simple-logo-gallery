@@ -12,11 +12,11 @@ This page is for editors.
 
 <!-- site: Shot name="gallery-to-logos-1" alt="A Gallery block of logos with the Transform to menu open and Simple Logo Gallery in the list." -->
 
-The order, links and alternative text stay. Captions do not come along. Wide and full width stay, and so does a background color. If every link opened in a new tab, they still do.
+The order, links and alternative text stay. Captions do not come along. Wide and full width stay, and so do a background color and a duotone, also one of a single image. If every link opened in a new tab, they still do.
 
 A Gallery that WordPress fills by itself, with dynamic content, cannot be turned into logos.
 
 ## Turn logos back into a Gallery
 
 1. Click the gallery and click its icon in the toolbar.
-2. Choose **Gallery**. Order, links, alternative text, a background color and wide or full width stay. Sizes, spacing and layout do not.
+2. Choose **Gallery**. Order, links, alternative text, a background color, duotones and wide or full width stay. Sizes, spacing and layout do not.

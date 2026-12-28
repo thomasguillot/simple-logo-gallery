@@ -518,6 +518,42 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A logo's own duotone beats the one of the gallery on the image itself, so
+	 * it is not added on top. The copies share its filter.
+	 */
+	public function test_a_logo_can_have_a_duotone_of_its_own() {
+		$logo = static fn( $duotone ) => array(
+			'url'   => 'https://example.org/a.png',
+			'w'     => 9,
+			'h'     => 1,
+			'style' => array( 'color' => array( 'duotone' => $duotone ) ),
+		);
+		$html = $this->render(
+			array(
+				array( 'url' => 'https://example.org/a.png' ),
+				$logo( array( '#111111', '#eeeeee' ) ),
+				$logo( 'unset' ),
+				$logo( array( array( 'not a color' ) ) ),
+				$logo( 5 ),
+			),
+			array( 'layout' => 'marquee' )
+		);
+
+		$classes = $this->attributes_of( $html, 'wp-block-simple-logo-gallery__item', 'class' );
+		$item    = 'wp-block-simple-logo-gallery__item';
+		$this->assertSame( "$item is-unmeasured", $classes[0] );
+		$this->assertMatchesRegularExpression( "/^$item wp-duotone-111111-eeeeee-\d+$/", $classes[1] );
+		$this->assertMatchesRegularExpression( "/^$item wp-duotone-unset-\d+$/", $classes[2] );
+		$this->assertSame( array( $item, $item ), array_slice( $classes, 3, 2 ) );
+		$this->assertSame( array_slice( $classes, 0, 5 ), array_slice( $classes, 5, 5 ) );
+
+		WP_Duotone::output_block_styles();
+		$css  = wp_style_engine_get_stylesheet_from_context( 'block-supports' );
+		$name = explode( ' ', $classes[1] )[1];
+		$this->assertStringContainsString( ".$name.$item.$item .wp-block-simple-logo-gallery__image{filter:url(#$name);}", preg_replace( '/([{;:])\s+|\s+(?={)/', '$1', $css ) );
+	}
+
+	/**
 	 * The copies that fill a marquee are there for the eye only.
 	 */
 	public function test_marquee_copies_have_no_alt_text_or_tab_stop() {

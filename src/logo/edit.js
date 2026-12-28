@@ -23,7 +23,7 @@ import { link as linkIcon, plus } from '@wordpress/icons';
  * Internal dependencies
  */
 import { MediaContext } from '../media';
-import { ScrollingContext } from '../marquee';
+import { DuotoneContext, ScrollingContext } from '../marquee';
 import {
 	UNMEASURED,
 	getItemClass,
@@ -126,6 +126,14 @@ export default function LogoEdit( {
 		style: getItemStyle( attributes ),
 		...( isScrolling && { draggable: false } ),
 	} );
+
+	// WordPress makes the styles of a duotone for this class.
+	const [ duotone = '' ] =
+		blockProps.className.match( /\bwp-duotone-\S+/ ) ?? [];
+	const setDuotone = useContext( DuotoneContext );
+	useEffect( () => {
+		setDuotone( clientId, duotone );
+	}, [ clientId, duotone, setDuotone ] );
 
 	return (
 		<>

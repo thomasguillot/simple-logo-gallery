@@ -2092,6 +2092,142 @@ for ( const layout of [ 'wrap', 'row', 'marquee' ] ) {
 	} );
 }
 
+test( 'a logo can have a duotone of its own, in the editor and on the page', async ( {
+	page,
+} ) => {
+	const all = [ '#7a00df', '#ffffff' ];
+	const own = [ '#cc0000', '#ffff00' ];
+	const url = '/wp-content/plugins/simple-logo-gallery/demo/logos/kettle.svg';
+	const logo = ( duotone ) =>
+		block( LOGO, {
+			url,
+			w: 2,
+			h: 0.6,
+			...( duotone && { style: { color: { duotone } } } ),
+		} );
+	const logos = logo() + logo( own ) + logo( 'unset' );
+	await openPost(
+		page,
+		[ 'wrap', 'marquee' ]
+			.map( ( layout ) =>
+				block(
+					GALLERY,
+					{ layout, style: { color: { duotone: all } } },
+					logos
+				)
+			)
+			.join( '' ) + block( GALLERY, {}, logos )
+	);
+
+	const check = async ( frame ) => {
+		const galleries = frame.locator(
+			'.wp-block-simple-logo-gallery-logo-gallery'
+		);
+		await expect( galleries ).toHaveCount( 3 );
+		const getFilters = ( index ) =>
+			galleries
+				.nth( index )
+				.locator( '.wp-block-simple-logo-gallery__image' )
+				.evaluateAll( ( pictures ) =>
+					pictures.map( ( picture ) => {
+						const { filter } = window.getComputedStyle( picture );
+						const id = filter.match( /#([\w-]+)/ )?.[ 1 ];
+						// The first number is the red of the shadows.
+						return id
+							? Number(
+									document
+										.getElementById( id )
+										.querySelector( 'feFuncR' )
+										.getAttribute( 'tableValues' )
+										.split( ' ' )[ 0 ]
+								).toFixed( 2 )
+							: filter;
+					} )
+				);
+		const purple = ( 0x7a / 255 ).toFixed( 2 );
+		const red = '0.80';
+		await expect
+			.poll( () => getFilters( 0 ) )
+			.toEqual( [ purple, red, 'none' ] );
+		await expect
+			.poll( () => getFilters( 2 ) )
+			.toEqual( [ 'none', red, 'none' ] );
+		await expect
+			.poll( async () => ( await getFilters( 1 ) ).length )
+			.toBeGreaterThan( 3 );
+		const looped = await getFilters( 1 );
+		expect( looped ).toEqual(
+			looped.map( ( _, index ) => [ purple, red, 'none' ][ index % 3 ] )
+		);
+		await expect(
+			galleries.nth( 1 ).locator( '.wp-block-simple-logo-gallery__pause' )
+		).toHaveCSS( 'filter', 'none' );
+	};
+	await check( page.frame( { name: 'editor-canvas' } ) );
+	expect( await isDirty( page ) ).toBe( false );
+
+	await selectNth( page, LOGO, 3 );
+	await page
+		.getByRole( 'toolbar', { name: 'Block tools' } )
+		.getByRole( 'button', { name: 'Apply duotone filter' } )
+		.click();
+	await expect(
+		page.getByText( 'Duotone', { exact: true } ).first()
+	).toBeVisible();
+
+	await viewPost( page );
+	await check( page );
+} );
+
+test( 'transforms keep the duotone of a gallery and of a logo', async ( {
+	page,
+} ) => {
+	const { id, url } = await upload( page, square );
+	await openPost( page, '' );
+	const getStyles = ( blocks ) =>
+		blocks.map( ( { name, attributes, innerBlocks } ) => [
+			name,
+			attributes.style?.color?.duotone,
+			...innerBlocks.map( ( inner ) => inner.attributes.style ),
+		] );
+	const results = await page.evaluate(
+		( [ image, source ] ) => {
+			const read = new Function( `return ${ source }` )();
+			const { createBlock, switchToBlockType } = window.wp.blocks;
+			const style = ( duotone ) => ( { style: { color: { duotone } } } );
+			const gallery = createBlock(
+				'core/gallery',
+				style( [ '#000000', '#ffffff' ] ),
+				[
+					createBlock( 'core/image', image ),
+					createBlock( 'core/image', {
+						...image,
+						...style( 'unset' ),
+					} ),
+				]
+			);
+			const logos = switchToBlockType(
+				gallery,
+				'simple-logo-gallery/logo-gallery'
+			);
+			return [
+				read( logos ),
+				read( switchToBlockType( logos[ 0 ], 'core/gallery' ) ),
+			];
+		},
+		[ { id, url }, getStyles.toString() ]
+	);
+	const kept = [
+		[ '#000000', '#ffffff' ],
+		undefined,
+		{ color: { duotone: 'unset' } },
+	];
+	expect( results.map( ( [ result ] ) => result.slice( 1 ) ) ).toEqual( [
+		kept,
+		kept,
+	] );
+} );
+
 test( 'every logo of a marquee can be reached while it stands still', async ( {
 	page,
 } ) => {

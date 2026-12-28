@@ -26,6 +26,9 @@ import {
 	stopRow,
 } from './row';
 
+/** Tells the copies of a marquee which class has the duotone of a logo. */
+export const DuotoneContext = createContext( () => {} );
+
 /** Whether the gallery around a logo scrolls. */
 export const ScrollingContext = createContext( false );
 
@@ -228,9 +231,10 @@ function useShownLogos( logoBlocks, list ) {
  * @param {Object[]}         props.logoBlocks
  * @param {HTMLElement|null} props.list       List of the real logos.
  * @param {number}           props.repeat     Lists in each half of the loop.
+ * @param {Object}           props.duotones   Classes for the duotone of logos, by client ID.
  * @return {Element[]} Lists.
  */
-export function MarqueeCopies( { logoBlocks, list, repeat } ) {
+export function MarqueeCopies( { logoBlocks, list, repeat, duotones } ) {
 	const { selectBlock } = useDispatch( blockEditorStore );
 	const { getBlockEditingMode } = useSelect( blockEditorStore );
 	const shownLogos = useShownLogos( logoBlocks, list );
@@ -251,6 +255,7 @@ export function MarqueeCopies( { logoBlocks, list, repeat } ) {
 					className={ [
 						getItemClass( attributes ),
 						attributes.className,
+						duotones[ clientId ],
 					]
 						.filter( Boolean )
 						.join( ' ' ) }

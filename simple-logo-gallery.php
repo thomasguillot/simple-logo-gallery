@@ -460,21 +460,45 @@ function simple_logo_gallery_render_image( array $data, array $settings ): strin
 }
 
 /**
- * Print a logo's list item.
+ * Register the duotone of a logo, and get the class that has it.
+ *
+ * WordPress does this when it renders a block, but the gallery prints its logos.
+ * Copies in a marquee use the same class, so that the page has each filter once.
  *
  * @param array $parsed_logo Parsed logo block.
- * @param array $data        Logo data, see simple_logo_gallery_get_logo_data().
- * @param array $settings    Gallery settings, see simple_logo_gallery_get_settings().
- * @param bool  $is_copy     Whether this is a copy that fills a marquee. It has no alt text and
- *                           no tab stop, because the first list already carries both.
+ * @return string Class, or an empty string.
+ */
+function simple_logo_gallery_get_duotone_class( array $parsed_logo ): string {
+	$duotone = $parsed_logo['attrs']['style']['color']['duotone'] ?? null;
+	if ( null !== $duotone && ! is_string( $duotone ) && ( ! is_array( $duotone ) || array_filter( $duotone, 'is_string' ) !== $duotone ) ) {
+		return '';
+	}
+
+	$item = new WP_HTML_Tag_Processor( WP_Duotone::render_duotone_support( '<li></li>', $parsed_logo, new WP_Block( $parsed_logo ) ) );
+	return $item->next_tag() ? (string) $item->get_attribute( 'class' ) : '';
+}
+
+/**
+ * Print a logo's list item.
+ *
+ * @param array  $parsed_logo Parsed logo block.
+ * @param array  $data        Logo data, see simple_logo_gallery_get_logo_data().
+ * @param array  $settings    Gallery settings, see simple_logo_gallery_get_settings().
+ * @param string $duotone     Class that has the duotone of the logo, or an empty string.
+ * @param bool   $is_copy     Whether this is a copy that fills a marquee. It has no alt text and
+ *                            no tab stop, because the first list already carries both.
  * @return string
  */
-function simple_logo_gallery_render_logo( array $parsed_logo, array $data, array $settings, bool $is_copy = false ): string {
+function simple_logo_gallery_render_logo( array $parsed_logo, array $data, array $settings, string $duotone, bool $is_copy = false ): string {
 	$class = 'wp-block-simple-logo-gallery__item';
 	$style = '';
 
 	if ( ! empty( $parsed_logo['attrs']['className'] ) && is_string( $parsed_logo['attrs']['className'] ) ) {
 		$class .= ' ' . $parsed_logo['attrs']['className'];
+	}
+
+	if ( '' !== $duotone ) {
+		$class .= ' ' . $duotone;
 	}
 
 	if ( $data['metrics'] ) {
@@ -585,10 +609,11 @@ function simple_logo_gallery_render( array $attributes, string $content = '', ?W
 
 	// No whitespace between items: they are inline boxes.
 	foreach ( $logos as $parsed_logo ) {
-		$data   = simple_logo_gallery_get_logo_data( $parsed_logo['attrs'] );
-		$items .= simple_logo_gallery_render_logo( $parsed_logo, $data, $settings );
+		$data    = simple_logo_gallery_get_logo_data( $parsed_logo['attrs'] );
+		$duotone = simple_logo_gallery_get_duotone_class( $parsed_logo );
+		$items  .= simple_logo_gallery_render_logo( $parsed_logo, $data, $settings, $duotone );
 		if ( $is_marquee ) {
-			$copies      .= simple_logo_gallery_render_logo( $parsed_logo, $data, $settings, true );
+			$copies      .= simple_logo_gallery_render_logo( $parsed_logo, $data, $settings, $duotone, true );
 			$width_units += $data['metrics']['w'] ?? 1.5;
 		}
 	}

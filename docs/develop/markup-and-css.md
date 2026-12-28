@@ -48,6 +48,7 @@ All names below start with `wp-block-simple-logo-gallery`.
 | `is-layout-marquee`, `is-marquee-reverse` | The **Marquee** layout and its direction |
 | `is-focus-only` | On `__pause`: hidden until it has the focus or the logos are paused |
 | `has-background`, `has-…-background-color` | On the gallery, from WordPress: it has a background color, and which one of the theme |
+| `wp-duotone-…` | On the gallery and on `__item`, from WordPress: it has a duotone. The rule of a logo has four classes and that of the gallery three, so the one of the logo wins |
 | `is-cropped` | On `__logo`: transparent space is cut away, except for 1.5px on each side. Browsers round the edge of a crop to whole pixels and would cut into the logo |
 | `is-unmeasured` | On `__item`: no size is known |
 

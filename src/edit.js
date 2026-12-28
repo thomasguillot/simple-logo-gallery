@@ -30,7 +30,7 @@ import {
 	__experimentalToolsPanelItem as ToolsPanelItem,
 } from '@wordpress/components';
 import { useDispatch, useRegistry, useSelect } from '@wordpress/data';
-import { useEffect, useMemo, useState } from '@wordpress/element';
+import { useCallback, useEffect, useMemo, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { pause } from '@wordpress/icons';
 import { store as noticesStore } from '@wordpress/notices';
@@ -41,6 +41,7 @@ import { store as noticesStore } from '@wordpress/notices';
 import metadata from './block.json';
 import icon from './icon';
 import {
+	DuotoneContext,
 	MarqueeCopies,
 	ScrollingContext,
 	useReducedMotion,
@@ -141,6 +142,16 @@ export default function Edit( {
 				logoBlocks.map( ( block ) => block.attributes )
 			)
 		: {};
+	const [ duotones, setDuotones ] = useState( {} );
+	const setDuotone = useCallback(
+		( logoId, name ) =>
+			setDuotones( ( current ) =>
+				( current[ logoId ] ?? '' ) === name
+					? current
+					: { ...current, [ logoId ]: name }
+			),
+		[]
+	);
 	const [ hasFiles, setHasFiles ] = useState( false );
 	const isStill = useStillRow(
 		isInLine ? viewport : null,
@@ -674,49 +685,58 @@ export default function Edit( {
 					/>
 				</ToolsPanelItem>
 			</InspectorControls>
-			<div { ...blockProps }>
-				{ isMarquee ? (
-					<div
-						ref={ setViewport }
-						className="wp-block-simple-logo-gallery__viewport"
-					>
+			<DuotoneContext.Provider value={ setDuotone }>
+				<div { ...blockProps }>
+					{ isMarquee ? (
 						<div
-							className="wp-block-simple-logo-gallery__track"
-							// Previews are small and can show many galleries at
-							// once, and a mouse cannot pause them.
-							style={ {
-								animationName: isPreview ? 'none' : undefined,
-								animationPlayState: isStill
-									? 'paused'
-									: undefined,
-							} }
+							ref={ setViewport }
+							className="wp-block-simple-logo-gallery__viewport"
 						>
-							<ScrollingContext.Provider value={ isScrolling }>
-								<ul { ...innerBlocksProps } />
-							</ScrollingContext.Provider>
-							{ isInLine && (
-								<MarqueeCopies
-									logoBlocks={ logoBlocks }
-									list={ list }
-									repeat={
-										marqueeStyle[ '--slg-marquee-repeat' ]
-									}
-								/>
-							) }
+							<div
+								className="wp-block-simple-logo-gallery__track"
+								// Previews are small and can show many galleries at
+								// once, and a mouse cannot pause them.
+								style={ {
+									animationName: isPreview
+										? 'none'
+										: undefined,
+									animationPlayState: isStill
+										? 'paused'
+										: undefined,
+								} }
+							>
+								<ScrollingContext.Provider
+									value={ isScrolling }
+								>
+									<ul { ...innerBlocksProps } />
+								</ScrollingContext.Provider>
+								{ isInLine && (
+									<MarqueeCopies
+										logoBlocks={ logoBlocks }
+										list={ list }
+										duotones={ duotones }
+										repeat={
+											marqueeStyle[
+												'--slg-marquee-repeat'
+											]
+										}
+									/>
+								) }
+							</div>
 						</div>
-					</div>
-				) : (
-					<ul { ...innerBlocksProps } />
-				) }
-				{ hasPauseButton && (
-					<div
-						className="wp-block-simple-logo-gallery__pause"
-						aria-hidden="true"
-					>
-						<Icon icon={ pause } />
-					</div>
-				) }
-			</div>
+					) : (
+						<ul { ...innerBlocksProps } />
+					) }
+					{ hasPauseButton && (
+						<div
+							className="wp-block-simple-logo-gallery__pause"
+							aria-hidden="true"
+						>
+							<Icon icon={ pause } />
+						</div>
+					) }
+				</div>
+			</DuotoneContext.Provider>
 		</MediaContext.Provider>
 	);
 }
