@@ -99,6 +99,7 @@ Yes. Select a logo and use the link button in its toolbar. The gallery's setting
 * A marquee scrolls in the editor too, as on your site. It stands still while you select the gallery or one of its logos, so that you can edit them
 * Give the gallery a background color. The pause button of a marquee is then black or white, whichever is easier to see
 * Edit the alt text of a logo in the sidebar, as for an image in the core Gallery block. New logos copy it from the Media Library. Logos you already have keep following the Media Library until you change their text
+* Add a logo after the one you select, with the plus in its toolbar
 * Drop a dragged logo where you let it go. Before, it jumped to the front of the gallery
 * Find "Measure logos again" in the settings of the gallery. The panel "Logos" is gone
 * Lay out the gallery from right to left in the editor too, on sites in such a language

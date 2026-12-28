@@ -683,6 +683,104 @@ test( 'a new logo copies the alt text of the Media Library, and keeps its own', 
 	expect( await getPrintedAlts( page ) ).toEqual( [ 'icon-128×128' ] );
 } );
 
+test( 'a logo is added after the selected one from its toolbar', async ( {
+	page,
+} ) => {
+	const first = { ...( await upload( page, wide ) ), w: 3, h: 1 };
+	const added = await upload( page, square );
+	await setAlt( page, added.id, 'Icon' );
+	const last = {
+		url: '/wp-content/plugins/simple-logo-gallery/logo.png',
+		w: 1,
+		h: 1,
+	};
+	const layouts = [ 'wrap', 'row', 'marquee' ];
+	await openPost(
+		page,
+		layouts
+			.map( ( layout ) =>
+				block(
+					GALLERY,
+					{ layout },
+					block( LOGO, first ) + block( LOGO, last )
+				)
+			)
+			.join( '' ) +
+			block(
+				'group',
+				{ templateLock: 'all' },
+				`<div class="wp-block-group">${ block(
+					GALLERY,
+					{},
+					block( LOGO, first )
+				) }</div>`
+			)
+	);
+	const toolbar = page.getByRole( 'toolbar', { name: 'Block tools' } );
+	const button = toolbar.getByRole( 'button', {
+		name: 'Add logo',
+		exact: true,
+	} );
+	const getGallery = ( index ) =>
+		page.evaluate(
+			( [ name, position ] ) => {
+				const { getBlock, getBlocksByName, getSelectedBlockClientId } =
+					window.wp.data.select( 'core/block-editor' );
+				return getBlock(
+					getBlocksByName( name )[ position ]
+				).innerBlocks.map( ( { clientId, attributes } ) => ( {
+					id: attributes.id,
+					alt: attributes.alt,
+					hasOwnAlt: attributes.hasOwnAlt,
+					isMeasured: attributes.w > 0,
+					isSelected: clientId === getSelectedBlockClientId(),
+				} ) );
+			},
+			[ GALLERY, index ]
+		);
+
+	for ( const index of layouts.keys() ) {
+		const before = await getGallery( index );
+		await selectNth( page, LOGO, index * 2 );
+		await expect( button ).toBeVisible();
+		await page.keyboard.press( 'Alt+F10' );
+		await expect( toolbar.locator( ':focus' ) ).toHaveCount( 1 );
+		await expect( async () => {
+			await page.keyboard.press( 'ArrowRight' );
+			await expect( button ).toBeFocused( { timeout: 100 } );
+		} ).toPass();
+		await page.keyboard.press( 'Enter' );
+		await pickMedia( page, added.id );
+		await expect
+			.poll( async () => ( await getGallery( index ) )[ 1 ] )
+			.toEqual( {
+				id: added.id,
+				alt: 'Icon',
+				hasOwnAlt: true,
+				isMeasured: true,
+				isSelected: true,
+			} );
+		expect( ( await getGallery( index ) ).map( ( { id } ) => id ) ).toEqual(
+			[ first.id, added.id, undefined ]
+		);
+
+		await page.evaluate( () =>
+			window.wp.data.dispatch( 'core/editor' ).undo()
+		);
+		expect( ( await getGallery( index ) ).map( ( { id } ) => id ) ).toEqual(
+			before.map( ( { id } ) => id )
+		);
+	}
+	expect( await hasUndo( page ) ).toBe( false );
+
+	// Nothing can be added where the layout is locked.
+	await selectNth( page, LOGO, 6 );
+	await expect(
+		toolbar.getByRole( 'button', { name: 'Replace' } )
+	).toBeVisible();
+	await expect( button ).toHaveCount( 0 );
+} );
+
 test( 'List View tells logos apart', async ( { page } ) => {
 	const logo = { ...( await upload( page, wide ) ), w: 3, h: 1 };
 	await openPost(

@@ -19,6 +19,12 @@ The window can also drag logos into another order and remove them. Captions that
 
 A logo whose file is not in this site's Media Library, such as one in content copied from another site, is not listed in the window. It stays in the gallery, ahead of the listed logos. Move or remove it on the page.
 
+## Add one logo next to another
+
+1. Click the logo that the new one should follow.
+2. Choose **Add logo**, the plus in its toolbar. The Media Library opens.
+3. Pick a logo, or upload one under **Upload files**, and choose **Select**. It shows after the logo you clicked.
+
 ## Move one logo
 
 1. Click the logo you want to move.
