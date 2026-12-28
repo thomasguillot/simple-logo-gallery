@@ -7,7 +7,7 @@ This page is for site owners and editors.
 ## Pick a layout
 
 1. Click the gallery.
-2. Open the settings sidebar, with the **Settings** button at the top of the editor.
+2. Open the settings sidebar, with the **Settings** button at the top of the editor, and choose the tab **Settings**.
 3. Under **Layout**, choose **Wrap**, **One row** or **Marquee**.
 4. Save, and look at the page.
 

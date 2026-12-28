@@ -343,7 +343,7 @@ test( 'a new gallery starts with more spacing and no pause button, and an older 
 		.getByRole( 'region', { name: 'Editor settings' } )
 		.getByRole( 'spinbutton', { name: 'Spacing' } );
 	await selectFirst( page, GALLERY );
-	await openBlockSettings( page );
+	await openGallerySettings( page );
 	await expect( spacing ).toHaveValue( '16' );
 	expect( await isDirty( page ) ).toBe( false );
 
@@ -849,6 +849,41 @@ test( 'the layout is chosen from a list', async ( { page } ) => {
 	);
 } );
 
+test( 'the sidebar lists the logos, and leads back from one to its gallery', async ( {
+	page,
+} ) => {
+	const logo = { ...( await upload( page, wide ) ), w: 3, h: 1 };
+	const own = { ...logo, hasOwnAlt: true };
+	await openPost(
+		page,
+		block(
+			GALLERY,
+			{},
+			block( LOGO, { ...own, alt: 'Quillby' } ) +
+				block( LOGO, { ...own, alt: 'Halfmoon' } )
+		)
+	);
+	const settings = page.getByRole( 'region', { name: 'Editor settings' } );
+	await selectFirst( page, GALLERY );
+	await openBlockSettings( page );
+	const rows = settings.getByRole( 'treegrid' ).getByRole( 'row' );
+	await expect( rows ).toHaveCount( 2 );
+	await expect( rows.nth( 0 ) ).toContainText( 'Quillby' );
+
+	await rows.nth( 1 ).getByRole( 'link', { name: 'Halfmoon' } ).click();
+	await expect.poll( () => getSelected( page ) ).toBe( 'Halfmoon' );
+
+	await selectFirst( page, LOGO );
+	await expect(
+		settings.getByRole( 'textbox', { name: 'Alternative text' } )
+	).toHaveValue( 'Quillby' );
+	await settings
+		.getByRole( 'button', { name: 'Go to "Simple Logo Gallery" block' } )
+		.click();
+	await expect.poll( () => getSelected( page ) ).toBe( GALLERY );
+	expect( await isDirty( page ) ).toBe( false );
+} );
+
 test( 'List View tells logos apart', async ( { page } ) => {
 	const logo = { ...( await upload( page, wide ) ), w: 3, h: 1 };
 	await openPost(
@@ -990,14 +1025,15 @@ test( 'a marquee has a pause button that can be turned off', async ( {
 	await expect( galleries.nth( 2 ).locator( button ) ).toHaveCount( 0 );
 	await expect( galleries.nth( 3 ).locator( button ) ).toBeVisible();
 
-	await openBlockSettings( page );
 	const setting = page.getByRole( 'checkbox', { name: 'Show pause button' } );
 	await selectNth( page, GALLERY, 1 );
+	await openGallerySettings( page );
 	await expect(
 		page.getByLabel( 'Size', { exact: true } ).first()
 	).toBeVisible();
 	await expect( setting ).toHaveCount( 0 );
 	await selectFirst( page, GALLERY );
+	await openGallerySettings( page );
 	await expect( setting ).toBeChecked();
 	await setting.click();
 	await expect( galleries.nth( 0 ).locator( button ) ).toHaveCount( 0 );
@@ -1514,7 +1550,7 @@ test( 'a gallery has the background color picked for it, in the editor and on th
 	};
 
 	await selectFirst( page, GALLERY );
-	await openBlockSettings( page );
+	await openGallerySettings( page );
 	const settings = page.getByRole( 'region', { name: 'Editor settings' } );
 	await settings.getByRole( 'tab', { name: 'Styles' } ).click();
 	// WordPress 7.0 has Background under Color, and later ones the reverse.
@@ -1894,7 +1930,7 @@ test( 'measuring again keeps the sizes of images that cannot load', async ( {
 		)
 	);
 	await selectFirst( page, GALLERY );
-	await openBlockSettings( page );
+	await openGallerySettings( page );
 	const measure = page.getByRole( 'button', { name: 'Measure logos again' } );
 
 	await measure.click();
@@ -1971,7 +2007,7 @@ test( 'measuring again follows a file edited in the Media Library', async ( {
 		block( GALLERY, {}, block( LOGO, { ...logo, w: 2, h: 0.5 } ) )
 	);
 	await selectFirst( page, GALLERY );
-	await openBlockSettings( page );
+	await openGallerySettings( page );
 
 	// The item now has another file, a square one.
 	await page.route( `**/${ path.basename( edited ) }*`, ( route ) =>
@@ -2016,7 +2052,7 @@ test( 'measuring again does not replace a size read from pixels with one from di
 		block( GALLERY, {}, block( LOGO, { url, ...cropped } ) )
 	);
 	await selectFirst( page, GALLERY );
-	await openBlockSettings( page );
+	await openGallerySettings( page );
 	await page.getByRole( 'button', { name: 'Measure logos again' } ).click();
 
 	await expect(

@@ -6,7 +6,7 @@ This page is for site owners and editors.
 
 ## Turn it on
 
-1. Click the gallery and open the settings sidebar.
+1. Click the gallery, open the settings sidebar and choose **Settings**.
 2. Under **Layout**, choose **Marquee**.
 3. Set **Speed**, about this many pixels per second, from 10 to 200. It starts at 40.
 4. Turn on **Reverse direction** to move the logos to the right instead of the left.

@@ -92,7 +92,8 @@
 		},
 		"interactivity": {
 			"clientNavigation": true
-		}
+		},
+		"listView": true
 	},
 	"selectors": {
 		"filter": {

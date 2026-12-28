@@ -18,8 +18,8 @@ This page is for editors.
 Do this when you edited the image in the Media Library, or swapped the file under the same name.
 
 1. Click the gallery, not one logo.
-2. Open the settings sidebar, with the **Settings** button at the top of the editor.
-3. At the end of **Settings**, choose **Measure logos again**. A message says **Logos measured.**
+2. Open the settings sidebar, with the **Settings** button at the top of the editor, and choose the tab **Settings**.
+3. At the end, choose **Measure logos again**. A message says **Logos measured.**
 4. Save the page.
 
 If the editor cannot read a file, the message says that the logo could not be measured, and the logo keeps its size.

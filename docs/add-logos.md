@@ -25,6 +25,13 @@ A logo whose file is not in this site's Media Library, such as one in content co
 2. Choose **Add logo**, the plus in its toolbar. The Media Library opens.
 3. Pick a logo, or upload one under **Upload files**, and choose **Select**. It shows after the logo you clicked.
 
+## Use the list in the sidebar
+
+1. Click the gallery and open the settings sidebar. It starts with a list of the logos.
+2. Click a logo to select it, drag it to another place, or open its **Options** to remove it.
+
+When a logo is selected, the arrow beside its name in the sidebar leads back to the gallery. The settings of the gallery are behind the second tab, **Settings**.
+
 ## Move one logo
 
 1. Click the logo you want to move.
