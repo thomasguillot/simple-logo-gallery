@@ -157,6 +157,34 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The editor loads the stylesheets by address, and the page prints them inline.
+	 */
+	public function test_loads_the_right_to_left_stylesheets() {
+		global $wp_locale;
+		$direction = $wp_locale->text_direction;
+		$handles   = array( 'simple-logo-gallery-logo-gallery-style', 'simple-logo-gallery-logo-gallery-editor-style' );
+		$register  = static function ( string $text_direction ) use ( $wp_locale, $handles ) {
+			$wp_locale->text_direction = $text_direction;
+			unregister_block_type( 'simple-logo-gallery/logo-gallery' );
+			unregister_block_type( 'simple-logo-gallery/logo' );
+			array_map( 'wp_deregister_style', $handles );
+			simple_logo_gallery_register_block();
+		};
+
+		$register( 'rtl' );
+		$styles                 = new WP_Styles();
+		$styles->registered     = wp_styles()->registered;
+		$styles->text_direction = 'rtl';
+		ob_start();
+		$styles->do_items( $handles );
+		$html = ob_get_clean();
+		$register( $direction );
+
+		$this->assertStringContainsString( '/build/style-index-rtl.css', $html );
+		$this->assertStringContainsString( '/build/index-rtl.css', $html );
+	}
+
+	/**
 	 * A version 1 block keeps its logos in an attribute, without sizes.
 	 */
 	public function test_prints_a_version_1_block() {

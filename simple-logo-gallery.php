@@ -23,13 +23,21 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Register the block.
  */
 function simple_logo_gallery_register_block(): void {
-	register_block_type(
+	$gallery = register_block_type(
 		__DIR__ . '/build',
 		array(
 			'render_callback'   => 'simple_logo_gallery_render',
 			'skip_inner_blocks' => true,
 		)
 	);
+
+	// WordPress looks for ".min.css" in the addresses to find the right-to-left
+	// files, so the editor would load the left-to-right ones.
+	if ( $gallery ) {
+		foreach ( array_merge( $gallery->style_handles, $gallery->editor_style_handles ) as $handle ) {
+			wp_style_add_data( $handle, 'suffix', '' );
+		}
+	}
 
 	// Each logo is an inner block. It prints nothing itself: the gallery
 	// renders its logos.
