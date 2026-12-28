@@ -3115,6 +3115,57 @@ test( 'an uploaded replacement only goes into the logo it was chosen for', async
 		.toEqual( [ false, true, true ] );
 } );
 
+test( 'nothing can be added to a gallery with a locked layout', async ( {
+	page,
+} ) => {
+	const logo = { ...( await upload( page, wide ) ), w: 3, h: 1 };
+	const locks = [ 'all', 'insert' ];
+	await openPost(
+		page,
+		locks
+			.map( ( templateLock ) =>
+				block(
+					'group',
+					{ templateLock },
+					`<div class="wp-block-group">${ block(
+						GALLERY,
+						{},
+						block( LOGO, logo ) + block( LOGO, logo )
+					) }</div>`
+				)
+			)
+			.join( '' )
+	);
+	const toolbar = page.getByRole( 'toolbar', { name: 'Block tools' } );
+	const items = page
+		.frameLocator( 'iframe[name="editor-canvas"]' )
+		.locator( '.wp-block-simple-logo-gallery__item' );
+	for ( const index of locks.keys() ) {
+		await selectNth( page, GALLERY, index );
+		await expect(
+			toolbar.getByRole( 'button', { name: 'Options' } )
+		).toBeVisible();
+		await expect(
+			toolbar.getByRole( 'button', { name: 'Add', exact: true } )
+		).toHaveCount( 0 );
+		await selectNth( page, LOGO, index * 2 );
+		await expect(
+			toolbar.getByRole( 'button', { name: 'Replace' } )
+		).toBeVisible();
+		await expect(
+			toolbar.getByRole( 'button', { name: 'Add logo' } )
+		).toHaveCount( 0 );
+		const box = await items.nth( index * 2 ).boundingBox();
+		await dragFiles(
+			page,
+			{ x: box.x + box.width + 3, y: box.y + box.height / 2 },
+			[ square ]
+		);
+	}
+	await page.waitForTimeout( 1500 );
+	expect( await getLogos( page ) ).toHaveLength( 4 );
+} );
+
 test( 'logos can be added, replaced and linked inside a pattern', async ( {
 	page,
 } ) => {

@@ -120,6 +120,14 @@ export default function Edit( {
 		'color.palette.theme',
 		'color.palette.default'
 	);
+	const canAdd = useSelect(
+		( select ) =>
+			select( blockEditorStore ).canInsertBlockType(
+				LOGO_BLOCK,
+				clientId
+			),
+		[ clientId ]
+	);
 	const isPreview = useSelect(
 		( select ) => !! select( blockEditorStore ).getSettings().isPreviewMode,
 		[]
@@ -380,7 +388,7 @@ export default function Edit( {
 					}
 				/>
 			</BlockControls>
-			{ isSelected && (
+			{ isSelected && canAdd && (
 				<BlockControls group="other">
 					<MediaReplaceFlow
 						name={ __( 'Add', 'simple-logo-gallery' ) }
