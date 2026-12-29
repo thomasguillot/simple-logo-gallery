@@ -26,7 +26,13 @@ import {
 	__experimentalToolsPanelItem as ToolsPanelItem,
 } from '@wordpress/components';
 import { useDispatch, useRegistry, useSelect } from '@wordpress/data';
-import { useCallback, useEffect, useMemo, useState } from '@wordpress/element';
+import {
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { pause } from '@wordpress/icons';
 import { store as noticesStore } from '@wordpress/notices';
@@ -357,7 +363,17 @@ export default function Edit( {
 		}
 	);
 
+	// WordPress reports each choice twice, and the second would be an undo step.
+	const isHandled = useRef( false );
 	const addFromLibrary = ( items ) => {
+		if ( isHandled.current ) {
+			return;
+		}
+		isHandled.current = true;
+		window.queueMicrotask( () => {
+			isHandled.current = false;
+		} );
+
 		const isListed = ( logo ) =>
 			listedIds.current.includes( logo.clientId );
 		const current = logoBlocks.map( ( block ) => ( {

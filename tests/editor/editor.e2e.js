@@ -304,18 +304,13 @@ const undo = ( page ) =>
 	page.evaluate( () => window.wp.data.dispatch( 'core/editor' ).undo() );
 
 /**
- * Add images of the Media Library to the selected gallery.
+ * Choose images for a gallery in the open window of the Media Library.
  *
  * @param {import('@playwright/test').Page} page
  * @param {number[]}                        ids
  * @param {() => Promise<void>}             whileOpen What happens before the window closes.
  */
-async function addFromLibrary( page, ids, whileOpen = async () => {} ) {
-	await page
-		.getByRole( 'toolbar', { name: 'Block tools' } )
-		.getByRole( 'button', { name: 'Add', exact: true } )
-		.click();
-	await page.getByRole( 'menuitem', { name: 'Open Media Library' } ).click();
+async function pickGallery( page, ids, whileOpen = async () => {} ) {
 	const dialog = page.getByRole( 'dialog' );
 	await dialog.getByRole( 'tab', { name: 'Media Library' } ).click();
 	for ( const id of ids ) {
@@ -333,6 +328,32 @@ async function addFromLibrary( page, ids, whileOpen = async () => {} ) {
 	await dialog
 		.getByRole( 'button', { name: /^(Update|Insert) gallery$/ } )
 		.click();
+}
+
+/**
+ * Open the window of the Media Library from a menu of the toolbar.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string}                          menu Add or Replace.
+ */
+async function openLibrary( page, menu ) {
+	await page
+		.getByRole( 'toolbar', { name: 'Block tools' } )
+		.getByRole( 'button', { name: menu, exact: true } )
+		.click();
+	await page.getByRole( 'menuitem', { name: 'Open Media Library' } ).click();
+}
+
+/**
+ * Add images of the Media Library to the selected gallery.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {number[]}                        ids
+ * @param {() => Promise<void>}             whileOpen What happens before the window closes.
+ */
+async function addFromLibrary( page, ids, whileOpen ) {
+	await openLibrary( page, 'Add' );
+	await pickGallery( page, ids, whileOpen );
 }
 
 /**
@@ -1268,15 +1289,8 @@ test( 'adding from the library keeps what it does not list, in its place', async
 	await expect
 		.poll( () => getContents( page ) )
 		.toEqual( [ ...before, three ] );
-	// The size of the new logo can be a step of its own.
-	await expect
-		.poll( async () => {
-			if ( ( await getContents( page ) ).includes( three ) ) {
-				await undo( page );
-			}
-			return getContents( page );
-		} )
-		.toEqual( before );
+	await undo( page );
+	await expect.poll( () => getContents( page ) ).toEqual( before );
 
 	await uploads.finish( 0 );
 	const banner = expect.stringMatching( /^banner.*png$/ );
@@ -1292,6 +1306,94 @@ test( 'adding from the library keeps what it does not list, in its place', async
 	expect( content ).toContain( 'Between the logos' );
 	expect( content ).toContain( 'Soon' );
 	expect( content ).not.toContain( 'blob' );
+} );
+
+test( 'one Undo takes back a choice from the library, and one Redo repeats it', async ( {
+	page,
+} ) => {
+	const old = { ...( await upload( page, wide ) ), w: 3, h: 1 };
+	const icon = await upload( page, square );
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const openPlaceholder = () =>
+		canvas.getByRole( 'button', { name: 'Media Library' } ).click();
+	const addEmpty = () =>
+		page.evaluate(
+			( [ gallery, name ] ) => {
+				const { getBlocksByName } =
+					window.wp.data.select( 'core/block-editor' );
+				window.wp.data
+					.dispatch( 'core/block-editor' )
+					.insertBlock(
+						window.wp.blocks.createBlock( name ),
+						1,
+						getBlocksByName( gallery )[ 0 ]
+					);
+			},
+			[ GALLERY, LOGO ]
+		);
+	const getIds = async () =>
+		( await getLogos( page ) ).map( ( { id } ) => id ?? null );
+	const cases = [
+		{
+			start: [ old ],
+			choose: async () => {
+				await selectFirst( page, GALLERY );
+				await addFromLibrary( page, [ icon.id ] );
+			},
+			before: [ old.id ],
+			after: [ old.id, icon.id ],
+		},
+		{
+			start: [],
+			choose: async () => {
+				await openPlaceholder();
+				await pickGallery( page, [ icon.id ] );
+			},
+			before: [],
+			after: [ icon.id ],
+		},
+		{
+			start: [ old ],
+			choose: async () => {
+				await selectFirst( page, LOGO );
+				await openLibrary( page, 'Replace' );
+				await pickMedia( page, icon.id );
+			},
+			before: [ old.id ],
+			after: [ icon.id ],
+		},
+		{
+			start: [ old ],
+			choose: async () => {
+				await addEmpty();
+				await openPlaceholder();
+				await pickMedia( page, icon.id );
+			},
+			before: [ old.id, null ],
+			after: [ old.id, icon.id ],
+		},
+	];
+	for ( const { start, choose, before, after } of cases ) {
+		await page.goto( '/wp-admin/post-new.php' );
+		await page.waitForFunction( () => window.wp?.apiFetch );
+		await openPost(
+			page,
+			block(
+				GALLERY,
+				{},
+				start.map( ( logo ) => block( LOGO, logo ) ).join( '' )
+			)
+		);
+		await choose();
+		await expect.poll( getIds ).toEqual( after );
+		await waitForSizes( page );
+		await undo( page );
+		expect( await getIds() ).toEqual( before );
+		await page.evaluate( () =>
+			window.wp.data.dispatch( 'core/editor' ).redo()
+		);
+		expect( await getIds() ).toEqual( after );
+	}
 } );
 
 test( 'a logo whose upload ends while the library is open stays', async ( {
