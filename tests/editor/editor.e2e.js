@@ -1353,6 +1353,25 @@ test( 'a file dropped on another block between the logos goes next to it', async
 	await waitForSizes( page );
 } );
 
+test( 'logos of version 1 do not take the place of blocks', async ( {
+	page,
+} ) => {
+	const old = { ...( await upload( page, wide ) ), alt: 'Old' };
+	const logo = { ...old, alt: 'New', w: 3, h: 1 };
+	await openPost(
+		page,
+		block( GALLERY, { logos: [ old ] }, block( LOGO, logo ) ) +
+			block( GALLERY, { logos: [ old ] }, textBetween )
+	);
+	await waitForSizes( page );
+	const content = await save( page );
+	expect( content ).not.toContain( '"logos"' );
+	expect( content ).toContain( 'Between the logos' );
+	expect(
+		( await getLogos( page ) ).map( ( { alt } ) => alt ).sort()
+	).toEqual( [ 'New', 'Old' ] );
+} );
+
 test( 'the first new logo is selected after adding some to a marquee', async ( {
 	page,
 } ) => {

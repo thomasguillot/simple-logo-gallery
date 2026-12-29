@@ -218,11 +218,17 @@ export default function Edit( {
 		if ( ! hasLegacyLogos ) {
 			return;
 		}
-		const blocks = toBlocks(
-			legacyLogos
-				.filter( ( logo ) => logo && logo.url )
-				.map( ( { id, url, alt } ) => ( { id, url, alt } ) )
-		);
+		// The page shows those of the attribute only where there are no blocks.
+		const blocks = logoBlocks.some( ( { name } ) => name === LOGO_BLOCK )
+			? logoBlocks
+			: [
+					...logoBlocks,
+					...toBlocks(
+						legacyLogos
+							.filter( ( logo ) => logo && logo.url )
+							.map( ( { id, url, alt } ) => ( { id, url, alt } ) )
+					),
+				];
 		changeAutomatically(
 			() => replaceInnerBlocks( clientId, blocks, false ),
 			() => updateBlockAttributes( clientId, { logos: [] } )
