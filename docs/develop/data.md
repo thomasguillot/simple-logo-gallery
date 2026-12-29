@@ -87,7 +87,7 @@ PHP prefers the file of the attachment to the saved `url`, so a new file in the 
 - WordPress 7.0 or later, PHP 8.3 or later.
 - Works in the block editor, with block themes and classic themes.
 - Right-to-left sites get their own stylesheet. A marquee moves the same way there.
-- In feeds, a marquee is printed as a wrapping list, so each logo appears once. Feeds have no stylesheet, so images are not cropped there. They have a `width` and a `height` instead, of at most 600 pixels, in which the artwork has its size. A logo without a size has only a `height`.
+- In feeds, a marquee is printed as a wrapping list, so each logo appears once. Feeds have no stylesheet, so images are not cropped there. They have a `width` and a `height` instead, in which the artwork has its size. An image that would be larger than 600 pixels is made smaller as a whole. A logo without a size has only a `height`.
 - Both blocks declare support for client-side navigation with the Interactivity API.
 - The marquee's pause button and its keyboard handling need a browser with `:has()`: Chrome or Edge 105, Safari 15.4, Firefox 121, or later.
 
