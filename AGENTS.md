@@ -150,7 +150,7 @@ In one pull request:
 | When you change | Also change |
 | --- | --- |
 | What people see or do | Its page in `docs/`, and the pictures it makes untrue |
-| Something that `llms.txt` says: the tagline, the lowest versions of WordPress and PHP, what else the plugin needs, the license, or the title, first sentence or place of a page in `docs/` | Say in the pull request that `llms.txt` changes. It is made from the docs and the facts of the plugin when the website is built after the release, so correct the source and never the file |
+| Something that `llms.txt` says: the lowest versions of WordPress and PHP, the version of WordPress it is tested up to, or the title or first sentence of a page in `docs/` | Say in the pull request that `llms.txt` changes. Its other facts change in a pull request on [the website](https://github.com/thomasguillot/simple-logo-gallery-site): the tagline is in `family.json`, and the license, what else the plugin needs, and the groups and order of the pages are in `site.config.mjs` |
 | The markup, a class or a property | [Markup and CSS](docs/develop/markup-and-css.md) |
 | An attribute | [What is stored](docs/develop/data.md) |
 | The way logos are measured | Run `node bin/make-demo-logos.js`, and copy the new values into the pages in `demo/content/` and `src/example.js` |
@@ -164,7 +164,7 @@ In one pull request:
 - Docs say how things are now, not what changed.
 - Docs are in US English, in short and plain sentences, with labels exactly as they are on the screen. No em dashes and no praise.
 - The website is https://simple-logo-gallery.space.fast. It shows `docs/` of the latest release, with pictures of its own. It has [a repository of its own](https://github.com/thomasguillot/simple-logo-gallery-site), with the scripts that take its pictures. It follows after a release, so the docs of your change go live with your change.
-- The website also writes every page as Markdown, and [llms.txt](https://simple-logo-gallery.space.fast/llms.txt) to find them, for programs that read the docs. Its build makes them from the pages, so there is nothing to write by hand.
+- The website also writes every page as Markdown, and [llms.txt](https://simple-logo-gallery.space.fast/llms.txt) to find them, for programs that read the docs. Its build makes them after a release, from the pages, `simple-logo-gallery.php`, `readme.txt` and the settings of the website, so never edit them.
 - The website refuses a page in `docs/` that hides something: tag characters, marks that turn the direction of text, or a link without words. They can carry text that nobody sees in a review. Take them out. To check a page, run `npm run docs` in [the folder of the website](#take-a-picture), after `npm run sources`. It names the page and the line.
 
 ## Pictures
