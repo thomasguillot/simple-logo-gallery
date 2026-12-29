@@ -60,7 +60,7 @@ The build ends with two warnings about `src/style.scss`, from `postcss-calc`. It
 | --- | --- |
 | `npm start` | Builds again whenever you save a file |
 | `npm test` | The JavaScript tests |
-| `npm run test:editor` | The block in a real editor. Needs no database. It builds nothing, so build first. About 12 minutes for each WordPress version. See [Tests](#tests) |
+| `npm run test:editor` | The block in a real editor. Needs no database. It builds nothing, so build first. About 20 minutes for each WordPress version. See [Tests](#tests) |
 | `npm run lint` | JavaScript, styles and PHP. `lint:js`, `lint:css` and `lint:php` run one. Warnings are errors in PHP, and not in JavaScript |
 | `npm run format` | Corrects the layout of JavaScript. `composer lint:fix` does the same for PHP, and ends with an error when it has corrected something |
 | `npm run release:archive` | `release/simple-logo-gallery.zip`. Build first |
@@ -73,7 +73,23 @@ npx @wp-playground/cli@latest server --port=9486 --blueprint=demo/blueprint-loca
 
 The start says "WordPress latest", but the blueprint picks 7.2.
 
+### Look at a change
+
+Start the demo from [above](#install-build-and-check) and open `/layouts/`, which has every layout, and `/clients/`, which has linked logos. You are signed in as an administrator.
+
+| Look at | How |
+| --- | --- |
+| A block theme | Ipsum, which the demo starts with |
+| A classic theme | Twenty Twenty-One. In WP Admin, go to Appearance, Themes, Add Theme, search for it, install and activate it. It styles links and lists, so it shows more faults than a plain theme. For a change to lists, do the same with Kadence |
+| From right to left | In WP Admin, go to Settings, General and set Site Language to العربية. The texts of the demo stay English. Look at the editor too |
+| A phone | In the developer tools of Chrome, turn on the device toolbar and set 390 x 844 |
+| Another density | In the same toolbar, set the device pixel ratio to 1 and to 2. When it is not there, add it in the menu of the toolbar |
+
+Stop the server and start it again for a fresh site.
+
 ### Before a pull request
+
+Before a larger change, [open an issue](docs/CONTRIBUTING.md#change-the-plugin). That page says what counts as larger.
 
 Run `npm run lint`, `npm test`, `npm run build` and the [editor tests](#editor-tests) that cover your change. Run the [PHP tests](#php-tests) too when the HTML that visitors get changes. `npm test` runs the JavaScript tests only.
 
@@ -103,6 +119,14 @@ The second one needs what [PHP tests](#php-tests) sets up.
 ```sh
 npm run build && npm run test:editor -- -g 'part of the name of a test'
 ```
+
+To find the tests that cover a change, list those with a word in their name. It starts no server:
+
+```sh
+npm run test:editor -- --list -g 'upload|drop'
+```
+
+The names say what people see, so take words such as `marquee`, `duotone`, `transform`, `crop`, `library` or `phone`. Then search `editor.e2e.js` for the class, the attribute or the label that you changed. When nothing fits, or when you changed `src/edit.js`, `src/uploads.js` or `src/utils.js`, run all of them.
 
 - `WP_VERSION=7.0` before the command picks a version of WordPress.
 - The tests start their own server on port 9417. They stop at once when another WordPress runs on the port, so that they never test another checkout. `SLG_TEST_PORT` picks another port.
@@ -141,7 +165,7 @@ rm -rf "$dir"
 - **One size.** The editor and PHP size a logo and time a marquee alike. `tests/fixtures/sizing.json` tests both.
 - **Familiar.** The block should feel familiar to people who know the Gallery block of WordPress. It differs only where logos need it. Where WordPress has a wording, the block uses it.
 - **Pause button.** The pause button of the marquee is off by default in new galleries.
-- **Any theme.** Look at a change that people can see in Ipsum and in a classic theme, on a phone, from right to left, and at a screen scale of 1 and of 2.
+- **Any theme.** [Look at a change](#look-at-a-change) that people can see in Ipsum and in Twenty Twenty-One, on a phone, from right to left, and at a screen scale of 1 and of 2.
 - **Accessibility.** WCAG 2.2 AA. The logos are a list. A logo without a text and a link is skipped by screen readers. Copies in a marquee are hidden from them and from the keyboard. Nothing moves for people who ask for less motion.
 - **Security.** Escape what PHP prints. Bring a number to its nearest limit. The attributes of a block can hold anything.
 - **Text.** Every text can be translated, with the text domain `simple-logo-gallery`.
@@ -243,6 +267,12 @@ The docs name a picture in a comment that GitHub hides, on a line of its own, be
 
 - The name is the file name of the page and a number: the first picture of `first-gallery.md` is `first-gallery-1`.
 - A new picture takes the next number. Never give an old number to another picture, because the website finds the file by its name.
+- The highest number can belong to a picture that is gone. This prints the highest one that a page ever had, here for `alt-text.md`:
+
+  ```sh
+  git log -p --format= -- docs | grep -Eo 'alt-text-[0-9]+' | sort -V | tail -1
+  ```
+
 - The comment and its alternative text are all that you commit. The file belongs to the website.
 
 ### Take a picture
