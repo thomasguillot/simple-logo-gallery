@@ -3045,10 +3045,10 @@ for ( const deviceScaleFactor of [ 1, 2 ] ) {
  * @param {import('@playwright/test').Page} page
  * @param {Object}                          times `file`, `item` and `now`, read
  *                                                at every request.
- * @return {Promise<string[]>} The files that were asked for, as they come in.
+ * @return {Promise<string[]>} The files that the editor checks, as they come in.
  */
 async function fakeTimes( page, times ) {
-	const files = [];
+	const checks = [];
 	const reply = ( address, change ) =>
 		page.route( address, async ( route ) => {
 			if ( route.request().method() !== 'GET' ) {
@@ -3075,7 +3075,9 @@ async function fakeTimes( page, times ) {
 		} )
 	);
 	await reply( '**/wp-content/uploads/**', ( response, request ) => {
-		files.push( request.url() );
+		if ( isCheck( request ) ) {
+			checks.push( request.url() );
+		}
 		return {
 			headers: {
 				...response.headers(),
@@ -3084,7 +3086,7 @@ async function fakeTimes( page, times ) {
 			},
 		};
 	} );
-	return files;
+	return checks;
 }
 
 test( 'a pasted logo that the saved post does not have keeps its size', async ( {
@@ -3100,7 +3102,7 @@ test( 'a pasted logo that the saved post does not have keeps its size', async ( 
 		block( GALLERY, {}, block( LOGO, { ...saved, ...sizes } ) )
 	);
 	const later = Date.now() + 5 * 60 * 60 * 1000;
-	const files = await fakeTimes( page, {
+	const checks = await fakeTimes( page, {
 		file: later,
 		item: later,
 		now: later + 60 * 60 * 1000,
@@ -3123,7 +3125,7 @@ test( 'a pasted logo that the saved post does not have keeps its size', async ( 
 	);
 	await selectNth( page, GALLERY, 1 );
 
-	await expect.poll( () => files.length ).toBeGreaterThanOrEqual( 2 );
+	await expect.poll( () => checks.length ).toBeGreaterThanOrEqual( 2 );
 	await page.waitForTimeout( 1000 );
 	expect(
 		( await getLogos( page ) ).slice( 1 ).map( ( { w } ) => w )
@@ -3139,55 +3141,20 @@ test( 'a file replaced after the post was saved gives another size, and a copied
 	const hour = 60 * 60 * 1000;
 	const saved = Date.now();
 	const times = {};
-	const reply = ( name, change ) =>
-		page.route( name, async ( route ) => {
-			if ( route.request().method() !== 'GET' ) {
-				return route.fallback();
-			}
-			const response = await route.fetch();
-			return route.fulfill( {
-				response,
-				...( await change( response ) ),
-			} );
-		} );
 	await openPost(
 		page,
 		block( GALLERY, {}, block( LOGO, { id, url, ...old } ) )
 	);
-	await reply(
-		( address ) =>
-			/\/wp\/v2\/media(\?|&|$)/.test(
-				decodeURIComponent( address.href )
-			),
-		async ( response ) => ( {
-			json: ( await response.json() ).map( ( item ) => ( {
-				...item,
-				modified_gmt: new Date( times.item )
-					.toISOString()
-					.slice( 0, 19 ),
-			} ) ),
-		} )
-	);
-	let checks = 0;
-	await reply( `**/${ path.basename( url ) }*`, ( response ) => {
-		checks++;
-		return {
-			headers: {
-				...response.headers(),
-				'last-modified': new Date( times.file ).toUTCString(),
-				date: new Date( times.now ).toUTCString(),
-			},
-		};
-	} );
+	const checks = await fakeTimes( page, times );
 	await page.evaluate( () =>
 		window.wp.data.dispatch( 'core/block-editor' ).clearSelectedBlock()
 	);
 	const look = async ( values ) => {
 		Object.assign( times, values );
-		const before = checks;
+		const before = checks.length;
 		await selectFirst( page, GALLERY );
 		await leaveAndReturn( page );
-		await expect.poll( () => checks ).toBeGreaterThan( before );
+		await expect.poll( () => checks.length ).toBeGreaterThan( before );
 		await page.waitForTimeout( 1000 );
 		return ( await getLogos( page ) )[ 0 ].w !== old.w;
 	};
