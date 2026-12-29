@@ -407,38 +407,52 @@ function updateLogo( previous, logo ) {
 /**
  * Build the list of logos from a Media Library selection. Logos already in the
  * block keep their link and text, and their measurement when the file is the
- * same. The Media Library can't return logos without an attachment, so those stay, first.
+ * same. What the Media Library did not list stays as it is, behind the logo it
+ * followed: other blocks, logos without an image or an attachment, and those
+ * that still upload.
  *
  * @param {Array|Object}              media      Selected media item or items.
- * @param {Array}                     existing   Attributes of the current logos.
+ * @param {Object[]}                  existing   What the block holds, in order: the attributes of logos.
  * @param {function(Object): boolean} isAttached Whether a logo's ID is its attachment here.
- * @return {Array} Attributes for the new logos, in the order selected.
+ * @param {function(Object): boolean} isListed   Whether the Media Library listed it, so that leaving it out removes it.
+ * @return {Object[]} What the block holds next. What stays as it is comes back as the same object.
  */
 export function logosFromMedia(
 	media,
 	existing = [],
-	isAttached = ( logo ) => !! logo.id
+	isAttached = ( logo ) => !! logo.id,
+	isListed = isAttached
 ) {
 	const items = Array.isArray( media ) ? media : [ media ];
 	const selected = items.map( logoFromMedia ).filter( Boolean );
-	const current = ( existing || [] ).filter( ( logo ) => logo?.url );
 	const isSelected = ( logo, item ) =>
-		isAttached( logo ) ? isSameLogo( item, logo ) : item.url === logo.url;
-	const unattached = current.filter(
-		( logo ) =>
-			! isAttached( logo ) &&
-			! selected.some( ( item ) => isSelected( logo, item ) )
-	);
+		!! logo.url &&
+		! logo.blob &&
+		( isAttached( logo )
+			? isSameLogo( item, logo )
+			: item.url === logo.url );
 
-	return [
-		...unattached,
-		...selected.flatMap( ( logo ) => {
-			const matches = current.filter( ( item ) =>
-				isSelected( item, logo )
+	const next = selected.map( ( item ) => {
+		const source = existing.find( ( logo ) => isSelected( logo, item ) );
+		return { source, logo: source ? updateLogo( source, item ) : item };
+	} );
+
+	let previous;
+	for ( const source of existing ) {
+		if ( ! next.some( ( entry ) => entry.source === source ) ) {
+			const item = selected.find( ( one ) => isSelected( source, one ) );
+			if ( ! item && ! source.blob && isListed( source ) ) {
+				continue;
+			}
+			const place = next.findIndex(
+				( entry ) => !! previous && entry.source === previous
 			);
-			return matches.length
-				? matches.map( ( item ) => updateLogo( item, logo ) )
-				: logo;
-		} ),
-	];
+			next.splice( place + 1, 0, {
+				source,
+				logo: item ? updateLogo( source, item ) : source,
+			} );
+		}
+		previous = source;
+	}
+	return next.map( ( { logo } ) => logo );
 }

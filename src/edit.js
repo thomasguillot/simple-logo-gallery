@@ -48,6 +48,7 @@ import { useCurrentSizes } from './use-current-sizes';
 import { useLogoDrop } from './use-logo-drop';
 import { getShownLogo, useUploadVersion } from './uploads';
 import { useUploads } from './use-uploads';
+import { useWhenLibraryOpened } from './use-when-library-opened';
 import {
 	GAP,
 	SIZE,
@@ -294,9 +295,14 @@ export default function Edit( {
 		!! mediaItems?.some(
 			( item ) => item.id === id && isMediaOf( item, url )
 		);
-	const attachedIds = logoBlocks
-		.filter( ( block ) => isAttached( block.attributes ) )
-		.map( ( block ) => block.attributes.id );
+	const attachedBlocks = logoBlocks.filter(
+		( { name, attributes: logo } ) =>
+			name === LOGO_BLOCK && ! logo.blob && isAttached( logo )
+	);
+	const attachedIds = attachedBlocks.map( ( block ) => block.attributes.id );
+	const listedIds = useWhenLibraryOpened(
+		attachedBlocks.map( ( block ) => block.clientId )
+	);
 
 	const gap = clampNumber( gapAttr, GAP );
 	const baseSize = clampNumber( baseSizeAttr, SIZE );
@@ -346,17 +352,25 @@ export default function Edit( {
 	);
 
 	const addFromLibrary = ( items ) => {
+		const isListed = ( logo ) =>
+			listedIds.current.includes( logo.clientId );
+		const current = logoBlocks.map( ( block ) => ( {
+			...( block.name === LOGO_BLOCK && block.attributes ),
+			clientId: block.clientId,
+		} ) );
 		const blocks = logosFromMedia(
 			items,
-			logoBlocks.map( ( block ) => ( {
-				...block.attributes,
-				clientId: block.clientId,
-			} ) ),
-			isAttached
-		).map( ( { clientId: logoId, ...logo } ) => {
+			current,
+			( logo ) => isListed( logo ) || isAttached( logo ),
+			isListed
+		).map( ( entry ) => {
+			const { clientId: logoId, ...logo } = entry;
 			const existing = logoBlocks.find(
 				( block ) => block.clientId === logoId
 			);
+			if ( current.includes( entry ) ) {
+				return existing;
+			}
 			return existing
 				? { ...existing, attributes: logo }
 				: createBlock( LOGO_BLOCK, logo );

@@ -394,6 +394,59 @@ describe( 'logosFromMedia', () => {
 		] );
 	} );
 
+	it( 'keeps what the Media Library did not list where it was', () => {
+		const a = { id: 1, url: 'a.png', alt: 'A' };
+		const b = { id: 2, url: 'b.png', alt: 'B' };
+		const text = { clientId: 'text' };
+		const uploading = { blob: 'blob:1' };
+		const replaced = { id: 3, url: 'c.png', blob: 'blob:2' };
+		const named = { metadata: { name: 'Soon' } };
+		const existing = [ text, a, uploading, named, b, replaced ];
+		const added = { id: 3, url: 'c.png', alt: 'C', hasOwnAlt: true };
+		const isListed = ( logo ) => logo === a || logo === b;
+		const pick = ( ...media ) =>
+			logosFromMedia( media, existing, isListed, isListed );
+
+		expect( pick( a, b, added ) ).toEqual( [ ...existing, added ] );
+		expect( pick( b, a ) ).toEqual( [
+			text,
+			b,
+			replaced,
+			a,
+			uploading,
+			named,
+		] );
+		expect( pick( b ) ).toEqual( [ text, uploading, named, b, replaced ] );
+		expect( pick( a, b )[ 0 ] ).toBe( text );
+	} );
+
+	it( 'leaves the same logo in both of its places', () => {
+		const a = { id: 1, url: 'a.png', alt: 'A' };
+		const b = { id: 2, url: 'b.png', alt: 'B' };
+		const again = { ...a, href: 'https://a.test' };
+		const added = { id: 3, url: 'c.png', alt: 'C', hasOwnAlt: true };
+		expect( logosFromMedia( [ a, b, added ], [ a, b, again ] ) ).toEqual( [
+			a,
+			b,
+			again,
+			added,
+		] );
+		expect( logosFromMedia( [ b ], [ a, b, again ] ) ).toEqual( [ b ] );
+	} );
+
+	it( 'keeps a logo that got its image after the window opened', () => {
+		const a = { id: 1, url: 'a.png', alt: 'A' };
+		const late = { id: 2, url: 'b.png', alt: 'B' };
+		expect(
+			logosFromMedia(
+				[ a ],
+				[ a, late ],
+				() => true,
+				( logo ) => logo === a
+			)
+		).toEqual( [ a, late ] );
+	} );
+
 	it( 'skips a file that is still uploading', () => {
 		expect(
 			logosFromMedia( [

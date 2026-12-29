@@ -308,8 +308,9 @@ const undo = ( page ) =>
  *
  * @param {import('@playwright/test').Page} page
  * @param {number[]}                        ids
+ * @param {() => Promise<void>}             whileOpen What happens before the window closes.
  */
-async function addFromLibrary( page, ids ) {
+async function addFromLibrary( page, ids, whileOpen = async () => {} ) {
 	await page
 		.getByRole( 'toolbar', { name: 'Block tools' } )
 		.getByRole( 'button', { name: 'Add', exact: true } )
@@ -322,6 +323,7 @@ async function addFromLibrary( page, ids ) {
 			.locator( `[data-id="${ id }"]` )
 			.click( { modifiers: [ 'ControlOrMeta' ] } );
 	}
+	await whileOpen();
 	// The second names are for a gallery without images of the Media Library.
 	await dialog
 		.getByRole( 'button', {
@@ -1205,6 +1207,119 @@ test( 'Add takes logos from the library and from the computer, and keeps the oth
 		.toBe( 4 );
 	await waitForSizes( page );
 	expect( ( await getLogos( page ) ).slice( 0, 2 ) ).toEqual( before );
+} );
+
+/**
+ * Get what the first gallery holds, in order: the file or the name of a logo,
+ * and the name of another block.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @return {Promise<string[]>} One text for each block.
+ */
+const getContents = ( page ) =>
+	page.evaluate(
+		( [ gallery, logo ] ) => {
+			const { getBlocks, getBlocksByName } =
+				window.wp.data.select( 'core/block-editor' );
+			return getBlocks( getBlocksByName( gallery )[ 0 ] ).map(
+				( { name, attributes: { url, blob, metadata } } ) =>
+					name === logo
+						? ( blob && 'uploading' ) ||
+							url?.split( '/' ).pop() ||
+							metadata?.name
+						: name
+			);
+		},
+		[ GALLERY, LOGO ]
+	);
+
+const textBetween = block( 'paragraph', {}, '<p>Between the logos</p>' );
+
+test( 'adding from the library keeps what it does not list, in its place', async ( {
+	page,
+} ) => {
+	const size = { w: 3, h: 1 };
+	const first = await upload( page, wide );
+	const second = await upload( page, square );
+	const added = await upload( page, square );
+	const [ one, two, three ] = [ first, second, added ].map( ( { url } ) =>
+		url.split( '/' ).pop()
+	);
+	await openPost(
+		page,
+		block(
+			GALLERY,
+			{},
+			block( LOGO, { ...first, ...size } ) +
+				textBetween +
+				block( LOGO, { metadata: { name: 'Soon' } } ) +
+				block( LOGO, { ...second, ...size } )
+		)
+	);
+	const uploads = await holdUploads( page );
+	await selectFirst( page, GALLERY );
+	await uploadFrom( page, 'Add', [ wide ] );
+	await uploads.waitFor( 1 );
+	const before = [ one, 'core/paragraph', 'Soon', two, 'uploading' ];
+	await expect.poll( () => getContents( page ) ).toEqual( before );
+
+	await selectFirst( page, GALLERY );
+	await addFromLibrary( page, [ added.id ] );
+	await expect
+		.poll( () => getContents( page ) )
+		.toEqual( [ ...before, three ] );
+	// The size of the new logo can be a step of its own.
+	await expect
+		.poll( async () => {
+			if ( ( await getContents( page ) ).includes( three ) ) {
+				await undo( page );
+			}
+			return getContents( page );
+		} )
+		.toEqual( before );
+
+	await uploads.finish( 0 );
+	const banner = expect.stringMatching( /^banner.*png$/ );
+	const after = [ one, 'core/paragraph', 'Soon', two, banner ];
+	await expect.poll( () => getContents( page ) ).toEqual( after );
+	await page.evaluate( () =>
+		window.wp.data.dispatch( 'core/editor' ).redo()
+	);
+	await expect
+		.poll( () => getContents( page ) )
+		.toEqual( [ ...after, three ] );
+	const content = await save( page );
+	expect( content ).toContain( 'Between the logos' );
+	expect( content ).toContain( 'Soon' );
+	expect( content ).not.toContain( 'blob' );
+} );
+
+test( 'a logo whose upload ends while the library is open stays', async ( {
+	page,
+} ) => {
+	const first = await upload( page, wide );
+	const added = await upload( page, square );
+	await openPost(
+		page,
+		block( GALLERY, {}, block( LOGO, { ...first, w: 3, h: 1 } ) )
+	);
+	const uploads = await holdUploads( page );
+	await selectFirst( page, GALLERY );
+	await uploadFrom( page, 'Add', [ square ] );
+	await uploads.waitFor( 1 );
+	await selectFirst( page, GALLERY );
+	const getIds = async () =>
+		( await getLogos( page ) ).map( ( { id } ) => id );
+	let uploaded;
+	await addFromLibrary( page, [ added.id ], async () => {
+		await uploads.finish( 0 );
+		await expect
+			.poll( async () => ( uploaded = ( await getIds() )[ 1 ] ) )
+			.toBeGreaterThan( 0 );
+		// The gallery asks for the item of the logo then.
+		await page.waitForTimeout( 1000 );
+	} );
+	await expect.poll( getIds ).toEqual( [ first.id, uploaded, added.id ] );
 } );
 
 test( 'the first new logo is selected after adding some to a marquee', async ( {

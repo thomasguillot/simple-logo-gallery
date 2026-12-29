@@ -15,7 +15,7 @@ This page is for editors.
 
 Before you choose **Update gallery**, you can also drag logos into another order there and remove them. Captions that you type there do not show.
 
-A logo whose file is not in this site's Media Library, such as one in content copied from another site, is not listed in the window. It stays in the gallery, ahead of the listed logos. Move or remove it on the page.
+A logo whose file is not in this site's Media Library, such as one in content copied from another site, is not listed in the window. It stays in the gallery, behind the logo it followed. The same goes for a logo that is still uploading. Move or remove them on the page.
 
 A logo that you upload shows at once. It is pale and has a spinner until its file has arrived. You can save the page after that.
 
