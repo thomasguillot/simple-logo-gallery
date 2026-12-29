@@ -1322,6 +1322,37 @@ test( 'a logo whose upload ends while the library is open stays', async ( {
 	await expect.poll( getIds ).toEqual( [ first.id, uploaded, added.id ] );
 } );
 
+test( 'a file dropped on another block between the logos goes next to it', async ( {
+	page,
+} ) => {
+	const logo = { ...( await upload( page, wide ) ), w: 3, h: 1 };
+	const spacer = block(
+		'spacer',
+		{ height: '60px' },
+		'<div style="height:60px" aria-hidden="true" class="wp-block-spacer"></div>'
+	);
+	await openPost( page, block( GALLERY, {}, block( LOGO, logo ) + spacer ) );
+	const target = page
+		.frameLocator( 'iframe[name="editor-canvas"]' )
+		.locator( '[data-type="core/spacer"]' );
+	for ( const [ index, files ] of [
+		[ square ],
+		[ square, square ],
+	].entries() ) {
+		const { x, y, width, height } = await target.boundingBox();
+		await dragFiles(
+			page,
+			{ x: x + width / 2 + 5, y: y + height / 2 },
+			files
+		);
+		await expect
+			.poll( async () => ( await getLogos( page ) ).length )
+			.toBe( [ 2, 4 ][ index ] );
+	}
+	expect( await getContents( page ) ).toContain( 'core/spacer' );
+	await waitForSizes( page );
+} );
+
 test( 'the first new logo is selected after adding some to a marquee', async ( {
 	page,
 } ) => {

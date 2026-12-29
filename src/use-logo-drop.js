@@ -64,6 +64,11 @@ export function useLogoDrop( {
 				);
 			// Hidden logos have no element.
 			area.querySelectorAll( '[data-block]' ).forEach( ( element ) => {
+				if (
+					getBlockRootClientId( element.dataset.block ) !== clientId
+				) {
+					return;
+				}
 				const { left, right, top, bottom } =
 					element.getBoundingClientRect();
 				const distance = Math.hypot(
@@ -92,7 +97,9 @@ export function useLogoDrop( {
 			const { index, item, isOnLogo } = getDropPlace( event );
 			const id = item?.dataset.block;
 			const isReplacing =
-				isOnLogo && getBlockEditingMode( id ) !== 'disabled';
+				isOnLogo &&
+				getBlockName( id ) === logoName &&
+				getBlockEditingMode( id ) !== 'disabled';
 			return {
 				index: isReplacing ? getBlockIndex( id ) : index,
 				replacedId: isReplacing ? id : undefined,
