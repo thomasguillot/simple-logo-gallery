@@ -106,6 +106,7 @@ In one pull request:
 | When you change | Also change |
 | --- | --- |
 | What people see or do | Its page in `docs/`, and the pictures it makes untrue |
+| Something that `llms.txt` says: the tagline, the lowest versions of WordPress and PHP, what else the plugin needs, the license, or the title, first sentence or place of a page in `docs/` | Say in the pull request that `llms.txt` changes. It is made from the docs and the facts of the plugin when the website is built after the release, so correct the source and never the file |
 | The markup, a class or a property | [Markup and CSS](docs/develop/markup-and-css.md) |
 | An attribute | [What is stored](docs/develop/data.md) |
 | The way logos are measured | Run `node bin/make-demo-logos.js`, and copy the new values into the pages in `demo/content/` and `src/example.js` |
