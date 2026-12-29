@@ -17,7 +17,7 @@ This page is for editors. The plugin does not come with patterns of its own.
 ## Add it to another page
 
 1. Open the page and choose the plus button.
-2. Choose **Patterns**, then **Site patterns**. In WordPress 7.0, it is called **My patterns**.
+2. Choose **Patterns**, then **Site patterns**. Before WordPress 7.2, it is called **My patterns**.
 3. Click your pattern.
 
 ## Change a synced pattern
