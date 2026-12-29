@@ -142,7 +142,7 @@ const getBlocksOf = ( registry, place ) =>
 /**
  * Put the result of an upload into every logo that waits for it. The author can
  * have left the pattern or the visual editor meanwhile, so it also goes into
- * blocks that are not on the screen. It is no undo step, and can be saved.
+ * blocks that are not on the screen. It is no undo step of its own, and can be saved.
  *
  * @param {Object} registry Data registry.
  * @param {string} blob     Temporary address of the file.

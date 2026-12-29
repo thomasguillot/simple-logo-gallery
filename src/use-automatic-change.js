@@ -31,7 +31,10 @@ function isInEditedPost( registry, clientId ) {
 }
 
 /**
- * Make changes that are no undo step and do not turn Save on.
+ * Make changes that are no undo step of their own and do not turn Save on.
+ *
+ * WordPress 7.0 does not know `history`. There the change joins the latest undo
+ * step, and Redo can lose what was undone before the change.
  *
  * @param {Object}          registry Data registry.
  * @param {...(() => void)} changes  Functions that each make one change.
@@ -50,10 +53,10 @@ export function changeQuietly( registry, ...changes ) {
 
 /**
  * Get a function that makes changes the author didn't ask for, such as storing
- * a measurement. They are not undo steps, but they can be saved.
+ * a measurement. They are no undo steps of their own, but they can be saved.
  *
- * WordPress keeps a change that is not persistent out of the undo history, and
- * then leaves the post unedited too, with Save turned off. Editing the content
+ * After a change that is not persistent, WordPress leaves the post unedited, with
+ * Save turned off. Editing the content
  * without an undo step, as core does when it saves, turns Save on. A gallery in
  * a template part or a synced pattern is left as it is: its change is saved
  * with the next edit there.
