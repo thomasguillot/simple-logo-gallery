@@ -4,7 +4,7 @@ Tags: logo, gallery, clients, marquee, block
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.6.0
+Stable tag: 1.6.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -99,6 +99,10 @@ Yes. Select a logo and choose Link in its toolbar. To open one link in a new tab
 4. On a phone, the logos wrap onto more rows.
 
 == Changelog ==
+
+= 1.6.1 =
+
+* Keep the size of a pasted logo whose file nobody replaced
 
 = 1.6.0 =
 

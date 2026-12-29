@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.6.1](https://github.com/thomasguillot/simple-logo-gallery/compare/1.6.0...1.6.1) (2026-12-29)
+
+### Bug Fixes
+
+* keep the size of a pasted logo whose file nobody replaced ([2d89296](https://github.com/thomasguillot/simple-logo-gallery/commit/2d89296a5f6bfae997092fb9a6eab79320a19cc0))
+
 ## [1.6.0](https://github.com/thomasguillot/simple-logo-gallery/compare/1.5.1...1.6.0) (2026-12-28)
 
 ### Features

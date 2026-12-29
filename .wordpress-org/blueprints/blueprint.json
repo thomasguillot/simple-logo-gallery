@@ -48,7 +48,7 @@
 			"filesTree": {
 				"resource": "git:directory",
 				"url": "https://github.com/thomasguillot/simple-logo-gallery",
-				"ref": "1.6.0",
+				"ref": "1.6.1",
 				"refType": "tag",
 				"path": "demo"
 			}
