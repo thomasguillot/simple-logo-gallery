@@ -19,7 +19,15 @@ Every page is a file in `docs/`. Write short sentences in US English, and use th
 
 ## Change the plugin
 
-Before a larger change, open an issue. It saves you work that may not fit.
+Before a larger change, open an issue. It saves you work that may not fit. A change is larger when it does one of these:
+
+- adds, removes or renames a setting, a layout or a button
+- changes how galleries look on pages that exist
+- changes what is saved in posts
+- adds a library, or JavaScript for visitors
+- raises the lowest version of WordPress or PHP
+
+A fix, a test, a better sentence or a translation needs no issue.
 
 [AGENTS.md](../AGENTS.md) has all the rules in one place, for people and for coding agents: which files are written by scripts, what changes together, and how to take a picture.
 
