@@ -37,6 +37,12 @@ The block's JavaScript and CSS are built with `@wordpress/scripts`. The source, 
 3. Upload your logos or choose them from the Media Library.
 4. In the sidebar of the block, change Size under Settings and Block spacing under Styles.
 
+== Documentation ==
+
+How to set up the block and use it, step by step and with pictures: https://simple-logo-gallery.space.fast
+
+For AI assistants, a list of all the documentation pages: https://simple-logo-gallery.space.fast/llms.txt
+
 == Frequently Asked Questions ==
 
 = Which image formats work best? =
