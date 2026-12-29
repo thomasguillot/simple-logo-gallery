@@ -3,12 +3,14 @@
  */
 import { isBlobURL } from '@wordpress/blob';
 import { store as blockEditorStore } from '@wordpress/block-editor';
+import { parse } from '@wordpress/blocks';
 import { useRegistry } from '@wordpress/data';
 import { useEffect, useRef, useState } from '@wordpress/element';
 
 /**
  * Internal dependencies
  */
+import logoMetadata from './logo/block.json';
 import { measureLogos } from './measure';
 import { getMediaListQuery } from './media';
 import { hasOtherShape, isReplacedSince } from './metrics';
@@ -27,6 +29,8 @@ const waitUntilIdle = () =>
 	new Promise( ( resolve ) =>
 		( window.requestIdleCallback ?? window.setTimeout )( () => resolve() )
 	);
+
+const isSame = ( a, b ) => JSON.stringify( a ) === JSON.stringify( b );
 
 const getTime = ( date ) => new Date( date ?? NaN ).getTime();
 
@@ -69,6 +73,22 @@ function getPostTime( registry, clientId ) {
 }
 
 /**
+ * Get the logos that the saved version of the post has.
+ *
+ * @param {Object} registry Data registry.
+ * @return {Object[]} Their attributes.
+ */
+function getSavedLogos( registry ) {
+	const { getCurrentPostAttribute } = registry.select( 'core/editor' );
+	const getLogos = ( blocks ) =>
+		blocks.flatMap( ( { name, attributes, innerBlocks } ) => [
+			...( name === logoMetadata.name ? [ attributes ] : [] ),
+			...getLogos( innerBlocks ),
+		] );
+	return getLogos( parse( getCurrentPostAttribute( 'content' ) ?? '' ) );
+}
+
+/**
  * Get the shape of an image.
  *
  * @param {string} url
@@ -90,7 +110,7 @@ const getShape = ( url ) =>
  *
  * @param {Object}           logo Block attributes.
  * @param {Object|undefined} item Item of the Media Library.
- * @param {number}           post When the post was saved.
+ * @param {number}           post When the post was saved with this logo, or NaN.
  * @return {Promise<Object|null>} The attributes that change, or null.
  */
 async function getNewSize( logo, item, post ) {
@@ -242,7 +262,9 @@ export function useCurrentSizes( { clientId, isInUse, element } ) {
 						.catch( () => [] )
 				: [];
 
-			const post = getPostTime( registry, clientId );
+			const time = getPostTime( registry, clientId );
+			// A logo can be newer than the post, as when it was pasted.
+			const saved = Number.isNaN( time ) ? [] : getSavedLogos( registry );
 			const changes = [];
 			for ( const { clientId: logoId, attributes: logo } of logos ) {
 				const item = items?.find( ( { id } ) => id === logo.id );
@@ -250,14 +272,18 @@ export function useCurrentSizes( { clientId, isInUse, element } ) {
 				const size = await getNewSize(
 					logo,
 					isMediaOf( item, logo.url ) ? item : undefined,
-					post
+					saved.some( ( other ) =>
+						[ 'url', ...SIZE ].every( ( key ) =>
+							isSame( other[ key ], logo[ key ] )
+						)
+					)
+						? time
+						: NaN
 				);
 				if (
 					size &&
 					[ 'url', ...SIZE ].some(
-						( key ) =>
-							JSON.stringify( size[ key ] ) !==
-							JSON.stringify( logo[ key ] )
+						( key ) => ! isSame( size[ key ], logo[ key ] )
 					)
 				) {
 					changes.push( { logoId, logo, size } );

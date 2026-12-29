@@ -3038,6 +3038,98 @@ for ( const deviceScaleFactor of [ 1, 2 ] ) {
 	} );
 }
 
+/**
+ * Let every file and Media Library item look changed after the post was saved,
+ * as when a plugin replaced it.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {Object}                          times `file`, `item` and `now`, read
+ *                                                at every request.
+ * @return {Promise<string[]>} The files that were asked for, as they come in.
+ */
+async function fakeTimes( page, times ) {
+	const files = [];
+	const reply = ( address, change ) =>
+		page.route( address, async ( route ) => {
+			if ( route.request().method() !== 'GET' ) {
+				return route.fallback();
+			}
+			const response = await route.fetch();
+			return route.fulfill( {
+				response,
+				...( await change( response, route.request() ) ),
+			} );
+		} );
+	await reply(
+		( address ) =>
+			/\/wp\/v2\/media(\?|&|$)/.test(
+				decodeURIComponent( address.href )
+			),
+		async ( response ) => ( {
+			json: ( await response.json() ).map( ( item ) => ( {
+				...item,
+				modified_gmt: new Date( times.item )
+					.toISOString()
+					.slice( 0, 19 ),
+			} ) ),
+		} )
+	);
+	await reply( '**/wp-content/uploads/**', ( response, request ) => {
+		files.push( request.url() );
+		return {
+			headers: {
+				...response.headers(),
+				'last-modified': new Date( times.file ).toUTCString(),
+				date: new Date( times.now ).toUTCString(),
+			},
+		};
+	} );
+	return files;
+}
+
+test( 'a pasted logo that the saved post does not have keeps its size', async ( {
+	page,
+} ) => {
+	const saved = await upload( page, square );
+	const pasted = await upload( page, wide );
+	// Their shapes are right, so only the times can count as proof.
+	const sizes = { w: 0.5, h: 0.5, crop: [ 0.2, 0.2, 0.6, 0.6 ] };
+	const banner = { w: 1.5, h: 0.4854, crop: [ 0.2, 0.2, 0.6, 0.6 ] };
+	await openPost(
+		page,
+		block( GALLERY, {}, block( LOGO, { ...saved, ...sizes } ) )
+	);
+	const later = Date.now() + 5 * 60 * 60 * 1000;
+	const files = await fakeTimes( page, {
+		file: later,
+		item: later,
+		now: later + 60 * 60 * 1000,
+	} );
+	// Another file, and the saved file with another size.
+	const logos = [
+		{ ...pasted, ...banner },
+		{ ...saved, ...sizes, w: 0.6, h: 0.6 },
+	];
+	await page.evaluate(
+		( markup ) =>
+			window.wp.data
+				.dispatch( 'core/block-editor' )
+				.insertBlocks( window.wp.blocks.parse( markup ) ),
+		block(
+			GALLERY,
+			{},
+			logos.map( ( logo ) => block( LOGO, logo ) ).join( '' )
+		)
+	);
+	await selectNth( page, GALLERY, 1 );
+
+	await expect.poll( () => files.length ).toBeGreaterThanOrEqual( 2 );
+	await page.waitForTimeout( 1000 );
+	expect(
+		( await getLogos( page ) ).slice( 1 ).map( ( { w } ) => w )
+	).toEqual( [ banner.w, 0.6 ] );
+} );
+
 test( 'a file replaced after the post was saved gives another size, and a copied one does not', async ( {
 	page,
 } ) => {

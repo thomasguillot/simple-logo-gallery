@@ -61,7 +61,7 @@ It measures a logo again, and replaces the saved numbers, only with proof that i
 
 - The name of the file has a mark that WordPress adds when somebody edits an image, such as `-e1700000000000`, and the saved `url` does not have it.
 - The proportions of the file do not fit `w`, `h` and `crop`, by more than 2% and what rounding explains. This does not count for an SVG, or for a file with another name.
-- The file is on the same server and was changed at least an hour after the post was saved, and within two minutes of its item in the Media Library. Plugins that replace a file write both. The time of the file alone is no proof, because copying a site or restoring a backup makes every file new. This only counts for a gallery in the post itself.
+- The file is on the same server and was changed at least an hour after the post was saved, and within two minutes of its item in the Media Library. Plugins that replace a file write both. The time of the file alone is no proof, because copying a site or restoring a backup makes every file new. This only counts for a gallery in the post itself, and for a logo that the saved post has with the same address and numbers.
 
 A change without proof goes unnoticed. The change is not an undo step, and it is saved with the post. A file whose pixels cannot be read changes nothing. The same goes for a logo that is locked against editing. Sizes that code writes by hand are replaced too when they do not fit the proportions of the file.
 

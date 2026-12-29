@@ -23,7 +23,7 @@ The editor notices these changes by itself:
 
 - You edited the image in the Media Library.
 - You swapped the file under the same name for one of another shape.
-- A plugin replaced the file in the Media Library, an hour or more after you last saved the page.
+- A plugin replaced the file in the Media Library, an hour or more after you last saved the page with that logo on it.
 
 Then you do not need **Replace**:
 
