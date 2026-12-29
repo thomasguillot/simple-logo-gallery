@@ -414,6 +414,26 @@ function simple_logo_gallery_get_logo_data( array $logo ): array {
 }
 
 /**
+ * Size an image for a feed, where no stylesheet does.
+ *
+ * It shows the whole image, so large that the artwork in it has its size.
+ *
+ * @param array|null $metrics Size data, see simple_logo_gallery_get_metrics().
+ * @param float      $size    Base size in pixels.
+ * @return string Attributes.
+ */
+function simple_logo_gallery_get_feed_size( ?array $metrics, float $size ): string {
+	if ( ! $metrics ) {
+		return sprintf( ' height="%d"', $size );
+	}
+	$width  = $metrics['w'] * $size / ( $metrics['crop'][2] ?? 1 );
+	$height = $metrics['h'] * $size / ( $metrics['crop'][3] ?? 1 );
+	// Newsletters are about this wide, and a crop can be a small part of an image.
+	$scale = min( 1, 600 / max( $width, $height ) );
+	return sprintf( ' width="%d" height="%d"', max( 1, round( $width * $scale ) ), max( 1, round( $height * $scale ) ) );
+}
+
+/**
  * Print a logo's image.
  *
  * @param array $data     Logo data, see simple_logo_gallery_get_logo_data().
@@ -425,7 +445,9 @@ function simple_logo_gallery_render_image( array $data, array $settings ): strin
 	$logo_class = 'wp-block-simple-logo-gallery__logo';
 	$attributes = '';
 
-	if ( $crop ) {
+	if ( is_feed() ) {
+		$attributes .= simple_logo_gallery_get_feed_size( $data['metrics'], $settings['size'] );
+	} elseif ( $crop ) {
 		list( $x, $y, $width, $height ) = $crop;
 
 		$logo_class .= ' is-cropped';

@@ -647,6 +647,35 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Without the stylesheet nothing cuts an image, so a feed shows all of it,
+	 * in the size it has around its artwork.
+	 */
+	public function test_feed_shows_whole_images_in_their_size() {
+		$logo  = array(
+			'url' => 'https://example.org/a.png',
+			'w'   => 2,
+			'h'   => 0.5,
+		);
+		$logos = array(
+			$logo + array( 'crop' => array( 0.1, 0.25, 0.8, 0.4 ) ),
+			$logo + array( 'crop' => array( 0.4, 0.4, 0.1, 0.1 ) ),
+			$logo,
+			array( 'url' => 'https://example.org/b.png' ),
+		);
+		$this->go_to( '/?feed=rss2' );
+		$html  = $this->render( $logos );
+		$image = 'wp-block-simple-logo-gallery__image';
+
+		$this->assertSame( array( null, null, null, null ), $this->attributes_of( $html, $image, 'style' ) );
+		$this->assertSame( array(), $this->attributes_of( $html, 'is-cropped', 'class' ) );
+		$this->assertSame( array( '120', '600', '96', null ), $this->attributes_of( $html, $image, 'width' ) );
+		$this->assertSame( array( '60', '150', '24', '48' ), $this->attributes_of( $html, $image, 'height' ) );
+
+		$this->go_to( '/' );
+		$this->assertSame( array( null, null, null, null ), $this->attributes_of( $this->render( $logos ), $image, 'width' ) );
+	}
+
+	/**
 	 * Attributes come from post content, so none of them can be trusted.
 	 */
 	public function test_escapes_hostile_values() {
