@@ -13,7 +13,7 @@ import { store as noticesStore } from '@wordpress/notices';
  */
 import { measureLogos } from './measure';
 import { changeQuietly } from './use-automatic-change';
-import { UNMEASURED, logoFromMedia } from './utils';
+import { UNMEASURED, isEmptyLogo, logoFromMedia } from './utils';
 
 /** How long the size of an uploaded logo may take, in milliseconds. */
 const MEASURING_TIME = 5000;
@@ -83,10 +83,10 @@ export function showUploadError( registry, error, name = '' ) {
  * @return {Object|null} The attributes that change, or null when it goes away.
  */
 function getResult( attributes ) {
-	const { url, blob, alt, hasOwnAlt } = attributes;
+	const { blob, alt, hasOwnAlt } = attributes;
 	const { logo, metrics, text } = getUpload( blob );
 	if ( ! logo ) {
-		return url ? { blob: undefined } : null;
+		return isEmptyLogo( attributes ) ? null : { blob: undefined };
 	}
 	// What somebody typed meanwhile stays.
 	const isTyped = alt !== text.alt || hasOwnAlt !== text.hasOwnAlt;

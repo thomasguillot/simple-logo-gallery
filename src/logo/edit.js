@@ -30,6 +30,7 @@ import {
 	getItemClass,
 	getItemStyle,
 	getLogoAlt,
+	isEmptyLogo,
 	isMeasured,
 	isNewTab,
 	isMediaOf,
@@ -41,11 +42,12 @@ import { useMeasurement } from './use-measurement';
 
 /**
  * What a logo without an image shows, as an empty Image block does: buttons to
- * choose one. It goes away when somebody leaves it empty.
+ * choose one. It goes away when somebody leaves it empty and without a name.
  *
  * @param {Object}                  props
  * @param {string}                  props.clientId   Client ID of the logo.
  * @param {string}                  props.galleryId  Client ID of the gallery.
+ * @param {boolean}                 props.isKept     Whether it stays without an image.
  * @param {boolean}                 props.isSelected Whether the logo is selected.
  * @param {(items: Object) => void} props.onSelect   Called with an item of the Media Library, or with files.
  * @param {(error: string) => void} props.onError    Called with a message.
@@ -54,6 +56,7 @@ import { useMeasurement } from './use-measurement';
 function LogoPlaceholder( {
 	clientId,
 	galleryId,
+	isKept,
 	isSelected,
 	onSelect,
 	onError,
@@ -76,10 +79,17 @@ function LogoPlaceholder( {
 	useEffect( () => {
 		if ( isSelected ) {
 			wasSelected.current = true;
-		} else if ( wasSelected.current || ! isGalleryInUse ) {
+		} else if ( ! isKept && ( wasSelected.current || ! isGalleryInUse ) ) {
 			changeQuietly( registry, () => removeBlock( clientId, false ) );
 		}
-	}, [ clientId, isGalleryInUse, isSelected, registry, removeBlock ] );
+	}, [
+		clientId,
+		isGalleryInUse,
+		isKept,
+		isSelected,
+		registry,
+		removeBlock,
+	] );
 
 	return (
 		<MediaPlaceholder
@@ -284,6 +294,7 @@ export default function LogoEdit( {
 					<LogoPlaceholder
 						clientId={ clientId }
 						galleryId={ galleryId }
+						isKept={ ! isEmptyLogo( attributes ) }
 						isSelected={ isSelected }
 						onSelect={ onSelectMedia }
 						onError={ onError }

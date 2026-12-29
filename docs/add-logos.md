@@ -29,7 +29,7 @@ Drag files from your computer onto the gallery. A line shows where they go betwe
 2. Choose **Add logo**, the plus at the start of its toolbar. An empty logo shows after it.
 3. Choose **Upload** and pick a file. Or choose **Media Library**, pick a logo and choose **Select**.
 
-An empty logo goes away when you click something else. The plus needs WordPress 7.2. Before that, choose **Add** in the toolbar of the gallery and move the logo.
+An empty logo goes away when you click something else, unless you gave it a name with **Rename**. The plus needs WordPress 7.2. Before that, choose **Add** in the toolbar of the gallery and move the logo.
 
 ## Use the list in the sidebar
 

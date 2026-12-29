@@ -9,19 +9,7 @@ import { RawHTML } from '@wordpress/element';
  * Internal dependencies
  */
 import logoMetadata from './logo/block.json';
-
-/**
- * Whether there is nothing to keep of a logo: no image, or one that still
- * uploads. A name or a connection to other data in `metadata` is kept.
- *
- * @param {Object} block A block in the gallery.
- * @return {boolean} True for an empty logo.
- */
-const isEmpty = ( block ) =>
-	block.name === logoMetadata.name &&
-	! block.attributes.id &&
-	! block.attributes.url &&
-	! block.attributes.metadata;
+import { isEmptyLogo } from './utils';
 
 /**
  * Save the logos as inner blocks. PHP renders the markup, see
@@ -35,6 +23,9 @@ export default function save( { innerBlocks } ) {
 	if ( ! Array.isArray( innerBlocks ) ) {
 		return <InnerBlocks.Content />;
 	}
-	const blocks = innerBlocks.filter( ( block ) => ! isEmpty( block ) );
+	const blocks = innerBlocks.filter(
+		( { name, attributes } ) =>
+			name !== logoMetadata.name || ! isEmptyLogo( attributes )
+	);
 	return <RawHTML>{ serialize( blocks, { isInnerBlocks: true } ) }</RawHTML>;
 }

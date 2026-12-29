@@ -1021,6 +1021,36 @@ test( 'an empty logo in saved content goes away when the post is opened', async 
 	).toBe( true );
 } );
 
+test( 'an empty logo with a name stays, also when its upload fails', async ( {
+	page,
+} ) => {
+	const logo = { ...( await upload( page, wide ) ), w: 3, h: 1 };
+	const metadata = { name: 'Soon' };
+	await openPost(
+		page,
+		block( GALLERY, {}, block( LOGO, logo ) + block( LOGO, { metadata } ) )
+	);
+	const placeholder = page
+		.frameLocator( 'iframe[name="editor-canvas"]' )
+		.locator( '.wp-block-simple-logo-gallery__item.is-empty' );
+	await expect( placeholder ).toBeVisible();
+	await selectNth( page, LOGO, 1 );
+	await selectNth( page, LOGO, 0 );
+	await page.waitForTimeout( 500 );
+	await expect( placeholder ).toBeVisible();
+	expect( await isDirty( page ) ).toBe( false );
+
+	const uploads = await holdUploads( page );
+	await placeholder
+		.locator( 'input[type="file"]' )
+		.setInputFiles( path.join( images, square ) );
+	await uploads.waitFor( 1 );
+	await expect( placeholder ).toHaveCount( 0 );
+	await uploads.refuse( 0 );
+	await expect( placeholder ).toBeVisible();
+	expect( ( await getLogos( page ) )[ 1 ].metadata ).toEqual( metadata );
+} );
+
 test( 'several selected logos cannot be replaced or linked', async ( {
 	page,
 } ) => {

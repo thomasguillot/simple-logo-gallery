@@ -364,6 +364,16 @@ export const UNMEASURED = {
 };
 
 /**
+ * Whether there is nothing to keep of a logo: no image, or one that still
+ * uploads. A name or a connection to other data in `metadata` is kept.
+ *
+ * @param {Object} logo Logo attributes.
+ * @return {boolean} True for an empty logo.
+ */
+export const isEmptyLogo = ( logo ) =>
+	! logo.id && ! logo.url && ! logo.metadata;
+
+/**
  * Whether two sets of attributes stand for the same logo. The file behind an
  * attachment can change, so its URL only counts when an ID is missing.
  *
