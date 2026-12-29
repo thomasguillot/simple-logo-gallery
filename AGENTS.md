@@ -73,6 +73,12 @@ npx @wp-playground/cli@latest server --port=9486 --blueprint=demo/blueprint-loca
 
 The start says "WordPress latest", but the blueprint picks 7.2.
 
+### Before a pull request
+
+Run `npm run lint`, `npm test`, `npm run build` and the [editor tests](#editor-tests) that cover your change. Run the [PHP tests](#php-tests) too when the HTML that visitors get changes. `npm test` runs the JavaScript tests only.
+
+CI runs everything, the editor and PHP tests on WordPress 7.0 and 7.2, and also builds the zip and `site/`.
+
 ## Tests
 
 | File | What belongs there |
@@ -85,6 +91,13 @@ The start says "WordPress latest", but the blueprint picks 7.2.
 
 A fix starts with a test that fails. Run it before you change the code.
 
+```sh
+npm test -- tests/utils.test.js -t 'part of the name of a test'
+composer test -- --filter part_of_the_name_of_a_test
+```
+
+The second one needs what [PHP tests](#php-tests) sets up.
+
 ### Editor tests
 
 ```sh
@@ -92,7 +105,7 @@ npm run build && npm run test:editor -- -g 'part of the name of a test'
 ```
 
 - `WP_VERSION=7.0` before the command picks a version of WordPress.
-- The tests start their own server on port 9417, and stop when something already runs there, so that they never test another checkout. `SLG_TEST_PORT` picks another port.
+- The tests start their own server on port 9417. They stop at once when another WordPress runs on the port, so that they never test another checkout. `SLG_TEST_PORT` picks another port.
 - The helpers are at the top of `editor.e2e.js`, such as `upload()`, `openPost()`, `block()`, `getLogos()` and `save()`. Others stand above the tests that use them.
 - Times are faked in the answers of the server, with `fakeTimes()`: when a file and its item in the Media Library were changed.
 
@@ -141,7 +154,7 @@ These are saved in posts. Add new ones, and never rename or remove an old one:
 - the attributes, also `logos`, which only old galleries have, and `singleRow`, which is still saved and counts only without `layout`
 - the defaults. A gallery is saved without a value that is the default, so another default moves the logos on pages that exist. New galleries can start with something else through the default variation in `src/block.json`
 
-[What is stored](docs/develop/data.md) lists them all. Classes and properties may change. That needs a line in the changelog, so say it in the [commit](#commits).
+[What is stored](docs/develop/data.md) lists them all. Classes and properties may change. A renamed one needs a line in the changelog, so its [commit](#commits) has to be `fix:` or `feat:`, because `refactor:` and `style:` release nothing.
 
 ## What changes together
 

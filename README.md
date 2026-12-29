@@ -50,7 +50,7 @@ npm run lint          # JavaScript, CSS and PHP
 
 `composer test` needs a WordPress test library and an empty database. [AGENTS.md](AGENTS.md#php-tests) has the steps.
 
-`npm run test:editor` runs the built block in the editor of a throwaway WordPress, started with [Playground](https://wordpress.github.io/wordpress-playground/developers/local-development/wp-playground-cli/). It needs Playwright's Chromium (`npx playwright install chromium`). `WP_VERSION=7.0 npm run test:editor` picks a version.
+`npm run test:editor` runs the built block in the editor of a throwaway WordPress; [AGENTS.md](AGENTS.md#editor-tests) says how to use it.
 
 The default and limits of the size, spacing and speed settings are in `src/block.json`, where the editor and the PHP read them. The keys are `min` and `max` because WordPress swaps a value outside `minimum` and `maximum` for the default, and the block uses the nearest limit instead. New galleries start with the spacing of the default variation in the same file. The default of the `gap` attribute is for galleries saved without one, so changing it would move the logos on existing pages. The automatic size on small screens, 80%, is in both `src/utils.js` and `src/style.scss`.
 

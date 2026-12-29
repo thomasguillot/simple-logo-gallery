@@ -23,7 +23,7 @@ Before a larger change, open an issue. It saves you work that may not fit.
 
 [AGENTS.md](../AGENTS.md) has all the rules in one place, for people and for coding agents: which files are written by scripts, what changes together, and how to take a picture.
 
-The [README](../README.md#development) says how to build the plugin, run the checks and find your way around the code.
+The [README](../README.md#development) says how to build the plugin and find your way around the code. [AGENTS.md](../AGENTS.md#before-a-pull-request) says what to run before a pull request.
 
 ## Commit messages
 
