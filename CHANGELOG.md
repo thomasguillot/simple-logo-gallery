@@ -5,6 +5,14 @@
 ### Bug Fixes
 
 * keep the size of a pasted logo whose file nobody replaced ([2d89296](https://github.com/thomasguillot/simple-logo-gallery/commit/2d89296a5f6bfae997092fb9a6eab79320a19cc0))
+* keep a logo without an image when it has a name ([2ac0d55](https://github.com/thomasguillot/simple-logo-gallery/commit/2ac0d558c8f8504707260c43aaabfc9dc653caa5))
+* keep logos that still upload when you add from the library ([2ea0591](https://github.com/thomasguillot/simple-logo-gallery/commit/2ea05910a60cf4ecb9cc19481bfcd4e73a42fb9a))
+* keep a file that is dropped on another block between the logos ([57a1a08](https://github.com/thomasguillot/simple-logo-gallery/commit/57a1a0872303ba4877d1be513707b0988f7c0efa))
+* keep all blocks of a gallery with logos from version 1 ([9387234](https://github.com/thomasguillot/simple-logo-gallery/commit/93872345acde39e1d190c30eb19d4b1d4e30118a))
+* keep hidden logos hidden when they become a Gallery, and back ([055e3d6](https://github.com/thomasguillot/simple-logo-gallery/commit/055e3d6293743b93889f94a26bc51e5477cc5262))
+* show logos whole and in their size in feeds ([2532b72](https://github.com/thomasguillot/simple-logo-gallery/commit/2532b72592ab06fada8c774361bf1cbec4920164))
+* take back logos from the library with one Undo ([9798a37](https://github.com/thomasguillot/simple-logo-gallery/commit/9798a375f9b2b1d1b7150286c5ea1d82142e1151))
+* show the whole logo when its saved crop is broken ([456c8a9](https://github.com/thomasguillot/simple-logo-gallery/commit/456c8a9a797b8b3c54f81ee65e1c873be2600bbb))
 
 ## [1.6.0](https://github.com/thomasguillot/simple-logo-gallery/compare/1.5.1...1.6.0) (2026-12-28)
 

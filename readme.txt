@@ -103,6 +103,14 @@ Yes. Select a logo and choose Link in its toolbar. To open one link in a new tab
 = 1.6.1 =
 
 * Keep the size of a pasted logo whose file nobody replaced
+* Keep logos that still upload, and other blocks between the logos, when you add from the Media Library
+* Take back logos from the Media Library with one Undo
+* Keep hidden logos hidden, and names, when logos become a Gallery and back
+* Keep a logo without an image when it has a name
+* Keep a file that you drop on another block between the logos
+* Keep all blocks of a gallery that still has logos from version 1
+* Show logos whole and in their size in feeds
+* Show the whole logo when its saved crop is broken
 
 = 1.6.0 =
 
