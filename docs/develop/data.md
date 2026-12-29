@@ -31,7 +31,8 @@ Only these comments are saved, so nothing shows without the plugin. The plugin a
 | `linkTarget` | `_blank`, or empty. For all links whose logo has none of its own |
 | `backgroundColor` | Slug of a background color of the theme. WordPress adds this attribute |
 | `style` | WordPress's own settings, such as a custom background color in `color.background` and a duotone in `color.duotone` |
-| `singleRow`, `logos` | Read from galleries saved by older versions |
+| `singleRow` | Still saved as `true` with One row. `layout` decides, and `singleRow` counts only without it |
+| `logos` | Read from galleries saved by older versions |
 
 A number outside its limits is brought to the nearest one.
 
