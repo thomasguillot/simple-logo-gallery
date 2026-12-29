@@ -11,7 +11,7 @@ const path = require( 'path' );
 const { defineConfig } = require( '@playwright/test' );
 
 const root = path.join( __dirname, '..', '..' );
-const port = 9417;
+const port = Number( process.env.SLG_TEST_PORT ) || 9417;
 
 module.exports = defineConfig( {
 	testDir: __dirname,
@@ -41,6 +41,7 @@ module.exports = defineConfig( {
 		cwd: root,
 		url: `http://127.0.0.1:${ port }/readme.html`,
 		timeout: 180_000,
-		reuseExistingServer: ! process.env.CI,
+		// A server that already runs could show another checkout.
+		reuseExistingServer: false,
 	},
 } );
