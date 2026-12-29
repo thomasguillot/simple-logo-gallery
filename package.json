@@ -22,7 +22,7 @@
 		"lint:js": "wp-scripts lint-js src tests bin",
 		"lint:css": "wp-scripts lint-style 'src/**/*.scss'",
 		"lint:php": "composer lint",
-		"format": "wp-scripts format src tests bin",
+		"format": "wp-scripts format src 'tests/**/*.js' bin",
 		"release:archive": "node bin/build-archive.js",
 		"semantic-release": "semantic-release"
 	},
