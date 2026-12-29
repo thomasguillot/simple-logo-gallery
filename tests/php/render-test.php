@@ -729,6 +729,32 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A crop that is next to nothing would make the image endless.
+	 */
+	public function test_ignores_a_crop_of_next_to_nothing() {
+		$logo  = array(
+			'id'  => $this->create_image( '2026/01/a.png' ),
+			'url' => 'https://example.org/wp-content/uploads/2026/01/a.png',
+			'w'   => 2,
+			'h'   => 0.5,
+		);
+		$logos = array(
+			$logo + array( 'crop' => array( 0, 0, 1e-320, 1 ) ),
+			$logo + array( 'crop' => array( 0, 0, 1, 0.00001 ) ),
+		);
+		$image = 'wp-block-simple-logo-gallery__image';
+
+		foreach ( array( '/', '/?feed=rss2' ) as $page ) {
+			$this->go_to( $page );
+			$html = $this->render( $logos );
+			$this->assertSame( array( '96px', '96px' ), $this->attributes_of( $html, $image, 'sizes' ) );
+			$this->assertSame( array( null, null ), $this->attributes_of( $html, $image, 'style' ) );
+		}
+		$this->assertSame( array( '96', '96' ), $this->attributes_of( $html, $image, 'width' ) );
+		$this->assertSame( array( '24', '24' ), $this->attributes_of( $html, $image, 'height' ) );
+	}
+
+	/**
 	 * Attributes come from post content, so none of them can be trusted.
 	 */
 	public function test_escapes_hostile_values() {

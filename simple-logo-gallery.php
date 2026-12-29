@@ -161,7 +161,8 @@ function simple_logo_gallery_get_metrics( array $logo, int $attachment_id ): ?ar
 				}
 				$crop[] = (float) $part;
 			}
-			if ( $crop && ( $crop[2] <= 0 || $crop[3] <= 0 ) ) {
+			// The editor saves four decimals. Less is broken, and gives an endless image.
+			if ( $crop && min( $crop[2], $crop[3] ) < 0.0001 ) {
 				$crop = null;
 			}
 		}

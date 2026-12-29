@@ -112,8 +112,9 @@ export function hasCrop( logo ) {
 		Array.isArray( logo.crop ) &&
 		logo.crop.length === 4 &&
 		logo.crop.every( ( n ) => typeof n === 'number' && n >= 0 && n <= 1 ) &&
-		logo.crop[ 2 ] > 0 &&
-		logo.crop[ 3 ] > 0
+		// PHP has the same limit.
+		logo.crop[ 2 ] >= 0.0001 &&
+		logo.crop[ 3 ] >= 0.0001
 	);
 }
 
