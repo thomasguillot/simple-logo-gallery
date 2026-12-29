@@ -82,6 +82,8 @@ The start says "WordPress latest", but the blueprint picks 7.2.
 - **No JavaScript on the page.** Visitors get HTML and one small stylesheet, on pages with the block only. The marquee and its pause button are CSS. JavaScript is for the editor.
 - **One markup.** The editor, PHP, `site/` and `bin/make-wporg-assets.js` print the same HTML, and no test compares them. Change all of them. The [README](README.md#development) lists the places.
 - **One size.** The editor and PHP size a logo and time a marquee alike. `tests/fixtures/sizing.json` tests both.
+- **Familiar.** The block should feel familiar to people who know the Gallery block of WordPress. It differs only where logos need it. Where WordPress has a wording, the block uses it.
+- **Pause button.** The pause button of the marquee is off by default in new galleries.
 - **Any theme.** Look at a change in Ipsum and in a classic theme, on a phone, from right to left, and at a screen scale of 1 and of 2.
 - **Accessibility.** WCAG 2.2 AA. The logos are a list. A logo without a text and a link is skipped by screen readers. Copies in a marquee are hidden from them and from the keyboard. Nothing moves for people who ask for less motion.
 - **Security.** Escape what PHP prints. Bring a number to its nearest limit. The attributes of a block can hold anything.
@@ -92,7 +94,7 @@ The start says "WordPress latest", but the blueprint picks 7.2.
 These are saved in posts. Add new ones, and never rename or remove an old one:
 
 - the names of both blocks
-- the attributes, also `singleRow` and `logos`, which only old galleries have
+- the attributes, also `logos`, which only old galleries have, and `singleRow`, which is still saved and counts only without `layout`
 - the defaults. A gallery is saved without a value that is the default, so another default moves the logos on pages that exist. New galleries can start with something else through the default variation in `src/block.json`
 
 [What is stored](docs/develop/data.md) lists them all. Classes and properties may change, with a line in the changelog.
