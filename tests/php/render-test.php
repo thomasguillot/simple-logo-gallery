@@ -350,6 +350,31 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A request can ask for the field alone. WordPress reads the ID all the same.
+	 */
+	public function test_tells_about_the_alt_text_without_the_id() {
+		$had   = $this->create_image( '2026/01/a.png' );
+		$never = $this->create_image( '2026/01/b.png' );
+		delete_post_meta( $never, '_wp_attachment_image_alt' );
+		$get = static function ( string $path, array $query = array() ) {
+			$request = new WP_REST_Request( 'GET', "/wp/v2/media$path" );
+			$request->set_query_params( $query + array( '_fields' => 'simple_logo_gallery_has_alt' ) );
+			return rest_do_request( $request )->get_data();
+		};
+
+		$this->assertTrue( $get( "/$had" )['simple_logo_gallery_has_alt'] );
+		$this->assertFalse( $get( "/$never" )['simple_logo_gallery_has_alt'] );
+		$list = $get(
+			'',
+			array(
+				'include' => array( $never, $had ),
+				'orderby' => 'include',
+			)
+		);
+		$this->assertSame( array( false, true ), array_column( $list, 'simple_logo_gallery_has_alt' ) );
+	}
+
+	/**
 	 * Browsers pick a file for the largest size the whole image has, which counts
 	 * the part a crop hides and a gallery that is larger on small screens.
 	 */
@@ -515,6 +540,34 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( 'hidden.png', $html );
 		$this->assertStringEndsWith( '--slg-count:1', $this->gallery_style( $html ) );
 		$this->assertSame( '', $this->render( array( $hidden ) ) );
+	}
+
+	/**
+	 * A logo hidden on one screen size is printed with the class that hides it,
+	 * also in the copies of a marquee.
+	 */
+	public function test_hides_a_logo_on_one_screen_size() {
+		$logo   = array(
+			'url' => 'https://example.org/a.png',
+			'w'   => 9,
+			'h'   => 1,
+		);
+		$hidden = $logo + array( 'metadata' => array( 'blockVisibility' => array( 'viewport' => array( 'mobile' => false ) ) ) );
+		$item   = 'wp-block-simple-logo-gallery__item';
+		$pair   = array( "$item wp-block-hidden-mobile", $item );
+
+		foreach ( array( 'wrap', 'marquee' ) as $layout ) {
+			$html    = $this->render( array( $hidden, $logo ), array( 'layout' => $layout ) );
+			$classes = $this->attributes_of( $html, $item, 'class' );
+			$lists   = count( $this->attributes_of( $html, 'wp-block-simple-logo-gallery__list', 'class' ) );
+
+			$this->assertSame( array_merge( ...array_fill( 0, $lists, $pair ) ), $classes );
+			$this->assertSame( 'marquee' === $layout, $lists > 1 );
+			$this->assertStringContainsString( '--slg-count:2', $this->gallery_style( $html ) );
+		}
+
+		$css = wp_style_engine_get_stylesheet_from_context( 'block-supports' );
+		$this->assertMatchesRegularExpression( '/@media[^{]+\{\s*\.wp-block-hidden-mobile\s*\{\s*display:\s*none\s*!important/', $css );
 	}
 
 	/**

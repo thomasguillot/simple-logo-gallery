@@ -4678,3 +4678,153 @@ test( 'logos can be added, replaced and linked inside a pattern', async ( {
 		toolbar.getByRole( 'button', { name: 'Add', exact: true } )
 	).toBeVisible();
 } );
+
+for ( const [ name, attributes, size, gap ] of [
+	[ '80 percent of the size', {}, 38.4, 25.6 ],
+	[ 'a size of its own', { baseSizeMobile: 30 }, 30, 20 ],
+] ) {
+	test( `a phone shows logos at ${ name }, in rows or in one row`, async ( {
+		page,
+	} ) => {
+		const { url } = await upload( page, square );
+		const logo = block( LOGO, { url, alt: 'Logo', w: 2, h: 0.5 } );
+		const gallery = ( layout, count ) =>
+			block(
+				GALLERY,
+				{ layout, gap: 32, ...attributes },
+				logo.repeat( count )
+			);
+		await openPost(
+			page,
+			gallery( 'wrap', 8 ) + gallery( 'row', 2 ) + gallery( 'row', 8 )
+		);
+		await page.setViewportSize( { width: 390, height: 844 } );
+		await viewPost( page );
+		const [ wrap, short, long ] = await page
+			.locator( '.wp-block-simple-logo-gallery-logo-gallery' )
+			.evaluateAll( ( galleries ) =>
+				galleries.map( ( element ) => {
+					const { left, right } = element.getBoundingClientRect();
+					return {
+						left,
+						right,
+						logos: Array.from(
+							element.querySelectorAll( 'li' ),
+							( item ) => {
+								const box = item.getBoundingClientRect();
+								return {
+									left: box.left,
+									right: box.right,
+									top: Math.round( box.top ),
+									width: box.width,
+								};
+							}
+						),
+					};
+				} )
+			);
+		for ( const { left, right, logos } of [ wrap, short, long ] ) {
+			for ( const box of logos ) {
+				expect( box.left ).toBeGreaterThan( left - 1 );
+				expect( box.right ).toBeLessThan( right + 1 );
+			}
+		}
+		const countTops = ( { logos } ) =>
+			new Set( logos.map( ( { top } ) => top ) ).size;
+		const getGap = ( [ first, second ] ) => second.left - first.right;
+
+		expect( countTops( wrap ) ).toBeGreaterThan( 1 );
+		expect( wrap.logos[ 0 ].width ).toBeCloseTo( 2 * size, 0 );
+		expect( getGap( wrap.logos ) ).toBeCloseTo( gap, 0 );
+
+		expect( countTops( short ) ).toBe( 1 );
+		expect( short.logos[ 0 ].width ).toBeCloseTo( 2 * size, 0 );
+		expect( getGap( short.logos ) ).toBeCloseTo( gap, 0 );
+
+		expect( countTops( long ) ).toBe( 1 );
+		expect( long.logos[ 0 ].width ).toBeLessThan( 2 * size );
+		expect( long.logos[ 0 ].width ).toBeGreaterThan( 8 );
+
+		expect(
+			await page.evaluate( () => document.documentElement.scrollWidth )
+		).toBeLessThanOrEqual( 390 );
+	} );
+}
+
+/**
+ * Give the page the class and some CSS of a theme.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string}                          theme
+ * @param {string}                          content CSS.
+ */
+async function imitateTheme( page, theme, content ) {
+	await page.evaluate(
+		( name ) => document.body.classList.add( name ),
+		`wp-theme-${ theme }`
+	);
+	await page.addStyleTag( { content } );
+}
+
+test( 'the list styles of Kadence stay off a gallery', async ( { page } ) => {
+	const { url } = await upload( page, square );
+	await openPost(
+		page,
+		block(
+			GALLERY,
+			{ gap: 40 },
+			block( LOGO, { url, alt: 'Logo', w: 2, h: 1 } )
+		)
+	);
+	await viewPost( page );
+	const list = page.locator( '.wp-block-simple-logo-gallery__list' );
+	const css =
+		'.single-content ul{margin:0 0 32px;padding-left:2em;font-size:17px}';
+	await list.evaluate( ( element ) =>
+		element.parentElement.parentElement.classList.add( 'single-content' )
+	);
+	await page.addStyleTag( { content: css } );
+	await expect( list ).toHaveCSS( 'margin', '0px 0px 32px' );
+	await imitateTheme( page, 'kadence', css );
+	await expect( list ).toHaveCSS( 'margin', '-20px' );
+	await expect( list ).toHaveCSS( 'padding-left', '0px' );
+} );
+
+test( 'the focus outline of Twenty Twenty-One goes around a cropped logo', async ( {
+	page,
+} ) => {
+	const { url } = await upload( page, square );
+	const logo = { url, alt: 'Logo', w: 2, h: 1, href: 'https://a.example/' };
+	await openPost(
+		page,
+		block(
+			GALLERY,
+			{},
+			block( LOGO, { ...logo, crop: [ 0.1, 0.1, 0.8, 0.8 ] } ) +
+				block( LOGO, logo )
+		)
+	);
+	await viewPost( page );
+	await imitateTheme(
+		page,
+		'twentytwentyone',
+		'body a:focus{outline:2px solid transparent}body a:focus img{outline:2px dotted currentcolor}'
+	);
+	const read = async ( index ) => {
+		const link = page
+			.locator( '.wp-block-simple-logo-gallery__link' )
+			.nth( index );
+		await link.focus();
+		return link.evaluate( ( element ) =>
+			[ element, element.querySelector( 'img' ) ].map( ( target ) => {
+				const { outlineStyle, outlineColor } =
+					window.getComputedStyle( target );
+				return outlineColor === 'rgba(0, 0, 0, 0)'
+					? 'none'
+					: outlineStyle;
+			} )
+		);
+	};
+	expect( await read( 0 ) ).toEqual( [ 'dotted', 'none' ] );
+	expect( await read( 1 ) ).toEqual( [ 'none', 'dotted' ] );
+} );
