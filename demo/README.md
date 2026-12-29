@@ -56,7 +56,7 @@ The header menu links to every page except Home. The site title goes there.
 - `content/pages/` and `content/posts/` hold the block markup, one file each. Titles, dates and the list of files are in `seed.php`.
 - `logos/` holds the SVGs, drawn by `bin/make-demo-logos.js`. The seed copies them to `wp-content/uploads/simple-logo-gallery-demo/`, since WordPress does not accept SVG uploads.
 - `media/avatars/` holds the two authors' photos, one file for each login.
-- Each logo block stores its own `w`, `h`, `crop` and `dy`. If the artwork or the way the editor measures logos changes, update these values in the content files. They are in `site/src/data/logos.json` after a run of `bin/make-demo-logos.js`, and the editor corrects them when you select a gallery.
+- Each logo block stores its own `w`, `h`, `crop` and `dy`. If the artwork or the way the editor measures logos changes, update these values in the content files. They are in `site/src/data/logos.json` after a run of `bin/make-demo-logos.js`. Copy them by hand. The editor does not correct them, because the logos are SVG files without an item in the Media Library.
 
 ## Credits
 
