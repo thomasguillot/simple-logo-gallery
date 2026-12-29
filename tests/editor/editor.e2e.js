@@ -2916,6 +2916,75 @@ test( 'transforms keep the duotone of a gallery and of a logo', async ( {
 	] );
 } );
 
+test( 'transforms keep names, what is hidden and other blocks', async ( {
+	page,
+} ) => {
+	const { id, url } = await upload( page, square );
+	await openPost( page, '' );
+	const hidden = { blockVisibility: false };
+	const onPhones = {
+		blockVisibility: { viewport: { mobile: false } },
+		name: 'Quillby',
+	};
+	const results = await page.evaluate(
+		( [ image, all, some, gallery ] ) => {
+			const { createBlock, switchToBlockType } = window.wp.blocks;
+			const read = ( blocks ) =>
+				blocks.map( ( { name, attributes, innerBlocks } ) => [
+					name,
+					attributes.metadata,
+					...innerBlocks.map( ( inner ) => [
+						!! inner.attributes.url,
+						inner.attributes.metadata,
+					] ),
+				] );
+			const logos = switchToBlockType(
+				createBlock( 'core/gallery', { metadata: some }, [
+					createBlock( 'core/image', { ...image, metadata: all } ),
+					createBlock( 'core/paragraph', { content: 'Between' } ),
+					createBlock( 'core/image', {
+						...image,
+						metadata: { ...some, bindings: {} },
+					} ),
+					createBlock( 'core/image', image ),
+					createBlock( 'core/image', { metadata: { name: 'Soon' } } ),
+					createBlock( 'core/image', {} ),
+				] ),
+				gallery
+			);
+			const text = createBlock( 'core/paragraph', {
+				content: 'Between',
+			} );
+			return [
+				read( logos ),
+				read(
+					switchToBlockType(
+						{
+							...logos[ 0 ],
+							innerBlocks: [ text, ...logos[ 0 ].innerBlocks ],
+						},
+						'core/gallery'
+					)
+				),
+			];
+		},
+		[ { id, url }, hidden, onPhones, GALLERY ]
+	);
+	expect( results ).toEqual(
+		[ GALLERY, 'core/gallery' ].map( ( name ) => [
+			[
+				name,
+				onPhones,
+				[ true, hidden ],
+				[ true, onPhones ],
+				[ true, undefined ],
+				[ false, { name: 'Soon' } ],
+			],
+			[ 'core/paragraph', undefined ],
+		] )
+	);
+} );
+
 test( 'the arrows in the toolbar end at the first and the last logo', async ( {
 	page,
 } ) => {
@@ -4425,6 +4494,34 @@ test( 'a logo that uploads can go to a Gallery and come from an image', async ( 
 	await uploads.finish( 1 );
 	await waitForSizes( page );
 	expect( ( await getLogos( page ) )[ 0 ].id ).toBeGreaterThan( 0 );
+} );
+
+test( 'a file that replaces a logo is not lost when the logos become a Gallery', async ( {
+	page,
+} ) => {
+	const logo = { ...( await upload( page, wide ) ), w: 3, h: 1 };
+	await openPost( page, block( GALLERY, {}, block( LOGO, logo ) ) );
+	const uploads = await holdUploads( page );
+	await selectFirst( page, LOGO );
+	await uploadFrom( page, 'Replace', [ square ] );
+	await uploads.waitFor( 1 );
+	await page.evaluate( () => {
+		const { getBlocks } = window.wp.data.select( 'core/block-editor' );
+		const [ gallery ] = getBlocks();
+		window.wp.data
+			.dispatch( 'core/block-editor' )
+			.replaceBlocks(
+				gallery.clientId,
+				window.wp.blocks.switchToBlockType( gallery, 'core/gallery' )
+			);
+	} );
+	await uploads.waitFor( 2 );
+	await uploads.finish( 0 );
+	await uploads.finish( 1 );
+	await expect
+		.poll( () => getEditedContent( page ) )
+		.toMatch( /wp:image .*icon-128x128/s );
+	expect( await getEditedContent( page ) ).not.toMatch( /blob:|banner/ );
 } );
 
 test( 'an uploaded replacement only goes into the logo it was chosen for', async ( {

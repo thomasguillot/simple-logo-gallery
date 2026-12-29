@@ -60,6 +60,21 @@ function getDuotoneAttributes( image ) {
 }
 
 /**
+ * Get the part of the metadata that means the same in every block: where it is
+ * hidden, its name and its notes. WordPress keeps the same when it can match the
+ * blocks on both sides, which it cannot do for the images in a gallery.
+ *
+ * @param {Object} attributes Attributes of a block.
+ * @return {Object} Attributes for the block it becomes.
+ */
+function getMetadataAttributes( attributes ) {
+	const kept = Object.entries( attributes.metadata ?? {} ).filter(
+		( [ key ] ) => [ 'blockVisibility', 'name', 'noteId' ].includes( key )
+	);
+	return kept.length ? { metadata: Object.fromEntries( kept ) } : {};
+}
+
+/**
  * Turn images into a logo gallery. Their links, alt texts and duotones stay.
  *
  * @param {Object[]} images     Attributes of Image blocks.
@@ -82,10 +97,13 @@ function createLogoGallery( images, align, attributes = {} ) {
 			...attributes,
 		},
 		images
-			.filter(
-				( { url, blob } ) => blob || ( url && ! isBlobURL( url ) )
-			)
-			.map( ( { id, url, blob, alt, href, linkTarget, style } ) =>
+			.map( ( { url, ...image } ) => ( {
+				...image,
+				...( ! isBlobURL( url ) && { url } ),
+				kept: getMetadataAttributes( image ),
+			} ) )
+			.filter( ( { url, blob, kept } ) => blob || url || kept.metadata )
+			.map( ( { id, url, blob, alt, href, linkTarget, style, kept } ) =>
 				createBlock( logoMetadata.name, {
 					...( id && { id } ),
 					...( url && { url } ),
@@ -97,10 +115,26 @@ function createLogoGallery( images, align, attributes = {} ) {
 						linkTarget === '_blank' &&
 						! isAllNewTab && { linkTarget } ),
 					...getDuotoneAttributes( { style } ),
+					...kept,
 				} )
 			)
 	);
 }
+
+/**
+ * Tell the images of a gallery from other blocks that somebody put between
+ * them. A gallery of the other kind has no place for those, so they follow it.
+ *
+ * @param {Object[]} blocks Blocks in a gallery.
+ * @param {string}   name   Name of the block for an image.
+ * @return {Object[][]} Attributes of the images, and the other blocks.
+ */
+const split = ( blocks, name ) => [
+	blocks
+		.filter( ( block ) => block.name === name )
+		.map( ( { attributes } ) => attributes ),
+	blocks.filter( ( block ) => block.name !== name ),
+];
 
 export default {
 	from: [
@@ -109,12 +143,16 @@ export default {
 			blocks: [ 'core/gallery' ],
 			// A gallery that WordPress fills on its own has no images to move.
 			isMatch: ( { dynamicContent } ) => ! dynamicContent,
-			transform: ( gallery, images ) =>
-				createLogoGallery(
-					images.map( ( { attributes } ) => attributes ),
-					gallery.align,
-					getColorAttributes( gallery )
-				),
+			transform: ( gallery, blocks ) => {
+				const [ images, others ] = split( blocks, 'core/image' );
+				return [
+					createLogoGallery( images, gallery.align, {
+						...getColorAttributes( gallery ),
+						...getMetadataAttributes( gallery ),
+					} ),
+					...others,
+				];
+			},
 		},
 		{
 			type: 'block',
@@ -135,37 +173,51 @@ export default {
 		{
 			type: 'block',
 			blocks: [ 'core/gallery' ],
-			transform: ( gallery, logos ) =>
-				createBlock(
-					'core/gallery',
-					{ align: gallery.align, ...getColorAttributes( gallery ) },
-					logos
-						.map( ( { attributes } ) => ( {
-							...attributes,
-							...getUpload( attributes.blob )?.logo,
-						} ) )
-						.filter( ( { url, blob } ) => url || blob )
-						.map( ( logo ) =>
-							createBlock( 'core/image', {
-								id: logo.id,
-								url: logo.url,
-								...( ! logo.url && { blob: logo.blob } ),
-								alt: getLogoAlt(
-									logo,
-									getMediaItem( logo.id )
-								),
-								...getDuotoneAttributes( logo ),
-								...( logo.href && {
-									href: logo.href,
-									linkDestination: 'custom',
-									...( isNewTab( logo, gallery ) && {
-										linkTarget: '_blank',
-										rel: 'noopener',
-									} ),
+			transform: ( gallery, blocks ) => {
+				const [ logos, others ] = split( blocks, logoMetadata.name );
+				const images = logos
+					.map( ( logo ) => {
+						const uploaded = getUpload( logo.blob )?.logo;
+						return {
+							...logo,
+							...( uploaded && { ...uploaded, blob: undefined } ),
+							kept: getMetadataAttributes( logo ),
+						};
+					} )
+					.filter(
+						( { url, blob, kept } ) => url || blob || kept.metadata
+					)
+					.map( ( logo ) =>
+						createBlock( 'core/image', {
+							...logo.kept,
+							id: logo.id,
+							url: logo.url,
+							...( logo.blob && { blob: logo.blob } ),
+							alt: getLogoAlt( logo, getMediaItem( logo.id ) ),
+							...getDuotoneAttributes( logo ),
+							...( logo.href && {
+								href: logo.href,
+								linkDestination: 'custom',
+								...( isNewTab( logo, gallery ) && {
+									linkTarget: '_blank',
+									rel: 'noopener',
 								} ),
-							} )
-						)
-				),
+							} ),
+						} )
+					);
+				return [
+					createBlock(
+						'core/gallery',
+						{
+							align: gallery.align,
+							...getColorAttributes( gallery ),
+							...getMetadataAttributes( gallery ),
+						},
+						images
+					),
+					...others,
+				];
+			},
 		},
 	],
 };
