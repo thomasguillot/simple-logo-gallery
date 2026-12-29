@@ -27,7 +27,7 @@ It installs the plugin from the latest GitHub release and takes the demo content
 Needs Node 22.22 or later and Composer.
 
 ```bash
-npm install
+npm ci
 composer install
 npm start             # build and watch
 npm run build         # production build into build/
@@ -48,7 +48,7 @@ npm run lint          # JavaScript, CSS and PHP
 | `site/` | The one-page demo site (Astro). Not shipped with the plugin. |
 | `demo/` | Demo content for a WordPress site. Not shipped with the plugin. |
 
-`composer test` needs a WordPress test library. Set `WP_TESTS_DIR` to a `tests/phpunit` folder of [wordpress-develop](https://github.com/WordPress/wordpress-develop) with a `wp-tests-config.php`; the `phpunit` job in `.github/workflows/ci.yml` shows the steps. Build the block first.
+`composer test` needs a WordPress test library and an empty database. [AGENTS.md](AGENTS.md#php-tests) has the steps.
 
 `npm run test:editor` runs the built block in the editor of a throwaway WordPress, started with [Playground](https://wordpress.github.io/wordpress-playground/developers/local-development/wp-playground-cli/). It needs Playwright's Chromium (`npx playwright install chromium`). `WP_VERSION=7.0 npm run test:editor` picks a version.
 
@@ -60,7 +60,7 @@ The default and limits of the size, spacing and speed settings are in `src/block
 
 Work lands on `main`. Merging `main` into `release` runs the CI checks and, when they pass, publishes a version:
 
-1. [semantic-release](https://semantic-release.gitbook.io/) picks the version from the commit messages since the last tag: `fix:` is a patch, `feat:` a minor, and `feat!:` or a `BREAKING CHANGE:` footer a major. Commits scoped `site` or `demo` do not ship with the plugin, so they release nothing and stay out of the `readme.txt` changelog. Commits follow [Conventional Commits](https://www.conventionalcommits.org/).
+1. [semantic-release](https://semantic-release.gitbook.io/) picks the version from the commit messages since the last tag: `fix:` is a patch, `feat:` a minor, and `feat!:` a major. Commits scoped `site` or `demo` do not ship with the plugin, so they release nothing and stay out of the `readme.txt` changelog. Commits follow [Conventional Commits](https://www.conventionalcommits.org/).
 2. It writes the version into the plugin file, both `block.json` files, `package.json` and `readme.txt`, updates both changelogs (an entry for that version already in `readme.txt` is kept, so write one first when the commits say too much), tags the commit and attaches the plugin zip to a GitHub release.
 3. The release is deployed to WordPress.org and merged back into `main`.
 
@@ -89,7 +89,7 @@ For the first submission, build the zip with `npm run build && npm run release:a
 
 ```bash
 cd site
-npm install
+npm ci
 npm run dev     # local preview
 npm run build   # writes site/dist/
 ```

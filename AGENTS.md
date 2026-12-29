@@ -40,6 +40,7 @@ Simple Logo Gallery is a WordPress plugin with one block: a row of logos that al
 | `build/`, not in Git | `npm run build` |
 | `demo/logos/`, `site/public/logos/`, `site/src/data/logos.json` | `node bin/make-demo-logos.js` |
 | Icon, banners and `screenshot-1.png` in `.wordpress-org/` | `node bin/make-wporg-assets.js` |
+| `CHANGELOG.md`, and the changelog in `readme.txt` | The [release](README.md#releasing). A pull request leaves them alone |
 
 The zip holds only what `FILES` in `bin/build-archive.js` lists. A new file that the plugin needs goes into that list.
 
@@ -53,20 +54,16 @@ npx playwright install chromium
 npm run build
 ```
 
+The build ends with two warnings about `src/style.scss`, from `postcss-calc`. It cannot read those two values and leaves them as they are, so they are expected.
+
 | Command | What it does |
 | --- | --- |
 | `npm start` | Builds again whenever you save a file |
 | `npm test` | The JavaScript tests |
-| `npm run test:editor` | The block in a real editor. Needs no database, builds nothing, takes three minutes, and uses port 9417. `WP_VERSION=7.0 npm run test:editor` picks a version |
+| `npm run test:editor` | The block in a real editor. Needs no database. It builds nothing, so build first. About 12 minutes for each WordPress version. See [Tests](#tests) |
 | `npm run lint` | JavaScript, styles and PHP. `lint:js`, `lint:css` and `lint:php` run one. Warnings are errors in PHP, and not in JavaScript |
 | `npm run format` | Corrects the layout of JavaScript. `composer lint:fix` does the same for PHP, and ends with an error when it has corrected something |
 | `npm run release:archive` | `release/simple-logo-gallery.zip`. Build first |
-
-The PHP tests need the WordPress test library and an empty database. The job `phpunit` in [ci.yml](.github/workflows/ci.yml) has every step:
-
-```sh
-WP_TESTS_DIR=/path/to/wordpress-develop/tests/phpunit composer test    # tests what is in build/
-```
 
 A site to look at, with the demo content and your checkout. It needs Node only:
 
@@ -76,6 +73,53 @@ npx @wp-playground/cli@latest server --port=9486 --blueprint=demo/blueprint-loca
 
 The start says "WordPress latest", but the blueprint picks 7.2.
 
+## Tests
+
+| File | What belongs there |
+| --- | --- |
+| `tests/utils.test.js` | Functions of `src/` that need no editor, also against `tests/fixtures/sizing.json` |
+| `tests/use-measurement.test.js` | How a new logo is measured |
+| `tests/set-version.test.js` | The script that writes the version at a release |
+| `tests/php/render-test.php` | The HTML that visitors get |
+| `tests/editor/editor.e2e.js` | What needs a real editor or page: blocks, saving, layout in a browser |
+
+A fix starts with a test that fails. Run it before you change the code.
+
+### Editor tests
+
+```sh
+npm run build && npm run test:editor -- -g 'part of the name of a test'
+```
+
+- `WP_VERSION=7.0` before the command picks a version of WordPress.
+- The tests start their own server on port 9417, and stop when something already runs there, so that they never test another checkout. `SLG_TEST_PORT` picks another port.
+- The helpers are at the top of `editor.e2e.js`, such as `upload()`, `openPost()`, `block()`, `getLogos()` and `save()`. Others stand above the tests that use them.
+- Times are faked in the answers of the server, with `fakeTimes()`: when a file and its item in the Media Library were changed.
+
+Playground sends no `Last-Modified` header, so there the editor never [notices by its time](docs/develop/data.md) that a file was replaced after the post was saved. Test that with faked times, or on a server such as Apache, with a post saved more than an hour before you replace the file.
+
+### PHP tests
+
+They need Docker, PHP with `mysqli` and the built block. This runs them as CI does, with a database that lives in memory. Set `wp` to the version of WordPress, and `port` to a free one.
+
+```sh
+wp=7.2 port=3307 dir=$(mktemp -d)
+docker run --rm -d --name slg-test-db --tmpfs /var/lib/mysql -e MARIADB_ROOT_PASSWORD=root -e MARIADB_DATABASE=wordpress_tests -p "127.0.0.1:${port}:3306" mariadb:11.8
+curl -fsSL "https://wordpress.org/wordpress-${wp}.tar.gz" | tar -xz -C "$dir"
+git clone --quiet --depth 1 --branch "${wp}.0" --filter=blob:none --sparse https://github.com/WordPress/wordpress-develop.git "$dir/develop"
+git -C "$dir/develop" sparse-checkout set tests/phpunit/includes tests/phpunit/data
+sed -e "s|dirname( __FILE__ ) . '/src/'|'$dir/wordpress/'|" -e 's/youremptytestdbnamehere/wordpress_tests/' -e 's/yourusernamehere/root/' -e 's/yourpasswordhere/root/' -e "s/localhost/127.0.0.1:${port}/" "$dir/develop/wp-tests-config-sample.php" > "$dir/develop/wp-tests-config.php"
+until docker exec slg-test-db healthcheck.sh --connect --innodb_initialized; do sleep 1; done
+WP_TESTS_DIR="$dir/develop/tests/phpunit" composer test
+```
+
+The last line can be run again after a change and `npm run build`. When you are done, remove the database and the files:
+
+```sh
+docker rm -f -v slg-test-db
+rm -rf "$dir"
+```
+
 ## Rules for a change
 
 - **Versions.** WordPress 7.0 and PHP 8.3 are the lowest. CI tests 7.0 and 7.2. The demo needs 7.2, because its theme does.
@@ -84,7 +128,7 @@ The start says "WordPress latest", but the blueprint picks 7.2.
 - **One size.** The editor and PHP size a logo and time a marquee alike. `tests/fixtures/sizing.json` tests both.
 - **Familiar.** The block should feel familiar to people who know the Gallery block of WordPress. It differs only where logos need it. Where WordPress has a wording, the block uses it.
 - **Pause button.** The pause button of the marquee is off by default in new galleries.
-- **Any theme.** Look at a change in Ipsum and in a classic theme, on a phone, from right to left, and at a screen scale of 1 and of 2.
+- **Any theme.** Look at a change that people can see in Ipsum and in a classic theme, on a phone, from right to left, and at a screen scale of 1 and of 2.
 - **Accessibility.** WCAG 2.2 AA. The logos are a list. A logo without a text and a link is skipped by screen readers. Copies in a marquee are hidden from them and from the keyboard. Nothing moves for people who ask for less motion.
 - **Security.** Escape what PHP prints. Bring a number to its nearest limit. The attributes of a block can hold anything.
 - **Text.** Every text can be translated, with the text domain `simple-logo-gallery`.
@@ -97,7 +141,7 @@ These are saved in posts. Add new ones, and never rename or remove an old one:
 - the attributes, also `logos`, which only old galleries have, and `singleRow`, which is still saved and counts only without `layout`
 - the defaults. A gallery is saved without a value that is the default, so another default moves the logos on pages that exist. New galleries can start with something else through the default variation in `src/block.json`
 
-[What is stored](docs/develop/data.md) lists them all. Classes and properties may change, with a line in the changelog.
+[What is stored](docs/develop/data.md) lists them all. Classes and properties may change. That needs a line in the changelog, so say it in the [commit](#commits).
 
 ## What changes together
 
@@ -271,14 +315,15 @@ These pictures belong to this repository. Commit them here.
 | --- | --- |
 | `fix:`, `perf:` | A patch |
 | `feat:` | A minor version |
-| `feat!:`, or `BREAKING CHANGE:` in the footer | A major version |
+| `feat!:` | A major version |
 | `docs:`, `test:`, `refactor:`, `style:`, `build:`, `ci:`, `chore:` | Nothing |
 | Any type with the scope `demo` or `site` | Nothing |
 
+- A commit has a subject line only, without a body or a footer.
 - The subject has at most 72 characters, starts with a small letter and has no period at the end.
 - The subject of a `fix` or `feat` is a line in the public changelog. Write it for the people who use the plugin: what they notice, not what you did.
 - One change in one commit, with its tests and docs.
-- Open the pull request against `main`. Say what changes for people, and list what you did not test. The branch can have any name.
+- Open the pull request against `main` and fill in [the template](.github/PULL_REQUEST_TEMPLATE.md). A tool that sends its own text skips the template, so keep its headings there. The branch can have any name.
 - When people can see the change, attach a picture from before and one from after to the pull request. The one from before is in `images/` on the website, or comes from the same script with `main` as the branch.
 
 [Releasing](README.md#releasing) is for the maintainers.
@@ -286,7 +331,6 @@ These pictures belong to this repository. Commit them here.
 ## Do not
 
 - Raise a version, or write one into a file. The release does it.
-- Edit `CHANGELOG.md`, or the changelog in `readme.txt`. The release writes both.
 - Push to `release` or `alpha`, or create a tag. Each publishes a version.
 - Edit a generated file by hand.
 - Commit `build/`.
