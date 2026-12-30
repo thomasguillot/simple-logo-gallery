@@ -54,7 +54,7 @@ A number outside its limits is brought to the nearest one.
 
 ## Measuring
 
-The editor measures a logo with [logo-soup](https://github.com/sanity-labs/logo-soup) when it has no size. An image with a solid background gets no `crop` and no `dy`. If the browser may not read the pixels of an image, only its width and height are used.
+The editor measures a logo with [logo-soup](https://github.com/sanity-labs/logo-soup) when it has no size. Saving waits for that, for at most five seconds. An image with a solid background gets no `crop` and no `dy`. If the browser may not read the pixels of an image, only its width and height are used.
 
 When a gallery or one of its logos is selected, the editor asks for the files that the Media Library has now, in the background. It does so the first time, and again after a media window was closed or the browser window was left. It downloads a file only when it has changed. Opening a post changes nothing.
 

@@ -20,10 +20,18 @@ const updateBlockAttributes = vi.hoisted( () => vi.fn() );
 const getEntityRecord = vi.hoisted( () => vi.fn() );
 
 vi.mock( '@wordpress/block-editor', () => ( { store: {} } ) );
-vi.mock( '@wordpress/data', () => ( {
-	resolveSelect: () => ( { getEntityRecord } ),
-	useDispatch: () => ( { updateBlockAttributes } ),
-} ) );
+vi.mock( '@wordpress/data', () => {
+	const registry = {
+		select: () => ( { getSettings: () => ( {} ) } ),
+		dispatch: () => undefined,
+	};
+	return {
+		resolveSelect: () => ( { getEntityRecord } ),
+		useDispatch: () => ( { updateBlockAttributes } ),
+		useRegistry: () => registry,
+	};
+} );
+vi.mock( '../src/uploads', () => ( { MEASURING_TIME: 5000 } ) );
 vi.mock( '../src/use-automatic-change', () => {
 	const changeAutomatically = ( change ) => change();
 	return { useAutomaticChange: () => changeAutomatically };

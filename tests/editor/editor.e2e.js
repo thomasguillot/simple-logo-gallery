@@ -1555,6 +1555,45 @@ test( 'a slow library changes no order and takes no logo away', async ( {
 	}
 } );
 
+test( 'Save waits until a new logo has its size', async ( { page } ) => {
+	const old = { ...( await upload( page, wide ) ), w: 3, h: 1 };
+	const icon = await upload( page, square );
+	await openPost( page, block( GALLERY, {}, block( LOGO, old ) ) );
+	await page.evaluate( () => {
+		// The pixels of a file arrive late on a slow connection.
+		const { get, set } = Object.getOwnPropertyDescriptor(
+			window.HTMLImageElement.prototype,
+			'src'
+		);
+		window.held = [];
+		Object.defineProperty( window.HTMLImageElement.prototype, 'src', {
+			get,
+			set( value ) {
+				const load = () => set.call( this, value );
+				return window.held && ! this.isConnected
+					? window.held.push( load )
+					: load();
+			},
+		} );
+	} );
+	const isLocked = () =>
+		page.evaluate( () =>
+			window.wp.data.select( 'core/editor' ).isPostSavingLocked()
+		);
+	await selectFirst( page, GALLERY );
+	await addFromLibrary( page, [ icon.id ] );
+	await expect.poll( isLocked ).toBe( true );
+	await page.evaluate( () => {
+		const { held } = window;
+		window.held = null;
+		held.forEach( ( load ) => load() );
+	} );
+	const content = await save( page );
+	expect( content.match( /"w":/g ) ).toHaveLength( 2 );
+	await page.waitForTimeout( 1000 );
+	expect( await isDirty( page ) ).toBe( false );
+} );
+
 test( 'a file dropped on another block between the logos goes next to it', async ( {
 	page,
 } ) => {

@@ -15,8 +15,8 @@ import { measureLogos } from './measure';
 import { changeQuietly } from './use-automatic-change';
 import { UNMEASURED, isEmptyLogo, logoFromMedia } from './utils';
 
-/** How long the size of an uploaded logo may take, in milliseconds. */
-const MEASURING_TIME = 5000;
+/** How long saving waits for the size of a new logo, in milliseconds. */
+export const MEASURING_TIME = 5000;
 
 /**
  * Uploads by the temporary address of their file. They stay for as long as the
