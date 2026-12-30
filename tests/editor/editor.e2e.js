@@ -1424,6 +1424,137 @@ test( 'a logo whose upload ends while the library is open stays', async ( {
 	await expect.poll( getIds ).toEqual( [ first.id, uploaded, added.id ] );
 } );
 
+/**
+ * Keep the window of the Media Library waiting for the logos that a gallery
+ * already has, as a slow connection does.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @return {Promise<() => Promise<void>>} Lets them arrive.
+ */
+async function holdListedLogos( page ) {
+	const held = [];
+	let isOpen = false;
+	await page.route( '**/admin-ajax.php', ( route ) =>
+		! isOpen && /post__in/.test( route.request().postData() ?? '' )
+			? held.push( route )
+			: route.fallback()
+	);
+	return async () => {
+		expect( held.length ).toBeGreaterThan( 0 );
+		isOpen = true;
+		await Promise.all( held.map( ( route ) => route.continue() ) );
+	};
+}
+
+test( 'a slow library changes no order and takes no logo away', async ( {
+	page,
+} ) => {
+	const size = { w: 3, h: 1 };
+	const files = [];
+	for ( const file of [ wide, square, square, wide ] ) {
+		files.push( await upload( page, file ) );
+	}
+	const [ one, two, three, four ] = files.map( ( { id } ) => id );
+	const getIds = async () =>
+		( await getLogos( page ) ).map( ( { id } ) => id );
+	const dialog = page.getByRole( 'dialog' );
+	const press = ( name ) => dialog.getByRole( 'button', { name } ).click();
+	const getListed = () =>
+		dialog
+			.locator( '.attachments-browser:visible .attachments > li' )
+			.evaluateAll( ( items ) =>
+				items.map( ( { dataset } ) => Number( dataset.id ) )
+			);
+	const getItem = ( id ) =>
+		dialog.locator( `.attachments > li[data-id="${ id }"]:visible` );
+	const dragToFront = async ( id ) => {
+		const from = await getItem( id ).boundingBox();
+		const [ first ] = await getListed();
+		const to = await getItem( first ).boundingBox();
+		await page.mouse.move( from.x + 50, from.y + 50 );
+		await page.mouse.down();
+		await page.mouse.move( to.x + 30, to.y + 40, { steps: 10 } );
+		await page.mouse.up();
+	};
+	// Once new ones are added, the window of WordPress 7.0 never shows those
+	// that arrive later.
+	const arriving = process.env.WP_VERSION === '7.0' ? [] : [ one, two ];
+	const cases = [
+		// Somebody is done before the window has the logos of the gallery.
+		{ finish: async () => {}, order: [ one, two, three, four ] },
+		// They arrive after the new ones.
+		{
+			finish: async ( release ) => {
+				await release();
+				await expect
+					.poll( getListed )
+					.toEqual( [ ...arriving, three, four ] );
+			},
+			order: [ one, two, three, four ],
+		},
+		// Somebody gave the new ones another order before that.
+		{
+			finish: async ( release ) => {
+				await dragToFront( four );
+				await expect.poll( getListed ).toEqual( [ four, three ] );
+				await release();
+				await expect
+					.poll( getListed )
+					.toEqual( [ ...arriving, four, three ] );
+			},
+			order: [ one, two, four, three ],
+		},
+		// Somebody moves one and takes one out after that.
+		{
+			finish: async ( release ) => {
+				await release();
+				await expect.poll( getListed ).toHaveLength( 4 );
+				await dragToFront( four );
+				await getItem( one ).hover();
+				await getItem( one )
+					.getByRole( 'button', { name: 'Remove' } )
+					.click();
+			},
+			order: [ four, two, three ],
+			isOnlyWhereTheyArrive: true,
+		},
+	].filter(
+		( { isOnlyWhereTheyArrive } ) =>
+			! isOnlyWhereTheyArrive || arriving.length
+	);
+	for ( const { finish, order } of cases ) {
+		await page.goto( '/wp-admin/post-new.php' );
+		await page.waitForFunction( () => window.wp?.apiFetch );
+		await openPost(
+			page,
+			block(
+				GALLERY,
+				{},
+				files
+					.slice( 0, 2 )
+					.map( ( logo ) => block( LOGO, { ...logo, ...size } ) )
+					.join( '' )
+			)
+		);
+		const release = await holdListedLogos( page );
+		await selectFirst( page, GALLERY );
+		await openLibrary( page, 'Add' );
+		await dialog.getByRole( 'tab', { name: 'Media Library' } ).click();
+		for ( const id of [ three, four ] ) {
+			await dialog
+				.locator( `[data-id="${ id }"]` )
+				.click( { modifiers: [ 'ControlOrMeta' ] } );
+		}
+		await press( 'Add to gallery' );
+		await finish( release );
+		await press( 'Update gallery' );
+		await expect.poll( getIds ).toEqual( order );
+		await page.unrouteAll( { behavior: 'ignoreErrors' } );
+		await page.waitForTimeout( 500 );
+		expect( await getIds() ).toEqual( order );
+	}
+} );
+
 test( 'a file dropped on another block between the logos goes next to it', async ( {
 	page,
 } ) => {

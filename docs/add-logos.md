@@ -8,7 +8,7 @@ This page is for editors.
 
 1. Click the gallery. Its toolbar appears.
 2. Choose **Add**. For files on your computer, choose **Upload** and pick them. For logos that are already on your site, choose **Open Media Library**.
-3. In the Media Library, pick logos and choose **Add to gallery**. You see all the logos of the gallery, with the new ones at the end.
+3. In the Media Library, pick logos and choose **Add to gallery**. You see all the logos of the gallery, with the new ones at the end. On a slow connection, logos that the gallery has can be missing here. They stay in the gallery, in their places.
 4. Choose **Update gallery**. The logos show on the page.
 
 <!-- site: Shot name="add-logos-1" alt="The menu of the Add button in the toolbar of a gallery, with Open Media Library and Upload." -->

@@ -51,10 +51,10 @@ import {
 import { MediaContext, getMediaListQuery, loadMedia } from './media';
 import { useAutomaticChange } from './use-automatic-change';
 import { useCurrentSizes } from './use-current-sizes';
+import { useLibraryWindow } from './use-library-window';
 import { useLogoDrop } from './use-logo-drop';
 import { getShownLogo, useUploadVersion } from './uploads';
 import { useUploads } from './use-uploads';
-import { useWhenLibraryOpened } from './use-when-library-opened';
 import {
 	GAP,
 	SIZE,
@@ -312,8 +312,11 @@ export default function Edit( {
 			name === LOGO_BLOCK && ! logo.blob && isAttached( logo )
 	);
 	const attachedIds = attachedBlocks.map( ( block ) => block.attributes.id );
-	const listedIds = useWhenLibraryOpened(
-		attachedBlocks.map( ( block ) => block.clientId )
+	const libraryWindow = useLibraryWindow(
+		attachedBlocks.map( ( block ) => ( {
+			clientId: block.clientId,
+			id: block.attributes.id,
+		} ) )
 	);
 
 	const gap = clampNumber( gapAttr, GAP );
@@ -374,8 +377,6 @@ export default function Edit( {
 			isHandled.current = false;
 		} );
 
-		const isListed = ( logo ) =>
-			listedIds.current.includes( logo.clientId );
 		const current = logoBlocks.map( ( block ) => ( {
 			...( block.name === LOGO_BLOCK && block.attributes ),
 			clientId: block.clientId,
@@ -383,8 +384,9 @@ export default function Edit( {
 		const blocks = logosFromMedia(
 			items,
 			current,
-			( logo ) => isListed( logo ) || isAttached( logo ),
-			isListed
+			( logo ) =>
+				libraryWindow.isGiven( logo.clientId ) || isAttached( logo ),
+			( logo ) => libraryWindow.hasShown( logo.clientId )
 		).map( ( entry ) => {
 			const { clientId: logoId, ...logo } = entry;
 			const existing = logoBlocks.find(
