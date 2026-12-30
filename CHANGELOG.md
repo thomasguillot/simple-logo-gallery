@@ -13,6 +13,8 @@
 * show logos whole and in their size in feeds ([2532b72](https://github.com/thomasguillot/simple-logo-gallery/commit/2532b72592ab06fada8c774361bf1cbec4920164))
 * take back logos from the library with one Undo ([9798a37](https://github.com/thomasguillot/simple-logo-gallery/commit/9798a375f9b2b1d1b7150286c5ea1d82142e1151))
 * show the whole logo when its saved crop is broken ([456c8a9](https://github.com/thomasguillot/simple-logo-gallery/commit/456c8a9a797b8b3c54f81ee65e1c873be2600bbb))
+* keep all logos and their order when the library is slow ([a924d17](https://github.com/thomasguillot/simple-logo-gallery/commit/a924d173265f1f591002932870122040dae63546))
+* wait with saving until a new logo has its size ([4f02f90](https://github.com/thomasguillot/simple-logo-gallery/commit/4f02f909c188b1e4b65dc6392258a45de3ea31af))
 
 ## [1.6.0](https://github.com/thomasguillot/simple-logo-gallery/compare/1.5.1...1.6.0) (2026-12-28)
 
