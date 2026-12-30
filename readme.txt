@@ -112,7 +112,7 @@ Yes. Select a logo and choose Link in its toolbar. To open one link in a new tab
 * Show logos whole and in their size in feeds
 * Show the whole logo when its saved crop is broken
 * Keep all logos and their order when the Media Library is slow
-* Wait with saving until a new logo has its size, for at most five seconds
+* Wait with saving until a new logo has its size, for a short time only
 
 = 1.6.0 =
 
