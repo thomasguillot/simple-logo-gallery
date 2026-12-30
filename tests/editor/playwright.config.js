@@ -35,6 +35,8 @@ module.exports = defineConfig( {
 			`--port=${ port }`,
 			`--wp=${ process.env.WP_VERSION || 'latest' }`,
 			'--login',
+			// With fewer, which a small machine gets, they can block each other.
+			'--workers=6',
 			// Mounts and activates the plugin in the current folder.
 			'--auto-mount',
 		].join( ' ' ),
