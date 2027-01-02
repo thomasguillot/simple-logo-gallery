@@ -1817,7 +1817,12 @@ async function openMarquee( page, count = 8, attributes = {} ) {
 		paragraph( 'Above' ) +
 			block(
 				GALLERY,
-				{ layout: 'marquee', gap: 32, ...attributes },
+				{
+					layout: 'marquee',
+					gap: 32,
+					marqueePauseButton: true,
+					...attributes,
+				},
 				names
 					.slice( 0, count )
 					.map( ( name ) =>
@@ -2094,9 +2099,7 @@ test( 'a marquee looks in the editor as it does on the page', async ( {
 test( 'a gallery has the background color picked for it, in the editor and on the page', async ( {
 	page,
 } ) => {
-	const { gallery } = await openMarquee( page, 8, {
-		marqueePauseButton: true,
-	} );
+	const { gallery } = await openMarquee( page );
 	await expect( gallery ).toHaveCSS( 'padding', '0px' );
 	const read = ( locator ) =>
 		locator.evaluate( ( element ) => {
@@ -2610,7 +2613,11 @@ test( 'a logo can have a duotone of its own, in the editor and on the page', asy
 			.map( ( layout ) =>
 				block(
 					GALLERY,
-					{ layout, style: { color: { duotone: all } } },
+					{
+						layout,
+						marqueePauseButton: true,
+						style: { color: { duotone: all } },
+					},
 					logos
 				)
 			)
@@ -2683,7 +2690,7 @@ test( 'the pause button of a full-width marquee keeps away from the edge of the 
 		w: 2,
 		h: 0.6,
 	} ).repeat( 8 );
-	const marquee = { layout: 'marquee', gap: 32 };
+	const marquee = { layout: 'marquee', gap: 32, marqueePauseButton: true };
 	await openPost(
 		page,
 		[
