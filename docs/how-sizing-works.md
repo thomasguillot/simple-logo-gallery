@@ -11,7 +11,7 @@ Logos of the same height do not look the same size. A long name looks huge next 
 - **Empty space.** Transparent space around the artwork is ignored.
 - **Balance.** A logo with more ink at the top or the bottom moves a little, so that the row looks level.
 
-<!-- site: Shot name="how-sizing-works-1" alt="The same eight logos twice: without the plugin, all at one height, where some look tiny and one looks huge, and with the plugin, where they look equally large." -->
+<!-- site: Shot name="how-sizing-works-1" alt="The same eight logos twice: without the plugin, all at one height, where some look far smaller than others, and with the plugin, where they look equally large." -->
 
 **Size** is therefore not a height or a width. It is roughly the side of the square that an average logo would fill. At 48, a solid circle shows about 40 pixels across, and a long name can show 106 pixels wide and 21 high.
 
