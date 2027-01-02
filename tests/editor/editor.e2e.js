@@ -858,7 +858,7 @@ test( 'an empty logo takes a file, or goes away', async ( { page } ) => {
 	// It is not saved, also while it is there, and goes from a copy too.
 	await addEmpty();
 	const content = await save( page );
-	expect( content.match( /wp:evenr-logo-gallery\/logo /g ) ).toHaveLength(
+	expect( content.match( /wp:evenr\/logo /g ) ).toHaveLength(
 		4
 	);
 	await expect( placeholder ).toHaveCount( 1 );
@@ -2779,7 +2779,7 @@ test( 'the preview in the inserter shows the logos of the demo', async ( {
 		.map( ( name ) => path.basename( name, '.svg' ) );
 	const measured = fs
 		.readFileSync( path.join( demo, 'content/pages/home.html' ), 'utf8' )
-		.match( /(?<=logo-gallery\/logo )\{.*\}(?= \/-->)/g )
+		.match( /(?<=evenr\/logo )\{.*\}(?= \/-->)/g )
 		.map( ( attributes ) => JSON.parse( attributes ) );
 
 	await openPost( page, '' );
@@ -4381,7 +4381,7 @@ test( 'an upload that ends after somebody left the pattern is saved with it', as
 			const { content } = await window.wp.apiFetch( {
 				path: `/wp/v2/blocks/${ id }?context=edit&time=${ Date.now() }`,
 			} );
-			return content.raw.match( /wp:evenr-logo-gallery\/logo .*?-->/g );
+			return content.raw.match( /wp:evenr\/logo .*?-->/g );
 		}, pattern.id );
 	// Saved too early, it has no empty logo, and can be saved again.
 	expect( await savePattern() ).toHaveLength( 1 );
@@ -4410,7 +4410,7 @@ test( 'an upload that ends in the code editor is saved', async ( { page } ) => {
 	const code = page.locator( '.editor-post-text-editor' );
 	await expect( code ).toHaveValue( /banner/ );
 	expect(
-		( await code.inputValue() ).match( /wp:evenr-logo-gallery\/logo /g )
+		( await code.inputValue() ).match( /wp:evenr\/logo /g )
 	).toHaveLength( 1 );
 	await uploads.finish( 0 );
 	await expect( code ).toHaveValue( /icon-128x128/ );
