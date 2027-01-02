@@ -310,7 +310,7 @@ describe( 'logosFromMedia', () => {
 				[ { id: 1, url: 'a.png', alt: 'A' }, added ],
 				[ first, second ]
 			)
-		).toEqual( [ first, second, { ...added } ] );
+		).toEqual( [ first, second, added ] );
 	} );
 
 	it( 'keeps the link but not the measurement when the file behind an ID changed', () => {

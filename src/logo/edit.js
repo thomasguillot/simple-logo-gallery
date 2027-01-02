@@ -118,7 +118,7 @@ export default function LogoEdit( {
 	const [ isEditingLink, setIsEditingLink ] = useState( false );
 	const [ linkAnchor, setLinkAnchor ] = useState( null );
 
-	const { items } = useContext( MediaContext );
+	const items = useContext( MediaContext );
 	const mediaItem = items?.find( ( item ) => item.id === id );
 
 	const { getBlockIndex } = useSelect( blockEditorStore );

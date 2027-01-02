@@ -4,7 +4,7 @@
 import { createContext } from '@wordpress/element';
 
 /** The Media Library items of a gallery's logos, for the logos in it. */
-export const MediaContext = createContext( { items: [] } );
+export const MediaContext = createContext();
 
 /**
  * Arguments that select a logo's Media Library item. Everything that reads or

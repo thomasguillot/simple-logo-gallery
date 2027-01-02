@@ -232,7 +232,6 @@ export default function Edit( {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 		[ mediaKey ]
 	);
-	const media = useMemo( () => ( { items: mediaItems } ), [ mediaItems ] );
 	// Content copied from another site has IDs that mean nothing here, or
 	// belong to other images.
 	const isAttached = ( { id, url } ) =>
@@ -375,7 +374,7 @@ export default function Edit( {
 	}
 
 	return (
-		<MediaContext.Provider value={ media }>
+		<MediaContext.Provider value={ mediaItems }>
 			<BlockControls group="block">
 				<JustifyContentControl
 					allowedControls={ [ 'left', 'center', 'right' ] }
