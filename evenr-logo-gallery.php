@@ -240,7 +240,7 @@ function evenr_logo_gallery_get_settings( array $attributes ): array {
 		'gap'           => $clamp( 'gap', 'gap' ),
 		'speed'         => $clamp( 'marqueeSpeed', 'marqueeSpeed' ),
 		'is_reverse'    => ! empty( $attributes['marqueeReverse'] ),
-		'has_pause'     => (bool) ( $attributes['marqueePauseButton'] ?? true ),
+		'has_pause'     => (bool) ( $attributes['marqueePauseButton'] ?? false ),
 		'new_tab'       => '_blank' === ( $attributes['linkTarget'] ?? '' ),
 	);
 }

@@ -29,7 +29,7 @@ The row is a little shorter then, so that no logo runs behind the button. In a g
 
 It has the color of your text. When you pick a [background color](one-color-logos.md#the-dark-section-itself) on the gallery itself, the button is black or white, whichever is easier to see. It keeps the color of the text when that background is more than half transparent, when the color comes from the Styles of your site, and in old browsers. Check then that it can be seen.
 
-A gallery that you add in the editor does not show it. Turn on **Show pause button** to show it to everybody. Some visitors cannot read or use a page while something on it keeps moving, and accessibility rules such as [WCAG 2.2.2](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html) ask for a way to stop it.
+A gallery does not show it at first. Turn on **Show pause button** to show it to everybody. Some visitors cannot read or use a page while something on it keeps moving, and accessibility rules such as [WCAG 2.2.2](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html) ask for a way to stop it.
 
 <!-- site: Shot name="marquee-2" alt="A running marquee on a public page, with the small pause button at the right end of the row." -->
 
@@ -37,8 +37,6 @@ When the setting is off:
 
 - Someone who uses the Tab key still reaches the button, after the last linked logo. It shows while it has the focus, and stays while the logos are paused. Screen readers find it too. In Safari, reaching links and buttons can take Option and Tab.
 - Someone who uses only touch cannot stop the logos, and with a mouse they stop only under the pointer. This does not fully meet WCAG 2.2.2.
-
-A gallery saved without this setting shows the button. That is one from before new galleries started with it off, or one written by hand or by code.
 
 The logos also stop:
 

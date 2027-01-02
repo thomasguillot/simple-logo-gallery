@@ -80,13 +80,13 @@ One small stylesheet, and only on pages that use the block. There is no JavaScri
 
 = How do visitors stop the marquee? =
 
-The logos pause while the pointer is over them, and when someone reaches a linked logo with the Tab key. A pause button stops them until it is used again. In a gallery that you add in the editor, the button shows only when someone reaches it with the Tab key. Turn on "Show pause button" to show it to everybody. Visitors whose device asks for less motion see the logos in rows, standing still, without the button.
+The logos pause while the pointer is over them, and when someone reaches a linked logo with the Tab key. A pause button stops them until it is used again. By default, the button shows only when someone reaches it with the Tab key. Turn on "Show pause button" to show it to everybody. Visitors whose device asks for less motion see the logos in rows, standing still, without the button.
 
 = Should I show the pause button? =
 
 Yes, if your site has to meet accessibility rules: WCAG 2.2.2 asks for a way to stop what moves. It also helps on any other site, because some people find it hard to read while something moves. The button is small and sits at the end of the row.
 
-A gallery that you add in the editor starts without it. People who use a keyboard or a screen reader can still reach the button then, but people who use touch cannot stop the logos. A gallery saved without this setting, such as one written by code, shows the button until you turn it off.
+A gallery starts without it. People who use a keyboard or a screen reader can still reach the button then, but people who use touch cannot stop the logos.
 
 = Can each logo link somewhere? =
 

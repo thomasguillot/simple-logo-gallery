@@ -113,7 +113,7 @@
 		{
 			"name": "the default size and spacing",
 			"attributes": {},
-			"style": "--elg-size:48px;--elg-gap:16px;"
+			"style": "--elg-size:48px;--elg-gap:32px;"
 		},
 		{
 			"name": "values above the limits",

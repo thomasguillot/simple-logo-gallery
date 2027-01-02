@@ -113,7 +113,7 @@ class Evenr_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 			array( 'linkTarget' => '_blank' )
 		);
 
-		$this->assertSame( '--elg-size:48px;--elg-gap:16px;--elg-count:2', $this->gallery_style( $html ) );
+		$this->assertSame( '--elg-size:48px;--elg-gap:32px;--elg-count:2', $this->gallery_style( $html ) );
 		$this->assertStringEndsWith(
 			'>' .
 				'<ul class="wp-block-evenr-logo-gallery__list" role="list">' .
@@ -580,23 +580,23 @@ class Evenr_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Everybody keeps seeing the button of galleries saved before new ones
-	 * started without it. Where it is off, the keyboard can still reach it.
+	 * The button shows where it is turned on. Elsewhere the keyboard can still
+	 * reach it.
 	 */
-	public function test_marquee_shows_its_pause_button_unless_it_is_turned_off() {
+	public function test_marquee_shows_its_pause_button_only_when_it_is_turned_on() {
 		$logos = array( array( 'url' => 'https://example.org/a.png' ) );
-		$old   = $this->render( $logos, array( 'layout' => 'marquee' ) );
-		$off   = $this->render(
+		$off   = $this->render( $logos, array( 'layout' => 'marquee' ) );
+		$on    = $this->render(
 			$logos,
 			array(
 				'layout'             => 'marquee',
-				'marqueePauseButton' => false,
+				'marqueePauseButton' => true,
 			)
 		);
 
-		$this->assertStringContainsString( '<label class="wp-block-evenr-logo-gallery__pause"><input type="checkbox" aria-label="Pause logos" />', $old );
-		$this->assertCount( 1, $this->attributes_of( $old, 'wp-block-evenr-logo-gallery__pause-icon', 'class' ) );
-		$this->assertCount( 1, $this->attributes_of( $old, 'wp-block-evenr-logo-gallery__play-icon', 'class' ) );
+		$this->assertStringContainsString( '<label class="wp-block-evenr-logo-gallery__pause"><input type="checkbox" aria-label="Pause logos" />', $on );
+		$this->assertCount( 1, $this->attributes_of( $on, 'wp-block-evenr-logo-gallery__pause-icon', 'class' ) );
+		$this->assertCount( 1, $this->attributes_of( $on, 'wp-block-evenr-logo-gallery__play-icon', 'class' ) );
 		$this->assertCount( 1, $this->attributes_of( $off, 'is-layout-marquee', 'class' ) );
 		$this->assertStringContainsString( '<label class="wp-block-evenr-logo-gallery__pause is-focus-only"><input type="checkbox" aria-label="Pause logos" />', $off );
 		$this->assertStringNotContainsString( 'checkbox', $this->render( $logos, array( 'layout' => 'wrap' ) ) );
@@ -700,6 +700,6 @@ class Evenr_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( 'javascript:', $html );
 		$this->assertStringNotContainsString( 'color:red', $html );
 		$this->assertSame( 1, substr_count( $html, '<li ' ) );
-		$this->assertSame( '--elg-size:48px;--elg-gap:16px;--elg-count:1', $this->gallery_style( $html ) );
+		$this->assertSame( '--elg-size:48px;--elg-gap:32px;--elg-count:1', $this->gallery_style( $html ) );
 	}
 }

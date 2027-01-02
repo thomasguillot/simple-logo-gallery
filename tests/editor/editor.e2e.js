@@ -456,7 +456,7 @@ test( 'a solid background is shown whole and transparent margins are cropped', a
 	expect( white.w / 2 / clear.w ).toBeLessThan( 1.15 );
 } );
 
-test( 'a new gallery starts with more spacing and no pause button, and an older one keeps its own', async ( {
+test( 'a new gallery is saved without the default spacing and pause button', async ( {
 	page,
 } ) => {
 	const logo = {
@@ -465,26 +465,18 @@ test( 'a new gallery starts with more spacing and no pause button, and an older 
 		w: 3,
 		h: 1,
 	};
-	const saved = block( GALLERY, {}, block( LOGO, logo ) );
-	await openPost( page, saved );
+	await openPost( page, block( GALLERY, {}, block( LOGO, logo ) ) );
 	const spacing = page
 		.getByRole( 'region', { name: 'Editor settings' } )
 		.getByRole( 'spinbutton', { name: 'Block spacing' } );
 	await selectFirst( page, GALLERY );
 	await openGallerySettings( page, 'Styles' );
-	await expect( spacing ).toHaveValue( '16' );
+	await expect( spacing ).toHaveValue( '32' );
 	expect( await isDirty( page ) ).toBe( false );
 
 	await spacing.fill( '200' );
 	await spacing.press( 'Tab' );
 	expect( await save( page ) ).toContain( 'logo-gallery {"gap":128}' );
-	await page.evaluate( ( name ) => {
-		const { getBlocksByName } =
-			window.wp.data.select( 'core/block-editor' );
-		window.wp.data
-			.dispatch( 'core/block-editor' )
-			.updateBlockAttributes( getBlocksByName( name ), { gap: 16 } );
-	}, GALLERY );
 
 	await page.getByRole( 'button', { name: 'Block Inserter' } ).click();
 	await page.getByRole( 'searchbox', { name: 'Search' } ).fill( 'marquee' );
@@ -496,18 +488,19 @@ test( 'a new gallery starts with more spacing and no pause button, and an older 
 			page.evaluate( ( name ) => {
 				const { getBlocksByName, getBlockAttributes } =
 					window.wp.data.select( 'core/block-editor' );
-				return getBlocksByName( name ).map(
-					( id ) => getBlockAttributes( id ).gap
-				);
+				return getBlocksByName( name ).map( ( id ) => {
+					const { gap, marqueePauseButton } = getBlockAttributes( id );
+					return [ gap, marqueePauseButton ];
+				} );
 			}, GALLERY )
 		)
-		.toEqual( [ 16, 32 ] );
+		.toEqual( [
+			[ 128, false ],
+			[ 32, false ],
+		] );
 
 	const content = await save( page );
-	expect( content.match( /<!-- wp:[a-z-]+\/logo-gallery.*?-->/g ) ).toEqual( [
-		'<!-- wp:evenr/logo-gallery -->',
-		'<!-- wp:evenr/logo-gallery {"gap":32,"marqueePauseButton":false} /-->',
-	] );
+	expect( content ).toContain( '<!-- wp:evenr/logo-gallery /-->' );
 } );
 
 test( 'a core Gallery becomes a logo gallery and back', async ( { page } ) => {
@@ -1622,10 +1615,18 @@ test( 'a marquee has a pause button that can be turned off', async ( {
 	const logo = block( LOGO, { url, alt: 'A', w: 2, h: 1 } );
 	await openPost(
 		page,
-		block( GALLERY, { layout: 'marquee', justification: 'left' }, logo ) +
+		block(
+			GALLERY,
+			{
+				layout: 'marquee',
+				justification: 'left',
+				marqueePauseButton: true,
+			},
+			logo
+		) +
 			block( GALLERY, { layout: 'wrap' }, logo ) +
 			block( GALLERY, { layout: 'row' }, logo ) +
-			block( GALLERY, { layout: 'marquee' }, logo )
+			block( GALLERY, { layout: 'marquee', marqueePauseButton: true }, logo )
 	);
 	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
 	const galleries = canvas.locator( '.wp-block-evenr-logo-gallery' );
@@ -1675,7 +1676,7 @@ test( 'the pause button stops the marquee and turns into a play button', async (
 		w: 2,
 		h: 1,
 	} );
-	const marquee = { layout: 'marquee' };
+	const marquee = { layout: 'marquee', marqueePauseButton: true };
 	await openPost(
 		page,
 		block( GALLERY, { ...marquee, justification: 'left' }, logo ) +

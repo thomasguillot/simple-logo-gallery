@@ -85,4 +85,4 @@ add_filter(
 );
 ```
 
-Every marquee then shows the button to everybody, also one whose author turned **Show pause button** off. The code cannot tell that apart from the setting a new gallery starts with. Nothing saved changes: the editor still shows the setting as it was, and without the code each gallery is as before. Galleries in other layouts have no button.
+Every marquee then shows the button to everybody, also one whose author turned **Show pause button** off. The code cannot tell that apart from the default. Nothing saved changes: the editor still shows the setting as it was, and without the code each gallery is as before. Galleries in other layouts have no button.

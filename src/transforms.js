@@ -78,7 +78,6 @@ function createLogoGallery( images, align, attributes = {} ) {
 	return createBlock(
 		metadata.name,
 		{
-			...metadata.variations[ 0 ].attributes,
 			...( metadata.supports.align.includes( align ) && { align } ),
 			...( isAllNewTab && { linkTarget: '_blank' } ),
 			...attributes,

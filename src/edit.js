@@ -66,9 +66,6 @@ import {
 const LOGO_BLOCK = 'evenr/logo';
 const ALLOWED_BLOCKS = [ LOGO_BLOCK ];
 
-/** Spacing of a new gallery. The default belongs to those saved without one. */
-const NEW_GAP = metadata.variations[ 0 ].attributes.gap;
-
 const LAYOUTS = [
 	{ value: 'wrap', label: __( 'Wrap', 'evenr-logo-gallery' ) },
 	{ value: 'row', label: __( 'One row', 'evenr-logo-gallery' ) },
@@ -103,7 +100,7 @@ export default function Edit( {
 		justification = 'center',
 		marqueeSpeed: marqueeSpeedAttr,
 		marqueeReverse = false,
-		marqueePauseButton = true,
+		marqueePauseButton = false,
 		linkTarget = '',
 	} = attributes;
 	const layout = getLayout( attributes );
@@ -556,12 +553,12 @@ export default function Edit( {
 			</InspectorControls>
 			<InspectorControls
 				group="dimensions"
-				resetAllFilter={ ( values ) => ( { ...values, gap: NEW_GAP } ) }
+				resetAllFilter={ ( values ) => ( { ...values, gap: GAP.default } ) }
 			>
 				<ToolsPanelItem
 					label={ __( 'Block spacing', 'evenr-logo-gallery' ) }
-					hasValue={ () => gap !== NEW_GAP }
-					onDeselect={ () => setAttributes( { gap: NEW_GAP } ) }
+					hasValue={ () => gap !== GAP.default }
+					onDeselect={ () => setAttributes( { gap: GAP.default } ) }
 					isShownByDefault
 					panelId={ clientId }
 				>

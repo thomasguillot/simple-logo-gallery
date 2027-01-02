@@ -20,7 +20,7 @@
 	"attributes": {
 		"gap": {
 			"type": "number",
-			"default": 16,
+			"default": 32,
 			"min": 0,
 			"max": 128
 		},
@@ -54,7 +54,7 @@
 		},
 		"marqueePauseButton": {
 			"type": "boolean",
-			"default": true
+			"default": false
 		},
 		"linkTarget": {
 			"type": "string",
@@ -90,17 +90,6 @@
 			"duotone": ".wp-block-evenr-logo-gallery .wp-block-evenr-logo-gallery__image"
 		}
 	},
-	"variations": [
-		{
-			"name": "evenr-logo-gallery",
-			"title": "Evenr Logo Gallery",
-			"isDefault": true,
-			"attributes": {
-				"gap": 32,
-				"marqueePauseButton": false
-			}
-		}
-	],
 	"editorScript": "file:./index.js",
 	"editorStyle": "file:./index.css",
 	"style": "file:./style-index.css"

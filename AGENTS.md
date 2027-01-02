@@ -164,7 +164,7 @@ rm -rf "$dir"
 - **One markup.** The editor, PHP, `site/` and `bin/make-wporg-assets.js` print the same HTML, and no test compares them. Change all of them. The [README](README.md#development) lists the places.
 - **One size.** The editor and PHP size a logo and time a marquee alike. `tests/fixtures/sizing.json` tests both.
 - **Familiar.** The block should feel familiar to people who know the Gallery block of WordPress. It differs only where logos need it. Where WordPress has a wording, the block uses it.
-- **Pause button.** The pause button of the marquee is off by default in new galleries.
+- **Pause button.** The pause button of the marquee is off by default.
 - **Any theme.** [Look at a change](#look-at-a-change) that people can see in Ipsum and in Twenty Twenty-One, on a phone, from right to left, and at a screen scale of 1 and of 2.
 - **Accessibility.** WCAG 2.2 AA. The logos are a list. A logo without a text and a link is skipped by screen readers. Copies in a marquee are hidden from them and from the keyboard. Nothing moves for people who ask for less motion.
 - **Security.** Escape what PHP prints. Bring a number to its nearest limit. The attributes of a block can hold anything.
@@ -176,7 +176,7 @@ These are saved in posts. Add new ones, and never rename or remove an old one:
 
 - the names of both blocks
 - the attributes
-- the defaults. A gallery is saved without a value that is the default, so another default moves the logos on pages that exist. New galleries can start with something else through the default variation in `src/block.json`
+- the defaults. A gallery is saved without a value that is the default, so another default moves the logos on pages that exist
 
 [What is stored](docs/develop/data.md) lists them all. Classes and properties may change. A renamed one needs a line in the changelog, so its [commit](#commits) has to be `fix:` or `feat:`, because `refactor:` and `style:` release nothing.
 

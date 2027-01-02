@@ -9,7 +9,7 @@ This page is for developers.
 A gallery is a block with one inner block for each logo:
 
 ```html
-<!-- wp:evenr/logo-gallery {"gap":32} -->
+<!-- wp:evenr/logo-gallery -->
 <!-- wp:evenr/logo {"id":10,"url":"https://example.com/wp-content/uploads/quillby.png","alt":"Quillby","hasOwnAlt":true,"w":2.208,"h":0.44,"crop":[0.1613,0.32,0.6775,0.36]} /-->
 <!-- /wp:evenr/logo-gallery -->
 ```
@@ -23,11 +23,11 @@ Only these comments are saved, so nothing shows without the plugin. The plugin a
 | `layout` | `wrap`, `row` or `marquee` |
 | `baseSize` | 8 to 256, default 48 |
 | `baseSizeMobile` | Same limits, absent for automatic |
-| `gap` | 0 to 128. New galleries are saved with 32. Without it, 16 |
+| `gap` | 0 to 128, default 32 |
 | `justification` | `left`, `center` (default) or `right` |
 | `marqueeSpeed` | 10 to 200 pixels per second, default 40 |
 | `marqueeReverse` | Boolean, default `false` |
-| `marqueePauseButton` | Whether everybody sees the pause button. New galleries are saved with `false`. Without it, `true` |
+| `marqueePauseButton` | Whether everybody sees the pause button, default `false` |
 | `linkTarget` | `_blank`, or empty. For all links whose logo has none of its own |
 | `backgroundColor` | Slug of a background color of the theme. WordPress adds this attribute |
 | `style` | WordPress's own settings, such as a custom background color in `color.background` and a duotone in `color.duotone` |

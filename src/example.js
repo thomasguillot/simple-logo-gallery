@@ -72,7 +72,7 @@ const LOGOS = [
 ];
 
 export default {
-	attributes: { baseSize: 40, gap: 32 },
+	attributes: { baseSize: 40 },
 	innerBlocks: LOGOS.map( ( [ url, alt, metrics ] ) => ( {
 		name: logoMetadata.name,
 		attributes: { url, alt, ...metrics },
