@@ -150,9 +150,11 @@ function evenr_logo_gallery_get_metrics( array $logo, int $attachment_id ): ?arr
 	}
 
 	if ( $attachment_id ) {
-		$meta = wp_get_attachment_metadata( $attachment_id );
-		if ( is_array( $meta ) && ! empty( $meta['width'] ) && ! empty( $meta['height'] ) ) {
-			$ratio = (float) $meta['width'] / (float) $meta['height'];
+		$meta   = wp_get_attachment_metadata( $attachment_id );
+		$width  = (float) ( $meta['width'] ?? 0 );
+		$height = (float) ( $meta['height'] ?? 0 );
+		if ( $width > 0 && $height > 0 ) {
+			$ratio = $width / $height;
 			$w     = sqrt( $ratio );
 			return array(
 				'w'    => $w,
@@ -349,9 +351,14 @@ function evenr_logo_gallery_get_logo_data( array $logo ): array {
 	// Prefer the attachment's current URL, which can change after the block is
 	// saved.
 	if ( $attachment_id ) {
-		$url    = wp_get_attachment_image_url( $attachment_id, 'full' );
-		$src    = $url ? $url : $src;
-		$srcset = $metrics ? (string) wp_get_attachment_image_srcset( $attachment_id, 'full' ) : '';
+		$meta = wp_get_attachment_metadata( $attachment_id );
+
+		// WordPress stops with an error when it does sums with a size such as "auto".
+		if ( is_numeric( $meta['width'] ?? 0 ) && is_numeric( $meta['height'] ?? 0 ) ) {
+			$url    = wp_get_attachment_image_url( $attachment_id, 'full' );
+			$src    = $url ? $url : $src;
+			$srcset = $metrics ? (string) wp_get_attachment_image_srcset( $attachment_id, 'full' ) : '';
+		}
 
 		// A linked image with no alt text gives the link no name.
 		if ( '' === $alt && $href ) {

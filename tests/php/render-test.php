@@ -376,6 +376,7 @@ class Evenr_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 
 	/**
 	 * Some media services serve files under an address without the file name.
+	 * A logo without a size takes that of the attachment, when it has one.
 	 */
 	public function test_uses_an_attachment_with_the_saved_address() {
 		add_filter(
@@ -384,16 +385,18 @@ class Evenr_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 				return 'https://cdn.example/abc123/public';
 			}
 		);
-		$html = $this->render(
-			array(
-				array(
-					'id'  => $this->create_image( '2026/01/a.png', 'From the Media Library' ),
-					'url' => 'https://cdn.example/abc123/public',
-				),
-			)
+		$logo = array(
+			'id'  => $this->create_image( '2026/01/a.png', 'From the Media Library' ),
+			'url' => 'https://cdn.example/abc123/public',
 		);
+		$html = $this->render( array( $logo ) );
 
 		$this->assertSame( array( '--elg-w:2;--elg-h:0.5;' ), $this->attributes_of( $html, 'wp-block-evenr-logo-gallery__item', 'style' ) );
+
+		foreach ( array( array( 'auto', 100 ), array( 400, 'auto' ), array( '0.0', 100 ), array( 400, '0.0' ), array( -400, 100 ) ) as list( $width, $height ) ) {
+			wp_update_attachment_metadata( $logo['id'], compact( 'width', 'height' ) );
+			$this->assertSame( array( null ), $this->attributes_of( $this->render( array( $logo ) ), 'wp-block-evenr-logo-gallery__item', 'style' ), "$width x $height" );
+		}
 	}
 
 	/**
