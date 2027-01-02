@@ -1630,9 +1630,7 @@ test( 'a marquee has a pause button that can be turned off', async ( {
 			block( GALLERY, { layout: 'marquee' }, logo )
 	);
 	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
-	const galleries = canvas.locator(
-		'.wp-block-evenr-logo-gallery'
-	);
+	const galleries = canvas.locator( '.wp-block-evenr-logo-gallery' );
 	const button = '.wp-block-evenr-logo-gallery__pause';
 	await expect( galleries ).toHaveCount( 4 );
 	expect(
@@ -1699,9 +1697,7 @@ test( 'the pause button stops the marquee and turns into a play button', async (
 	const pauseIcon = first.locator(
 		'.wp-block-evenr-logo-gallery__pause-icon'
 	);
-	const playIcon = first.locator(
-		'.wp-block-evenr-logo-gallery__play-icon'
-	);
+	const playIcon = first.locator( '.wp-block-evenr-logo-gallery__play-icon' );
 	const track = '.wp-block-evenr-logo-gallery__track';
 	const expectState = ( gallery, state ) =>
 		expect( gallery.locator( track ) ).toHaveCSS(
@@ -1721,9 +1717,7 @@ test( 'the pause button stops the marquee and turns into a play button', async (
 	};
 	// At the end of the row, whatever the alignment, and beside the logos.
 	for ( const gallery of [ first, third ] ) {
-		const button = gallery.locator(
-			'.wp-block-evenr-logo-gallery__pause'
-		);
+		const button = gallery.locator( '.wp-block-evenr-logo-gallery__pause' );
 		expect( await getEnd( button ) ).toBeCloseTo(
 			await getEnd( gallery ),
 			0
@@ -1833,9 +1827,7 @@ async function openMarquee( page, count = 8, attributes = {} ) {
 			paragraph( 'Below the logos' )
 	);
 	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
-	const gallery = canvas.locator(
-		'.wp-block-evenr-logo-gallery'
-	);
+	const gallery = canvas.locator( '.wp-block-evenr-logo-gallery' );
 	await expect( gallery ).toBeVisible();
 	return {
 		canvas,
@@ -2057,9 +2049,7 @@ test( 'a marquee looks in the editor as it does on the page', async ( {
 			const { animationName, animationDuration, animationDirection } =
 				view.getComputedStyle( find( 'track' ) );
 			const items = Array.from(
-				element.querySelectorAll(
-					'.wp-block-evenr-logo-gallery__item'
-				)
+				element.querySelectorAll( '.wp-block-evenr-logo-gallery__item' )
 			);
 			const left = items[ 0 ].getBoundingClientRect().left;
 			return {
@@ -2620,9 +2610,7 @@ test( 'a logo can have a duotone of its own, in the editor and on the page', asy
 	);
 
 	const check = async ( frame ) => {
-		const galleries = frame.locator(
-			'.wp-block-evenr-logo-gallery'
-		);
+		const galleries = frame.locator( '.wp-block-evenr-logo-gallery' );
 		await expect( galleries ).toHaveCount( 3 );
 		const getFilters = ( index ) =>
 			galleries
@@ -3026,10 +3014,7 @@ test( 'transforms keep the duotone of a gallery and of a logo', async ( {
 					} ),
 				]
 			);
-			const logos = switchToBlockType(
-				gallery,
-				'evenr/logo-gallery'
-			);
+			const logos = switchToBlockType( gallery, 'evenr/logo-gallery' );
 			return [
 				read( logos ),
 				read( switchToBlockType( logos[ 0 ], 'core/gallery' ) ),

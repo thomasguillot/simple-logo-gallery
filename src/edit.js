@@ -43,7 +43,6 @@ import {
 	useIsScrolling,
 } from './marquee';
 import { MediaContext, getMediaListQuery } from './media';
-import { useAutomaticChange } from './use-automatic-change';
 import { useCurrentSizes } from './use-current-sizes';
 import { useLibraryWindow } from './use-library-window';
 import { useLogoDrop } from './use-logo-drop';
@@ -204,7 +203,6 @@ export default function Edit( {
 	const { replaceInnerBlocks, selectBlock, updateBlockAttributes } =
 		useDispatch( blockEditorStore );
 	const registry = useRegistry();
-	const changeAutomatically = useAutomaticChange( clientId );
 
 	const mediaIds = logoBlocks
 		.map( ( { attributes: { id } } ) => id )
@@ -363,10 +361,7 @@ export default function Edit( {
 				<MediaPlaceholder
 					icon={ icon }
 					labels={ {
-						title: __(
-							'Evenr Logo Gallery',
-							'evenr-logo-gallery'
-						),
+						title: __( 'Evenr Logo Gallery', 'evenr-logo-gallery' ),
 						instructions: __(
 							'Drag and drop logos, upload, or choose from your library.',
 							'evenr-logo-gallery'
