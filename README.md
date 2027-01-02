@@ -1,4 +1,4 @@
-# Simple Logo Gallery
+# Evenr Logo Gallery
 
 A WordPress block for a row of logos that all look equally large, whatever their shape.
 
@@ -12,11 +12,11 @@ Logos come in all shapes. At the same height, a long name looks huge next to a r
 
 ## Install
 
-Needs WordPress 7.0 and PHP 8.3 or later. Download `simple-logo-gallery.zip` from the [latest release](https://github.com/thomasguillot/simple-logo-gallery/releases/latest) and upload it under Plugins > Add Plugin > Upload Plugin. [More on installing and updating](docs/install.md).
+Needs WordPress 7.0 and PHP 8.3 or later. Download `evenr-logo-gallery.zip` from the [latest release](https://github.com/thomasguillot/evenr-logo-gallery/releases/latest) and upload it under Plugins > Add Plugin > Upload Plugin. [More on installing and updating](docs/install.md).
 
 ## Try it in Playground
 
-[Open the block in WordPress Playground](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/thomasguillot/simple-logo-gallery/main/blueprint.json). It runs in your browser with the demo content, and nothing is saved to a server.
+[Open the block in WordPress Playground](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/thomasguillot/evenr-logo-gallery/main/blueprint.json). It runs in your browser with the demo content, and nothing is saved to a server.
 
 It installs the plugin from the latest GitHub release and takes the demo content from `main`.
 
@@ -39,7 +39,7 @@ npm run lint          # JavaScript, CSS and PHP
 
 | Path | What it is |
 | --- | --- |
-| `simple-logo-gallery.php` | Plugin file: registers the block and renders it. |
+| `evenr-logo-gallery.php` | Plugin file: registers the block and renders it. |
 | `src/` | Block source: editor UI, measurement, shared markup, styles. |
 | `tests/` | JavaScript and PHP tests. `fixtures/sizing.json` is read by both, so the editor and the site size logos and time a marquee alike. |
 | `bin/` | Release and asset scripts. |
@@ -54,7 +54,7 @@ npm run lint          # JavaScript, CSS and PHP
 
 The default and limits of the size, spacing and speed settings are in `src/block.json`, where the editor and the PHP read them. The keys are `min` and `max` because WordPress swaps a value outside `minimum` and `maximum` for the default, and the block uses the nearest limit instead. New galleries start with the spacing of the default variation in the same file. The default of the `gap` attribute is for galleries saved without one, so changing it would move the logos on existing pages. The automatic size on small screens, 80%, is in both `src/utils.js` and `src/style.scss`.
 
-`src/edit.js`, `src/marquee.js` and the files in `src/logo/` (editor preview) and `simple_logo_gallery_render()` (front end) print the same markup. So do `LogoItem.astro` and `LogoRow.astro` in `site/src/components/`, and `gallery()` in `bin/make-wporg-assets.js`, which use the plugin's stylesheet. `src/utils.js`, PHP and `site/src/scripts/demo.js` each have the marquee's timing, and `fixtures/sizing.json` tests the first two. Change them together: no test compares the markup.
+`src/edit.js`, `src/marquee.js` and the files in `src/logo/` (editor preview) and `evenr_logo_gallery_render()` (front end) print the same markup. So do `LogoItem.astro` and `LogoRow.astro` in `site/src/components/`, and `gallery()` in `bin/make-wporg-assets.js`, which use the plugin's stylesheet. `src/utils.js`, PHP and `site/src/scripts/demo.js` each have the marquee's timing, and `fixtures/sizing.json` tests the first two. Change them together: no test compares the markup.
 
 ## Releasing
 
@@ -77,7 +77,7 @@ The deploy is off until the plugin has been approved on WordPress.org. Then, in 
 
 The "Deploy to WordPress.org" workflow can also be run by hand, as a dry run by default, to preview what would be committed or to publish new listing images between releases.
 
-For the first submission, build the zip with `npm run build && npm run release:archive` and upload `release/simple-logo-gallery.zip` at <https://wordpress.org/plugins/developers/add/>.
+For the first submission, build the zip with `npm run build && npm run release:archive` and upload `release/evenr-logo-gallery.zip` at <https://wordpress.org/plugins/developers/add/>.
 
 ### Listing images
 

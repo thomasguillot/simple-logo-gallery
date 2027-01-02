@@ -321,7 +321,7 @@ export function MarqueeCopies( { logoBlocks, list, repeat, duotones } ) {
 	return Array.from( { length: 2 * repeat - 1 }, ( _, index ) => (
 		<ul
 			key={ index }
-			className="wp-block-simple-logo-gallery__list"
+			className="wp-block-evenr-logo-gallery__list"
 			aria-hidden="true"
 		>
 			{ shownLogos.map( ( { clientId, attributes } ) => (

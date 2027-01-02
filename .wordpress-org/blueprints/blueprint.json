@@ -1,8 +1,8 @@
 {
 	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
 	"meta": {
-		"title": "Simple Logo Gallery demo",
-		"description": "The Simple Logo Gallery block on the Common Thread demo site.",
+		"title": "Evenr Logo Gallery demo",
+		"description": "The Evenr Logo Gallery block on the Common Thread demo site.",
 		"author": "thomasguillot"
 	},
 	"preferredVersions": {
@@ -25,11 +25,11 @@
 			"step": "installPlugin",
 			"pluginData": {
 				"resource": "wordpress.org/plugins",
-				"slug": "simple-logo-gallery"
+				"slug": "evenr-logo-gallery"
 			},
 			"options": {
 				"activate": true,
-				"targetFolderName": "simple-logo-gallery"
+				"targetFolderName": "evenr-logo-gallery"
 			}
 		},
 		{
@@ -44,10 +44,10 @@
 		},
 		{
 			"step": "writeFiles",
-			"writeToPath": "/wordpress/wp-content/plugins/simple-logo-gallery/demo",
+			"writeToPath": "/wordpress/wp-content/plugins/evenr-logo-gallery/demo",
 			"filesTree": {
 				"resource": "git:directory",
-				"url": "https://github.com/thomasguillot/simple-logo-gallery",
+				"url": "https://github.com/thomasguillot/evenr-logo-gallery",
 				"ref": "1.6.1",
 				"refType": "tag",
 				"path": "demo"
@@ -55,7 +55,7 @@
 		},
 		{
 			"step": "wp-cli",
-			"command": "wp eval-file /wordpress/wp-content/plugins/simple-logo-gallery/demo/seed.php"
+			"command": "wp eval-file /wordpress/wp-content/plugins/evenr-logo-gallery/demo/seed.php"
 		},
 		{
 			"step": "login",

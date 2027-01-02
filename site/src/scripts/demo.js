@@ -1,7 +1,7 @@
 // Drives the page's two demo rows. The rows themselves are plain markup
 // styled by src/style.scss, the stylesheet the plugin ships.
 ( function () {
-	const ITEM = '.wp-block-simple-logo-gallery__item';
+	const ITEM = '.wp-block-evenr-logo-gallery__item';
 	const reduce = window.matchMedia(
 		'(prefers-reduced-motion: reduce)'
 	).matches;
@@ -192,9 +192,9 @@
 		const MARQUEE_REPEAT = 2;
 		const widths = Array.from(
 			bench.querySelectorAll(
-				'.wp-block-simple-logo-gallery__list[role="list"] > li'
+				'.wp-block-evenr-logo-gallery__list[role="list"] > li'
 			),
-			( item ) => parseFloat( item.style.getPropertyValue( '--slg-w' ) )
+			( item ) => parseFloat( item.style.getPropertyValue( '--elg-w' ) )
 		);
 		const units = widths.reduce( ( sum, w ) => sum + w, 0 );
 		let layout = 'wrap';
@@ -204,10 +204,10 @@
 			const size = Number( data.get( 'size' ) );
 			const gap = Number( data.get( 'gap' ) );
 			const listWidth = units * size + widths.length * gap;
-			bench.style.setProperty( '--slg-size', size + 'px' );
-			bench.style.setProperty( '--slg-gap', gap + 'px' );
+			bench.style.setProperty( '--elg-size', size + 'px' );
+			bench.style.setProperty( '--elg-gap', gap + 'px' );
 			bench.style.setProperty(
-				'--slg-marquee-duration',
+				'--elg-marquee-duration',
 				(
 					Math.max( 1200, MARQUEE_REPEAT * listWidth ) / MARQUEE_SPEED
 				).toFixed( 2 ) + 's'

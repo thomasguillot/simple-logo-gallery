@@ -5,10 +5,10 @@ import LogoItem from './LogoItem.astro';
 // `copies` adds the hidden repeats the marquee layout loops through, inside
 // the track the plugin prints for that layout, and its pause control.
 const { id, logos, style, copies = 0 } = Astro.props;
-const B = 'wp-block-simple-logo-gallery';
+const B = 'wp-block-evenr-logo-gallery';
 ---
 
-<div id={id} class={`${ B }-logo-gallery is-justified-center`} style={`--slg-count:${ logos.length };${ style }`}>
+<div id={id} class={`${ B } is-justified-center`} style={`--elg-count:${ logos.length };${ style }`}>
 	{copies > 0 ? (
 		<>
 			<div class={`${ B }__viewport`}>

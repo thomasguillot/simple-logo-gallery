@@ -7,7 +7,7 @@
  * Local Avatars, which it uses for the author photos when it is installed.
  * Running it again updates the same content instead of adding more.
  *
- * @package simple-logo-gallery
+ * @package evenr-logo-gallery
  */
 
 if ( ! defined( 'WP_CLI' ) || ! WP_CLI ) {
@@ -17,10 +17,10 @@ if ( ! defined( 'WP_CLI' ) || ! WP_CLI ) {
 /**
  * Activate the plugin and the theme, and deactivate everything else.
  */
-function simple_logo_gallery_demo_prepare_site() {
+function evenr_logo_gallery_demo_prepare_site() {
 	require_once ABSPATH . 'wp-admin/includes/plugin.php';
 
-	$plugin  = 'simple-logo-gallery/simple-logo-gallery.php';
+	$plugin  = 'evenr-logo-gallery/evenr-logo-gallery.php';
 	$avatars = 'simple-local-avatars/simple-local-avatars.php';
 	$others  = array_diff( (array) get_option( 'active_plugins', array() ), array( $plugin, $avatars ) );
 	if ( $others ) {
@@ -51,8 +51,8 @@ function simple_logo_gallery_demo_prepare_site() {
 /**
  * Copy the demo logos into the uploads folder the content points at.
  */
-function simple_logo_gallery_demo_copy_logos() {
-	$target = wp_upload_dir()['basedir'] . '/simple-logo-gallery-demo';
+function evenr_logo_gallery_demo_copy_logos() {
+	$target = wp_upload_dir()['basedir'] . '/evenr-logo-gallery-demo';
 	wp_mkdir_p( $target );
 
 	foreach ( glob( __DIR__ . '/logos/*.svg' ) as $logo ) {
@@ -68,7 +68,7 @@ function simple_logo_gallery_demo_copy_logos() {
  * @param array $data Post data for wp_insert_post(), with post_name and post_type.
  * @return int Post ID.
  */
-function simple_logo_gallery_demo_upsert( $data ) {
+function evenr_logo_gallery_demo_upsert( $data ) {
 	$existing = get_posts(
 		array(
 			'name'        => $data['post_name'],
@@ -98,7 +98,7 @@ function simple_logo_gallery_demo_upsert( $data ) {
  * @param string $path Path below demo/content, without the extension.
  * @return string Block markup.
  */
-function simple_logo_gallery_demo_content( $path ) {
+function evenr_logo_gallery_demo_content( $path ) {
 	$content = file_get_contents( __DIR__ . '/content/' . $path . '.html' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 	if ( false === $content ) {
 		WP_CLI::error( 'Missing content file: ' . $path );
@@ -111,7 +111,7 @@ function simple_logo_gallery_demo_content( $path ) {
  *
  * @return int[] Page IDs keyed by slug.
  */
-function simple_logo_gallery_demo_seed_pages() {
+function evenr_logo_gallery_demo_seed_pages() {
 	$pages = array(
 		'home'    => 'Home',
 		'work'    => 'Work',
@@ -123,12 +123,12 @@ function simple_logo_gallery_demo_seed_pages() {
 	$ids   = array();
 
 	foreach ( $pages as $slug => $title ) {
-		$ids[ $slug ] = simple_logo_gallery_demo_upsert(
+		$ids[ $slug ] = evenr_logo_gallery_demo_upsert(
 			array(
 				'post_type'    => 'page',
 				'post_name'    => $slug,
 				'post_title'   => $title,
-				'post_content' => 'journal' === $slug ? '' : simple_logo_gallery_demo_content( 'pages/' . $slug ),
+				'post_content' => 'journal' === $slug ? '' : evenr_logo_gallery_demo_content( 'pages/' . $slug ),
 			)
 		);
 	}
@@ -146,7 +146,7 @@ function simple_logo_gallery_demo_seed_pages() {
  * @param string $name  Author name.
  * @return int Attachment ID.
  */
-function simple_logo_gallery_demo_avatar_image( $login, $name ) {
+function evenr_logo_gallery_demo_avatar_image( $login, $name ) {
 	$source = __DIR__ . '/media/avatars/' . $login . '.jpg';
 	if ( ! is_readable( $source ) ) {
 		WP_CLI::error( 'Missing image: ' . $source );
@@ -159,7 +159,7 @@ function simple_logo_gallery_demo_avatar_image( $login, $name ) {
 		array(
 			'post_type'   => 'attachment',
 			'post_status' => 'inherit',
-			'meta_key'    => '_simple_logo_gallery_demo_avatar', // phpcs:ignore WordPress.DB.SlowDBQuery
+			'meta_key'    => '_evenr_logo_gallery_demo_avatar', // phpcs:ignore WordPress.DB.SlowDBQuery
 			'meta_value'  => $login, // phpcs:ignore WordPress.DB.SlowDBQuery
 			'fields'      => 'ids',
 			'numberposts' => 1,
@@ -167,7 +167,7 @@ function simple_logo_gallery_demo_avatar_image( $login, $name ) {
 	);
 	if ( $found ) {
 		$id = (int) $found[0];
-		if ( get_post_meta( $id, '_simple_logo_gallery_demo_hash', true ) === $hash && file_exists( get_attached_file( $id ) ) ) {
+		if ( get_post_meta( $id, '_evenr_logo_gallery_demo_hash', true ) === $hash && file_exists( get_attached_file( $id ) ) ) {
 			return $id;
 		}
 		wp_delete_attachment( $id, true );
@@ -192,8 +192,8 @@ function simple_logo_gallery_demo_avatar_image( $login, $name ) {
 	}
 	wp_update_attachment_metadata( $id, wp_generate_attachment_metadata( $id, $upload['file'] ) );
 	update_post_meta( $id, '_wp_attachment_image_alt', $name );
-	update_post_meta( $id, '_simple_logo_gallery_demo_avatar', $login );
-	update_post_meta( $id, '_simple_logo_gallery_demo_hash', $hash );
+	update_post_meta( $id, '_evenr_logo_gallery_demo_avatar', $login );
+	update_post_meta( $id, '_evenr_logo_gallery_demo_hash', $hash );
 
 	return $id;
 }
@@ -203,7 +203,7 @@ function simple_logo_gallery_demo_avatar_image( $login, $name ) {
  *
  * @return int[] User IDs keyed by login.
  */
-function simple_logo_gallery_demo_seed_authors() {
+function evenr_logo_gallery_demo_seed_authors() {
 	global $simple_local_avatars;
 
 	$authors = array(
@@ -235,7 +235,7 @@ function simple_logo_gallery_demo_seed_authors() {
 		$ids[ $login ] = $id;
 
 		if ( is_object( $simple_local_avatars ) ) {
-			$image  = simple_logo_gallery_demo_avatar_image( $login, $name );
+			$image  = evenr_logo_gallery_demo_avatar_image( $login, $name );
 			$avatar = get_user_meta( $id, 'simple_local_avatar', true );
 			if ( ! isset( $avatar['media_id'] ) || (int) $avatar['media_id'] !== $image ) {
 				$simple_local_avatars->assign_new_user_avatar( $image, $id );
@@ -251,7 +251,7 @@ function simple_logo_gallery_demo_seed_authors() {
  *
  * @param int[] $authors User IDs keyed by login.
  */
-function simple_logo_gallery_demo_seed_posts( $authors ) {
+function evenr_logo_gallery_demo_seed_posts( $authors ) {
 	$posts = array(
 		'why-we-write-first'      => array( 'Why we write before we draw', '2026-09-08 09:00:00', 'nora-vail' ),
 		'sizing-a-row-of-logos'   => array( 'Sizing a row of logos', '2026-10-06 09:00:00', 'theo-baptiste' ),
@@ -268,14 +268,14 @@ function simple_logo_gallery_demo_seed_posts( $authors ) {
 	}
 
 	foreach ( $posts as $slug => $post ) {
-		simple_logo_gallery_demo_upsert(
+		evenr_logo_gallery_demo_upsert(
 			array(
 				'post_type'     => 'post',
 				'post_name'     => $slug,
 				'post_title'    => $post[0],
 				'post_date'     => $post[1],
 				'post_author'   => $authors[ $post[2] ],
-				'post_content'  => simple_logo_gallery_demo_content( 'posts/' . $slug ),
+				'post_content'  => evenr_logo_gallery_demo_content( 'posts/' . $slug ),
 				'post_category' => array( (int) $term['term_id'] ),
 			)
 		);
@@ -290,7 +290,7 @@ function simple_logo_gallery_demo_seed_posts( $authors ) {
  *
  * @param int[] $pages Page IDs keyed by slug.
  */
-function simple_logo_gallery_demo_seed_menu( $pages ) {
+function evenr_logo_gallery_demo_seed_menu( $pages ) {
 	$links = '';
 	foreach ( array( 'work', 'clients', 'about', 'journal', 'layouts' ) as $slug ) {
 		$links .= '<!-- wp:navigation-link ' . wp_json_encode(
@@ -305,7 +305,7 @@ function simple_logo_gallery_demo_seed_menu( $pages ) {
 		) . ' /-->';
 	}
 
-	$menu = simple_logo_gallery_demo_upsert(
+	$menu = evenr_logo_gallery_demo_upsert(
 		array(
 			'post_type'    => 'wp_navigation',
 			'post_name'    => 'common-thread-menu',
@@ -335,7 +335,7 @@ function simple_logo_gallery_demo_seed_menu( $pages ) {
 /**
  * Trash the sample post and page that come with a new install.
  */
-function simple_logo_gallery_demo_trash_samples() {
+function evenr_logo_gallery_demo_trash_samples() {
 	$samples = array(
 		'hello-world' => 'post',
 		'sample-page' => 'page',
@@ -352,7 +352,7 @@ function simple_logo_gallery_demo_trash_samples() {
 /**
  * Build the whole demo site.
  */
-function simple_logo_gallery_demo_seed() {
+function evenr_logo_gallery_demo_seed() {
 	global $wp_rewrite;
 
 	$admins = get_users(
@@ -368,26 +368,26 @@ function simple_logo_gallery_demo_seed() {
 	}
 	remove_action( 'post_updated', 'wp_save_post_revision' );
 
-	simple_logo_gallery_demo_prepare_site();
-	simple_logo_gallery_demo_copy_logos();
+	evenr_logo_gallery_demo_prepare_site();
+	evenr_logo_gallery_demo_copy_logos();
 
 	update_option( 'blogname', 'Common Thread' );
 	update_option( 'blogdescription', 'Brand and web agency in Cedar Quay' );
 	$wp_rewrite->set_permalink_structure( '/%postname%/' );
 
-	$pages = simple_logo_gallery_demo_seed_pages();
-	simple_logo_gallery_demo_seed_posts( simple_logo_gallery_demo_seed_authors() );
-	simple_logo_gallery_demo_trash_samples();
+	$pages = evenr_logo_gallery_demo_seed_pages();
+	evenr_logo_gallery_demo_seed_posts( evenr_logo_gallery_demo_seed_authors() );
+	evenr_logo_gallery_demo_trash_samples();
 
 	update_option( 'show_on_front', 'page' );
 	update_option( 'page_on_front', $pages['home'] );
 	update_option( 'page_for_posts', $pages['journal'] );
 
-	simple_logo_gallery_demo_seed_menu( $pages );
+	evenr_logo_gallery_demo_seed_menu( $pages );
 	flush_rewrite_rules();
 	wp_cache_flush();
 
 	WP_CLI::success( 'Demo site seeded: ' . home_url( '/' ) );
 }
 
-simple_logo_gallery_demo_seed();
+evenr_logo_gallery_demo_seed();

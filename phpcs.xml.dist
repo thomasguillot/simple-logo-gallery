@@ -29,7 +29,7 @@
 	<rule ref="WordPress.WP.I18n">
 		<properties>
 			<property name="text_domain" type="array">
-				<element value="simple-logo-gallery"/>
+				<element value="evenr-logo-gallery"/>
 			</property>
 		</properties>
 	</rule>
@@ -37,7 +37,7 @@
 	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
 		<properties>
 			<property name="prefixes" type="array">
-				<element value="simple_logo_gallery"/>
+				<element value="evenr_logo_gallery"/>
 			</property>
 		</properties>
 	</rule>

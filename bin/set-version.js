@@ -112,7 +112,7 @@ function main() {
 	}
 
 	update(
-		'simple-logo-gallery.php',
+		'evenr-logo-gallery.php',
 		/^( \* Version:\s+).+$/m,
 		`$1${ version }`
 	);
@@ -130,11 +130,11 @@ function main() {
 	update(
 		'package-lock.json',
 		// The first two "version" keys are the package's own.
-		/("name": "simple-logo-gallery",\s+"version": ")[^"]+(")/,
+		/("name": "evenr-logo-gallery",\s+"version": ")[^"]+(")/,
 		`$1${ version }$2`,
 		( contents ) =>
 			contents.replace(
-				/("": \{\s+"name": "simple-logo-gallery",\s+"version": ")[^"]+(")/,
+				/("": \{\s+"name": "evenr-logo-gallery",\s+"version": ")[^"]+(")/,
 				`$1${ version }$2`
 			)
 	);

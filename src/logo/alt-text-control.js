@@ -24,29 +24,29 @@ import { __ } from '@wordpress/i18n';
  */
 export function AltTextControl( { value, isLinked, onChange } ) {
 	const clear = () => onChange( '' );
-	let note = __( 'Leave empty if decorative.', 'simple-logo-gallery' );
+	let note = __( 'Leave empty if decorative.', 'evenr-logo-gallery' );
 	if ( isLinked ) {
 		note = value.trim()
 			? ''
 			: __(
 					'If you leave it empty, screen readers read the title of the image or its file name.',
-					'simple-logo-gallery'
+					'evenr-logo-gallery'
 				);
 	}
 
 	return (
 		<ToolsPanel
-			label={ __( 'Media', 'simple-logo-gallery' ) }
+			label={ __( 'Media', 'evenr-logo-gallery' ) }
 			resetAll={ clear }
 		>
 			<ToolsPanelItem
-				label={ __( 'Alternative text', 'simple-logo-gallery' ) }
+				label={ __( 'Alternative text', 'evenr-logo-gallery' ) }
 				hasValue={ () => !! value }
 				onDeselect={ clear }
 				isShownByDefault
 			>
 				<TextareaControl
-					label={ __( 'Alternative text', 'simple-logo-gallery' ) }
+					label={ __( 'Alternative text', 'evenr-logo-gallery' ) }
 					value={ value }
 					onChange={ onChange }
 					help={
@@ -55,12 +55,12 @@ export function AltTextControl( { value, isLinked, onChange } ) {
 								href={ __(
 									// translators: Localized tutorial, if one exists. W3C Web Accessibility Initiative link has list of existing translations.
 									'https://www.w3.org/WAI/tutorials/images/decision-tree/',
-									'simple-logo-gallery'
+									'evenr-logo-gallery'
 								) }
 							>
 								{ __(
 									'Describe the purpose of the image.',
-									'simple-logo-gallery'
+									'evenr-logo-gallery'
 								) }
 							</ExternalLink>
 							{ note && (

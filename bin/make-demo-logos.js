@@ -241,7 +241,7 @@ async function measure( names ) {
 	// Serve the repository at a made-up origin, so the page can import the
 	// measuring code and load the logos without a web server.
 	const types = { '.js': 'text/javascript', '.svg': 'image/svg+xml' };
-	await page.route( 'http://slg.test/**', ( route ) => {
+	await page.route( 'http://elg.test/**', ( route ) => {
 		const { pathname } = new URL( route.request().url() );
 		if ( pathname === '/' ) {
 			return route.fulfill( { contentType: 'text/html', body: '' } );
@@ -256,7 +256,7 @@ async function measure( names ) {
 			body: fs.readFileSync( file ),
 		} );
 	} );
-	await page.goto( 'http://slg.test/' );
+	await page.goto( 'http://elg.test/' );
 
 	const results = await page.evaluate( async ( logoNames ) => {
 		const lib = '/node_modules/@sanity-labs/logo-soup/dist/core/index.js';

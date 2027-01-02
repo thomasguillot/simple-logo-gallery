@@ -1,14 +1,14 @@
 {
-	"name": "simple-logo-gallery",
+	"name": "evenr-logo-gallery",
 	"version": "1.6.1",
 	"private": true,
 	"description": "A WordPress block for a row of logos that all look equally large, whatever their shape.",
 	"author": "Thomas Guillot",
 	"license": "GPL-2.0-or-later",
-	"homepage": "https://github.com/thomasguillot/simple-logo-gallery",
+	"homepage": "https://github.com/thomasguillot/evenr-logo-gallery",
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/thomasguillot/simple-logo-gallery.git"
+		"url": "git+https://github.com/thomasguillot/evenr-logo-gallery.git"
 	},
 	"engines": {
 		"node": ">=22.22"

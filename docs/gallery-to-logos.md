@@ -8,9 +8,9 @@ This page is for editors.
 
 1. Click the Gallery block. To use separate Image blocks, select them all.
 2. Click the first icon in the toolbar, which shows the block's type.
-3. Under **Transform to**, choose **Simple Logo Gallery**. The images become logos, sized to match.
+3. Under **Transform to**, choose **Evenr Logo Gallery**. The images become logos, sized to match.
 
-<!-- site: Shot name="gallery-to-logos-1" alt="A Gallery block of logos with the Transform to menu open and Simple Logo Gallery in the list." -->
+<!-- site: Shot name="gallery-to-logos-1" alt="A Gallery block of logos with the Transform to menu open and Evenr Logo Gallery in the list." -->
 
 The order, links and alternative text stay. Captions do not come along. Wide and full width stay, and so do a background color and a duotone, also one of a single image. A link that opened in a new tab still does. An image that you hid stays hidden, and one that you renamed keeps its name.
 

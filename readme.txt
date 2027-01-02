@@ -1,4 +1,4 @@
-=== Simple Logo Gallery ===
+=== Evenr Logo Gallery ===
 Contributors: thomasguillot
 Tags: logo, gallery, clients, marquee, block
 Requires at least: 7.0
@@ -28,20 +28,20 @@ The sizing uses [logo-soup](https://github.com/sanity-labs/logo-soup) by Sanity,
 
 = Source code =
 
-The block's JavaScript and CSS are built with `@wordpress/scripts`. The source, build steps and issue tracker are on [GitHub](https://github.com/thomasguillot/simple-logo-gallery).
+The block's JavaScript and CSS are built with `@wordpress/scripts`. The source, build steps and issue tracker are on [GitHub](https://github.com/thomasguillot/evenr-logo-gallery).
 
 == Installation ==
 
-1. In WP Admin, go to Plugins > Add Plugin, search for "Simple Logo Gallery", install it, and activate it.
-2. Edit a post or page and add the Simple Logo Gallery block.
+1. In WP Admin, go to Plugins > Add Plugin, search for "Evenr Logo Gallery", install it, and activate it.
+2. Edit a post or page and add the Evenr Logo Gallery block.
 3. Upload your logos or choose them from the Media Library.
 4. In the sidebar of the block, change Size under Settings and Block spacing under Styles.
 
 == Documentation ==
 
-How to set up the block and use it, step by step and with pictures: https://simple-logo-gallery.space.fast
+How to set up the block and use it, step by step and with pictures: https://evenr-logo-gallery.space.fast
 
-For AI assistants, a list of all the documentation pages: https://simple-logo-gallery.space.fast/llms.txt
+For AI assistants, a list of all the documentation pages: https://evenr-logo-gallery.space.fast/llms.txt
 
 == Frequently Asked Questions ==
 
@@ -59,7 +59,7 @@ Select the gallery, choose "Apply duotone filter" in its toolbar and set both Sh
 
 = I already have a Gallery of logos. Do I need to start again? =
 
-No. Select the Gallery, or several Image blocks, click the block's icon in the toolbar and choose Simple Logo Gallery. The order, links and alternative text stay. Captions are left out. The same menu turns the logos back into a Gallery.
+No. Select the Gallery, or several Image blocks, click the block's icon in the toolbar and choose Evenr Logo Gallery. The order, links and alternative text stay. Captions are left out. The same menu turns the logos back into a Gallery.
 
 = Where do I change the alternative text of a logo? =
 

@@ -1,6 +1,6 @@
 /**
  * Pure helpers shared by the editor and the tests. The PHP renderer in
- * simple-logo-gallery.php mirrors the style functions here; keep them in step.
+ * evenr-logo-gallery.php mirrors the style functions here; keep them in step.
  */
 
 /**
@@ -80,9 +80,9 @@ export function getItemStyle( logo ) {
 	if ( ! isMeasured( logo ) ) {
 		return {};
 	}
-	const style = { '--slg-w': logo.w, '--slg-h': logo.h };
+	const style = { '--elg-w': logo.w, '--elg-h': logo.h };
 	if ( typeof logo.dy === 'number' && logo.dy !== 0 ) {
-		style[ '--slg-dy' ] = logo.dy;
+		style[ '--elg-dy' ] = logo.dy;
 	}
 	return style;
 }
@@ -94,7 +94,7 @@ export function getItemStyle( logo ) {
  * @return {string} The class.
  */
 export function getItemClass( logo ) {
-	return `wp-block-simple-logo-gallery__item${
+	return `wp-block-evenr-logo-gallery__item${
 		isMeasured( logo ) ? '' : ' is-unmeasured'
 	}`;
 }
@@ -145,12 +145,12 @@ export function getImageStyle( logo ) {
 export function getWrapperStyle( attributes ) {
 	const size = clampNumber( attributes.baseSize, SIZE );
 	const gap = clampNumber( attributes.gap, GAP );
-	const style = { '--slg-size': `${ size }px`, '--slg-gap': `${ gap }px` };
+	const style = { '--elg-size': `${ size }px`, '--elg-gap': `${ gap }px` };
 
 	if ( typeof attributes.baseSizeMobile === 'number' ) {
 		const small = clampNumber( attributes.baseSizeMobile, SIZE, size );
-		style[ '--slg-size-sm' ] = `${ small }px`;
-		style[ '--slg-gap-sm' ] = `${ round(
+		style[ '--elg-size-sm' ] = `${ small }px`;
+		style[ '--elg-gap-sm' ] = `${ round(
 			Math.min( gap, ( gap * small ) / size ),
 			1
 		) }px`;
@@ -161,7 +161,7 @@ export function getWrapperStyle( attributes ) {
 
 /**
  * Whether a CSS color is more than half transparent. PHP has the same function,
- * simple_logo_gallery_is_see_through().
+ * evenr_logo_gallery_is_see_through().
  *
  * @param {string|undefined} color CSS color.
  * @return {boolean} True when the page shows through more than the color.
@@ -178,7 +178,7 @@ function isSeeThrough( color = '' ) {
  * Get the background color that the pause button has to stand out from. The
  * color of the text still fits one that is more than half transparent, because
  * the page shows through. PHP has the same function,
- * simple_logo_gallery_get_background().
+ * evenr_logo_gallery_get_background().
  *
  * @param {Object}           attributes  Block attributes.
  * @param {string|undefined} presetClass Class WordPress gives a color of the theme.
@@ -196,7 +196,7 @@ export function getBackground( attributes, presetClass, presetColor ) {
 
 /**
  * Work out a marquee's loop. PHP has the same function,
- * simple_logo_gallery_get_marquee_loop().
+ * evenr_logo_gallery_get_marquee_loop().
  *
  * @param {number} listWidth Width of one list in pixels.
  * @param {number} speed     Speed in pixels per second.
@@ -244,15 +244,15 @@ export function getMarqueeStyle( attributes, logos ) {
 		clampNumber( attributes.marqueeSpeed, SPEED )
 	);
 	return {
-		'--slg-marquee-duration': `${ round( duration, 2 ) }s`,
-		'--slg-marquee-repeat': repeat,
+		'--elg-marquee-duration': `${ round( duration, 2 ) }s`,
+		'--elg-marquee-repeat': repeat,
 	};
 }
 
 /**
  * Reduce an image's address to the part of its file name that stays the same:
  * without the folder, the format and what WordPress adds to a name. PHP has the
- * same function, simple_logo_gallery_get_file_name().
+ * same function, evenr_logo_gallery_get_file_name().
  *
  * @param {string} url
  * @return {string} The name.
@@ -290,7 +290,7 @@ export function getLogoLabel( attributes, { context } ) {
 /**
  * Whether a Media Library item is the one behind an image. On another site, the
  * saved ID can belong to an unrelated item. PHP makes the same comparison in
- * simple_logo_gallery_get_attachment_id().
+ * evenr_logo_gallery_get_attachment_id().
  *
  * @param {Object|undefined} item Item as the REST API returns it.
  * @param {string}           url  Saved URL.
@@ -306,7 +306,7 @@ export function isMediaOf( item, url ) {
 
 /**
  * Whether a link opens in a new tab: as its logo says, and otherwise as the
- * gallery does. PHP does the same in simple_logo_gallery_render_logo().
+ * gallery does. PHP does the same in evenr_logo_gallery_render_logo().
  *
  * @param {Object} logo    Logo attributes.
  * @param {Object} gallery Gallery attributes.

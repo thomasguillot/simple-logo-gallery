@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <phpunit bootstrap="tests/php/bootstrap.php" colors="true" beStrictAboutTestsThatDoNotTestAnything="true">
 	<testsuites>
-		<testsuite name="simple-logo-gallery">
+		<testsuite name="evenr-logo-gallery">
 			<directory suffix="-test.php">tests/php</directory>
 		</testsuite>
 	</testsuites>

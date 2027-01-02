@@ -6,8 +6,8 @@ const path = require( 'path' );
 // eslint-disable-next-line import/no-extraneous-dependencies -- provided by @wordpress/scripts.
 const { expect, test } = require( '@playwright/test' );
 
-const GALLERY = 'simple-logo-gallery/logo-gallery';
-const LOGO = 'simple-logo-gallery/logo';
+const GALLERY = 'evenr/logo-gallery';
+const LOGO = 'evenr/logo';
 const images = path.join( __dirname, '..', '..', '.wordpress-org' );
 const wide = 'banner-772x250.png';
 const square = 'icon-128x128.png';
@@ -114,7 +114,7 @@ async function openPost( page, content ) {
 		const frame = document.querySelector( 'iframe[name="editor-canvas"]' );
 		const canvas = frame ? frame.contentDocument : document;
 		const galleries = canvas?.querySelectorAll(
-			'.wp-block-simple-logo-gallery-logo-gallery'
+			'.wp-block-evenr-logo-gallery'
 		);
 		return (
 			canvas?.readyState === 'complete' &&
@@ -127,7 +127,7 @@ async function openPost( page, content ) {
 				( gallery ) =>
 					canvas.defaultView
 						.getComputedStyle( gallery )
-						.getPropertyValue( '--slg-current-size' ) !== ''
+						.getPropertyValue( '--elg-current-size' ) !== ''
 			)
 		);
 	} );
@@ -369,7 +369,7 @@ async function getPrintedAlts( page ) {
 		)
 	);
 	return page
-		.locator( '.wp-block-simple-logo-gallery__image' )
+		.locator( '.wp-block-evenr-logo-gallery__image' )
 		.evaluateAll( ( pictures ) => pictures.map( ( { alt } ) => alt ) );
 }
 
@@ -489,7 +489,7 @@ test( 'a new gallery starts with more spacing and no pause button, and an older 
 	await page.getByRole( 'button', { name: 'Block Inserter' } ).click();
 	await page.getByRole( 'searchbox', { name: 'Search' } ).fill( 'marquee' );
 	await page
-		.getByRole( 'option', { name: 'Simple Logo Gallery', exact: true } )
+		.getByRole( 'option', { name: 'Evenr Logo Gallery', exact: true } )
 		.click();
 	await expect
 		.poll( () =>
@@ -505,8 +505,8 @@ test( 'a new gallery starts with more spacing and no pause button, and an older 
 
 	const content = await save( page );
 	expect( content.match( /<!-- wp:[a-z-]+\/logo-gallery.*?-->/g ) ).toEqual( [
-		'<!-- wp:simple-logo-gallery/logo-gallery -->',
-		'<!-- wp:simple-logo-gallery/logo-gallery {"gap":32,"marqueePauseButton":false} /-->',
+		'<!-- wp:evenr/logo-gallery -->',
+		'<!-- wp:evenr/logo-gallery {"gap":32,"marqueePauseButton":false} /-->',
 	] );
 } );
 
@@ -578,7 +578,7 @@ test( 'a core Gallery becomes a logo gallery and back', async ( { page } ) => {
 	const plain = [ second.id, second.url, second.alt, undefined ];
 
 	await selectFirst( page, 'core/gallery' );
-	await change( 'Gallery', 'Simple Logo Gallery' );
+	await change( 'Gallery', 'Evenr Logo Gallery' );
 	await waitForSizes( page );
 	expect( ( await getBlocks() )[ 0 ] ).toEqual( {
 		name: GALLERY,
@@ -590,7 +590,7 @@ test( 'a core Gallery becomes a logo gallery and back', async ( { page } ) => {
 	} );
 
 	await selectFirst( page, GALLERY );
-	await change( 'Simple Logo Gallery', 'Gallery' );
+	await change( 'Evenr Logo Gallery', 'Gallery' );
 	expect( ( await getBlocks() )[ 0 ] ).toMatchObject( {
 		name: 'core/gallery',
 		align: 'wide',
@@ -604,7 +604,7 @@ test( 'a core Gallery becomes a logo gallery and back', async ( { page } ) => {
 			.dispatch( 'core/block-editor' )
 			.multiSelect( getBlockOrder()[ 1 ], getBlockOrder()[ 2 ] );
 	} );
-	await change( /Image|Multiple blocks/, 'Simple Logo Gallery' );
+	await change( /Image|Multiple blocks/, 'Evenr Logo Gallery' );
 	await waitForSizes( page );
 	// A cropped thumbnail is square, and the whole banner is wide.
 	const measured = ( await getLogos( page ) )[ 1 ];
@@ -662,7 +662,7 @@ test( 'logos made from images keep the alt texts of the images', async ( {
 						} ),
 						createBlock( 'core/image', attributes ),
 					] ),
-					'simple-logo-gallery/logo-gallery'
+					'evenr/logo-gallery'
 				)
 			);
 		},
@@ -823,7 +823,7 @@ test( 'an empty logo takes a file, or goes away', async ( { page } ) => {
 			[ GALLERY, LOGO, { w, h } ]
 		);
 	const placeholder = canvas.locator(
-		'.wp-block-simple-logo-gallery__item.is-empty'
+		'.wp-block-evenr-logo-gallery__item.is-empty'
 	);
 	const getAlts = async () =>
 		( await getLogos( page ) ).map( ( { alt } ) => alt );
@@ -858,7 +858,7 @@ test( 'an empty logo takes a file, or goes away', async ( { page } ) => {
 	// It is not saved, also while it is there, and goes from a copy too.
 	await addEmpty();
 	const content = await save( page );
-	expect( content.match( /wp:simple-logo-gallery\/logo /g ) ).toHaveLength(
+	expect( content.match( /wp:evenr-logo-gallery\/logo /g ) ).toHaveLength(
 		4
 	);
 	await expect( placeholder ).toHaveCount( 1 );
@@ -940,7 +940,7 @@ test( 'an empty logo with a name stays, also when its upload fails', async ( {
 	);
 	const placeholder = page
 		.frameLocator( 'iframe[name="editor-canvas"]' )
-		.locator( '.wp-block-simple-logo-gallery__item.is-empty' );
+		.locator( '.wp-block-evenr-logo-gallery__item.is-empty' );
 	await expect( placeholder ).toBeVisible();
 	await selectNth( page, LOGO, 1 );
 	await selectNth( page, LOGO, 0 );
@@ -1038,7 +1038,7 @@ test( 'the sidebar lists the logos, and leads back from one to its gallery', asy
 		settings.getByRole( 'textbox', { name: 'Alternative text' } )
 	).toHaveValue( 'Quillby' );
 	await settings
-		.getByRole( 'button', { name: 'Go to "Simple Logo Gallery" block' } )
+		.getByRole( 'button', { name: 'Go to "Evenr Logo Gallery" block' } )
 		.click();
 	await expect.poll( () => getSelected( page ) ).toBe( GALLERY );
 	expect( await isDirty( page ) ).toBe( false );
@@ -1579,11 +1579,11 @@ test( 'the outline of a selected logo holds its artwork', async ( {
 		block( GALLERY, {}, block( LOGO, { ...logo, w: 1, h: 1, dy: 0.2 } ) )
 	);
 	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
-	const item = canvas.locator( '.wp-block-simple-logo-gallery__item' );
+	const item = canvas.locator( '.wp-block-evenr-logo-gallery__item' );
 	// Both stylesheets of the block can arrive after the logo itself.
 	await expect( item ).toHaveCSS( 'translate', '0px -20%' );
 	await expect(
-		item.locator( '.wp-block-simple-logo-gallery__logo' )
+		item.locator( '.wp-block-evenr-logo-gallery__logo' )
 	).toHaveCSS( 'position', 'relative' );
 	// Measured in one go, because the page can still move between two calls.
 	const { gallery, outline, artwork } = await item.evaluate( ( element ) => {
@@ -1591,7 +1591,7 @@ test( 'the outline of a selected logo holds its artwork', async ( {
 		return {
 			gallery: box(
 				element
-					.closest( '.wp-block-simple-logo-gallery-logo-gallery' )
+					.closest( '.wp-block-evenr-logo-gallery' )
 					.getBoundingClientRect()
 			),
 			outline: box( element.getBoundingClientRect() ),
@@ -1610,8 +1610,8 @@ test( 'the outline of a selected logo holds its artwork', async ( {
 	await expect( item ).toHaveClass( /is-selected/ );
 	const line = await changedBy(
 		page,
-		item.locator( '.wp-block-simple-logo-gallery__logo' ),
-		'.wp-block-simple-logo-gallery__item::after{display:none!important}'
+		item.locator( '.wp-block-evenr-logo-gallery__logo' ),
+		'.wp-block-evenr-logo-gallery__item::after{display:none!important}'
 	);
 	expect( line.count ).toBeGreaterThan( 0 );
 	expect( line.inside ).toBe( 0 );
@@ -1620,7 +1620,7 @@ test( 'the outline of a selected logo holds its artwork', async ( {
 test( 'a marquee has a pause button that can be turned off', async ( {
 	page,
 } ) => {
-	const url = '/wp-content/plugins/simple-logo-gallery/logo.png';
+	const url = '/wp-content/plugins/evenr-logo-gallery/logo.png';
 	const logo = block( LOGO, { url, alt: 'A', w: 2, h: 1 } );
 	await openPost(
 		page,
@@ -1631,9 +1631,9 @@ test( 'a marquee has a pause button that can be turned off', async ( {
 	);
 	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
 	const galleries = canvas.locator(
-		'.wp-block-simple-logo-gallery-logo-gallery'
+		'.wp-block-evenr-logo-gallery'
 	);
-	const button = '.wp-block-simple-logo-gallery__pause';
+	const button = '.wp-block-evenr-logo-gallery__pause';
 	await expect( galleries ).toHaveCount( 4 );
 	expect(
 		await page.evaluate( () =>
@@ -1671,7 +1671,7 @@ test( 'a marquee has a pause button that can be turned off', async ( {
 test( 'the pause button stops the marquee and turns into a play button', async ( {
 	page,
 } ) => {
-	const url = '/wp-content/plugins/simple-logo-gallery/logo.png';
+	const url = '/wp-content/plugins/evenr-logo-gallery/logo.png';
 	const logo = block( LOGO, {
 		url,
 		alt: 'A',
@@ -1692,17 +1692,17 @@ test( 'the pause button stops the marquee and turns into a play button', async (
 		)
 	);
 	const [ first, second, third ] = await page
-		.locator( '.wp-block-simple-logo-gallery-logo-gallery' )
+		.locator( '.wp-block-evenr-logo-gallery' )
 		.all();
 	const checkbox = first.getByRole( 'checkbox', { name: 'Pause logos' } );
-	const label = first.locator( '.wp-block-simple-logo-gallery__pause' );
+	const label = first.locator( '.wp-block-evenr-logo-gallery__pause' );
 	const pauseIcon = first.locator(
-		'.wp-block-simple-logo-gallery__pause-icon'
+		'.wp-block-evenr-logo-gallery__pause-icon'
 	);
 	const playIcon = first.locator(
-		'.wp-block-simple-logo-gallery__play-icon'
+		'.wp-block-evenr-logo-gallery__play-icon'
 	);
-	const track = '.wp-block-simple-logo-gallery__track';
+	const track = '.wp-block-evenr-logo-gallery__track';
 	const expectState = ( gallery, state ) =>
 		expect( gallery.locator( track ) ).toHaveCSS(
 			'animation-play-state',
@@ -1722,7 +1722,7 @@ test( 'the pause button stops the marquee and turns into a play button', async (
 	// At the end of the row, whatever the alignment, and beside the logos.
 	for ( const gallery of [ first, third ] ) {
 		const button = gallery.locator(
-			'.wp-block-simple-logo-gallery__pause'
+			'.wp-block-evenr-logo-gallery__pause'
 		);
 		expect( await getEnd( button ) ).toBeCloseTo(
 			await getEnd( gallery ),
@@ -1730,7 +1730,7 @@ test( 'the pause button stops the marquee and turns into a play button', async (
 		);
 		expect( ( await button.boundingBox() ).x ).toBeGreaterThanOrEqual(
 			await getEnd(
-				gallery.locator( '.wp-block-simple-logo-gallery__viewport' )
+				gallery.locator( '.wp-block-evenr-logo-gallery__viewport' )
 			)
 		);
 	}
@@ -1753,7 +1753,7 @@ test( 'the pause button stops the marquee and turns into a play button', async (
 	await expectState( first, 'running' );
 
 	// Turned off, only the keyboard finds the button.
-	const hidden = second.locator( '.wp-block-simple-logo-gallery__pause' );
+	const hidden = second.locator( '.wp-block-evenr-logo-gallery__pause' );
 	await expect( hidden ).toHaveCSS( 'opacity', '0' );
 	await expect( hidden ).toHaveCSS( 'pointer-events', 'none' );
 	await second.getByRole( 'link' ).last().focus();
@@ -1773,7 +1773,7 @@ test( 'the pause button stops the marquee and turns into a play button', async (
 	await page.keyboard.press( 'Tab' );
 	await expect( hidden ).toHaveCSS( 'opacity', '0' );
 	await expectState( second, 'running' );
-	await second.locator( '.wp-block-simple-logo-gallery__viewport' ).hover();
+	await second.locator( '.wp-block-evenr-logo-gallery__viewport' ).hover();
 	await expectState( second, 'paused' );
 	await page.mouse.move( 0, 0 );
 	await second.getByRole( 'link' ).first().focus();
@@ -1789,7 +1789,7 @@ test( 'the pause button stops the marquee and turns into a play button', async (
 
 	await page.emulateMedia( { reducedMotion: 'reduce' } );
 	await expect( label ).toBeHidden();
-	const item = '.wp-block-simple-logo-gallery__item';
+	const item = '.wp-block-evenr-logo-gallery__item';
 	const left = await first.locator( item ).first().boundingBox();
 	expect( left.x ).toBeCloseTo( ( await first.boundingBox() ).x, 0 );
 	expect( await getEnd( third.locator( item ).first() ) ).toBeCloseTo(
@@ -1822,7 +1822,7 @@ async function openMarquee( page, count = 8, attributes = {} ) {
 					.slice( 0, count )
 					.map( ( name ) =>
 						block( LOGO, {
-							url: `/wp-content/plugins/simple-logo-gallery/demo/logos/${ name }.svg`,
+							url: `/wp-content/plugins/evenr-logo-gallery/demo/logos/${ name }.svg`,
 							alt: name,
 							w: 2,
 							h: 0.6,
@@ -1834,13 +1834,13 @@ async function openMarquee( page, count = 8, attributes = {} ) {
 	);
 	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
 	const gallery = canvas.locator(
-		'.wp-block-simple-logo-gallery-logo-gallery'
+		'.wp-block-evenr-logo-gallery'
 	);
 	await expect( gallery ).toBeVisible();
 	return {
 		canvas,
 		gallery,
-		track: gallery.locator( '.wp-block-simple-logo-gallery__track' ),
+		track: gallery.locator( '.wp-block-evenr-logo-gallery__track' ),
 		logos: gallery.locator( '[data-block]' ),
 		copies: gallery.locator( '[aria-hidden="true"] > li' ),
 	};
@@ -1866,7 +1866,7 @@ const countRows = ( logos ) =>
 	);
 
 const expectScrolling = async ( { track, copies } ) => {
-	await expect( track ).toHaveCSS( 'animation-name', 'slg-marquee' );
+	await expect( track ).toHaveCSS( 'animation-name', 'elg-marquee' );
 	await expect( copies.first() ).toBeAttached();
 };
 
@@ -2052,13 +2052,13 @@ test( 'a marquee looks in the editor as it does on the page', async ( {
 			const view = element.ownerDocument.defaultView;
 			const find = ( name ) =>
 				element.querySelector(
-					`.wp-block-simple-logo-gallery__${ name }`
+					`.wp-block-evenr-logo-gallery__${ name }`
 				);
 			const { animationName, animationDuration, animationDirection } =
 				view.getComputedStyle( find( 'track' ) );
 			const items = Array.from(
 				element.querySelectorAll(
-					'.wp-block-simple-logo-gallery__item'
+					'.wp-block-evenr-logo-gallery__item'
 				)
 			);
 			const left = items[ 0 ].getBoundingClientRect().left;
@@ -2090,7 +2090,7 @@ test( 'a marquee looks in the editor as it does on the page', async ( {
 			window.wp.data.select( 'core/editor' ).getPermalink()
 		)
 	);
-	const onPage = page.locator( '.wp-block-simple-logo-gallery-logo-gallery' );
+	const onPage = page.locator( '.wp-block-evenr-logo-gallery' );
 	await onPage.evaluate( setWidth, width );
 	expect( inEditor ).toEqual( await read( onPage ) );
 } );
@@ -2106,7 +2106,7 @@ test( 'a gallery has the background color picked for it, in the editor and on th
 			const { backgroundColor, fontSize, padding } =
 				view.getComputedStyle( element );
 			const pause = element.querySelector(
-				'.wp-block-simple-logo-gallery__pause'
+				'.wp-block-evenr-logo-gallery__pause'
 			);
 			return {
 				backgroundColor,
@@ -2129,7 +2129,7 @@ test( 'a gallery has the background color picked for it, in the editor and on th
 		const front = await page.context().newPage();
 		await front.goto( address );
 		const result = await read(
-			front.locator( '.wp-block-simple-logo-gallery-logo-gallery' )
+			front.locator( '.wp-block-evenr-logo-gallery' )
 		);
 		await front.close();
 		return result;
@@ -2150,7 +2150,7 @@ test( 'a gallery has the background color picked for it, in the editor and on th
 	await page.keyboard.press( 'Escape' );
 	const content = await save( page );
 	expect( content ).toMatch( /"backgroundColor":"(black|contrast)"/ );
-	expect( content ).not.toContain( 'slg-background' );
+	expect( content ).not.toContain( 'elg-background' );
 	await selectFirst( page, 'core/paragraph' );
 	await expect( gallery ).toHaveClass( /is-layout-marquee/ );
 	const dark = await read( gallery );
@@ -2358,7 +2358,7 @@ test( 'a marquee opens into rows for a logo that is dragged over it', async ( {
 		names
 			.map( ( name ) =>
 				block( LOGO, {
-					url: `/wp-content/plugins/simple-logo-gallery/demo/logos/${ name }.svg`,
+					url: `/wp-content/plugins/evenr-logo-gallery/demo/logos/${ name }.svg`,
 					alt: name,
 					w: 4,
 					h: 0.6,
@@ -2377,7 +2377,7 @@ test( 'a marquee opens into rows for a logo that is dragged over it', async ( {
 	);
 	const galleries = page
 		.frameLocator( 'iframe[name="editor-canvas"]' )
-		.locator( '.wp-block-simple-logo-gallery-logo-gallery' );
+		.locator( '.wp-block-evenr-logo-gallery' );
 	const [ from, to ] = [ galleries.nth( 0 ), galleries.nth( 1 ) ];
 	const scrolling = /is-layout-marquee/;
 	await expect( to ).toHaveClass( scrolling );
@@ -2597,7 +2597,7 @@ test( 'a logo can have a duotone of its own, in the editor and on the page', asy
 } ) => {
 	const all = [ '#7a00df', '#ffffff' ];
 	const own = [ '#cc0000', '#ffff00' ];
-	const url = '/wp-content/plugins/simple-logo-gallery/demo/logos/kettle.svg';
+	const url = '/wp-content/plugins/evenr-logo-gallery/demo/logos/kettle.svg';
 	const logo = ( duotone ) =>
 		block( LOGO, {
 			url,
@@ -2621,13 +2621,13 @@ test( 'a logo can have a duotone of its own, in the editor and on the page', asy
 
 	const check = async ( frame ) => {
 		const galleries = frame.locator(
-			'.wp-block-simple-logo-gallery-logo-gallery'
+			'.wp-block-evenr-logo-gallery'
 		);
 		await expect( galleries ).toHaveCount( 3 );
 		const getFilters = ( index ) =>
 			galleries
 				.nth( index )
-				.locator( '.wp-block-simple-logo-gallery__image' )
+				.locator( '.wp-block-evenr-logo-gallery__image' )
 				.evaluateAll( ( pictures ) =>
 					pictures.map( ( picture ) => {
 						const { filter } = window.getComputedStyle( picture );
@@ -2660,7 +2660,7 @@ test( 'a logo can have a duotone of its own, in the editor and on the page', asy
 			looped.map( ( _, index ) => [ purple, red, 'none' ][ index % 3 ] )
 		);
 		await expect(
-			galleries.nth( 1 ).locator( '.wp-block-simple-logo-gallery__pause' )
+			galleries.nth( 1 ).locator( '.wp-block-evenr-logo-gallery__pause' )
 		).toHaveCSS( 'filter', 'none' );
 	};
 	await check( page.frame( { name: 'editor-canvas' } ) );
@@ -2683,7 +2683,7 @@ test( 'the pause button of a full-width marquee keeps away from the edge of the 
 	page,
 } ) => {
 	const logo = block( LOGO, {
-		url: '/wp-content/plugins/simple-logo-gallery/logo.png',
+		url: '/wp-content/plugins/evenr-logo-gallery/logo.png',
 		w: 2,
 		h: 0.6,
 	} ).repeat( 8 );
@@ -2706,14 +2706,14 @@ test( 'the pause button of a full-width marquee keeps away from the edge of the 
 	);
 	const read = ( frame ) =>
 		frame
-			.locator( '.wp-block-simple-logo-gallery-logo-gallery' )
+			.locator( '.wp-block-evenr-logo-gallery' )
 			.evaluateAll( ( galleries ) =>
 				galleries.map( ( gallery ) => {
 					const outer = gallery.getBoundingClientRect();
 					const find = ( name ) =>
 						gallery
 							.querySelector(
-								`.wp-block-simple-logo-gallery__${ name }`
+								`.wp-block-evenr-logo-gallery__${ name }`
 							)
 							?.getBoundingClientRect();
 					const [ button, row ] = [
@@ -2925,7 +2925,7 @@ test( 'one link can open in a new tab, and the gallery sets all of them', async 
 			)
 		);
 		const targets = await view
-			.locator( '.wp-block-simple-logo-gallery__link' )
+			.locator( '.wp-block-evenr-logo-gallery__link' )
 			.evaluateAll( ( links ) =>
 				links.map( ( { target, rel } ) => [ target, rel ] )
 			);
@@ -3028,7 +3028,7 @@ test( 'transforms keep the duotone of a gallery and of a logo', async ( {
 			);
 			const logos = switchToBlockType(
 				gallery,
-				'simple-logo-gallery/logo-gallery'
+				'evenr/logo-gallery'
 			);
 			return [
 				read( logos ),
@@ -3150,7 +3150,7 @@ for ( const background of [ undefined, '#1a2b3c', '#ffe08a' ] ) {
 			gallery.evaluate( ( element ) => {
 				const view = element.ownerDocument.defaultView;
 				const viewport = element.querySelector(
-					'.wp-block-simple-logo-gallery__viewport'
+					'.wp-block-evenr-logo-gallery__viewport'
 				);
 				const { paddingLeft, paddingRight } =
 					view.getComputedStyle( element );
@@ -3163,7 +3163,7 @@ for ( const background of [ undefined, '#1a2b3c', '#ffe08a' ] ) {
 							view.getComputedStyle( item ).maskImage !== 'none'
 					),
 					hasButton: !! element.querySelector(
-						'.wp-block-simple-logo-gallery__pause'
+						'.wp-block-evenr-logo-gallery__pause'
 					),
 					hasRoom:
 						element.clientWidth -
@@ -3204,10 +3204,10 @@ for ( const background of [ undefined, '#1a2b3c', '#ffe08a' ] ) {
 		expect( await read() ).toEqual( rows );
 		await viewPost( page );
 		await expect(
-			page.locator( '.wp-block-simple-logo-gallery__pause' )
+			page.locator( '.wp-block-evenr-logo-gallery__pause' )
 		).toBeHidden();
 		await expect(
-			page.locator( '.wp-block-simple-logo-gallery__viewport' )
+			page.locator( '.wp-block-evenr-logo-gallery__viewport' )
 		).toHaveCSS( 'mask-image', 'none' );
 	} );
 }
@@ -3616,7 +3616,7 @@ test( 'adding logos keeps those whose ID means another image here', async ( {
 	const size = { w: 1, h: 1 };
 	const own = await upload( page, wide );
 	const other = await upload( page, square );
-	const elsewhere = '/wp-content/plugins/simple-logo-gallery/logo.png';
+	const elsewhere = '/wp-content/plugins/evenr-logo-gallery/logo.png';
 	const logos = [
 		{ id: 999999, url: elsewhere, alt: 'Unknown', ...size },
 		{
@@ -3758,7 +3758,7 @@ async function changedBy( page, logo, css ) {
 		element.scrollIntoView( { block: 'center' } );
 		// An image that appears between the two pictures counts as a change.
 		const pictures = element.ownerDocument.querySelectorAll(
-			'.wp-block-simple-logo-gallery__image'
+			'.wp-block-evenr-logo-gallery__image'
 		);
 		await Promise.all(
 			Array.from( pictures, ( image ) => {
@@ -3928,13 +3928,13 @@ for ( const deviceScaleFactor of [ 1, 2 ] ) {
 
 			const check = async ( frame ) => {
 				const logos = frame.locator(
-					'.wp-block-simple-logo-gallery__logo'
+					'.wp-block-evenr-logo-gallery__logo'
 				);
 				await expect( logos ).toHaveCount( 10 );
 				// The block's stylesheet can arrive after the logos.
 				await expect(
 					frame
-						.locator( '.wp-block-simple-logo-gallery__image' )
+						.locator( '.wp-block-evenr-logo-gallery__image' )
 						.first()
 				).toHaveCSS( 'position', 'absolute' );
 
@@ -3942,14 +3942,14 @@ for ( const deviceScaleFactor of [ 1, 2 ] ) {
 					const { count } = await changedBy(
 						page,
 						logos.nth( index ),
-						'.wp-block-simple-logo-gallery__logo{overflow:clip!important;overflow-clip-margin:6px!important}'
+						'.wp-block-evenr-logo-gallery__logo{overflow:clip!important;overflow-clip-margin:6px!important}'
 					);
 					expect( count ).toBe( 0 );
 
 					const { count: artwork, past } = await changedBy(
 						page,
 						logos.nth( index + 1 ),
-						'.wp-block-simple-logo-gallery__image{visibility:hidden}'
+						'.wp-block-evenr-logo-gallery__image{visibility:hidden}'
 					);
 					expect( artwork ).toBeGreaterThan( 0 );
 					expect( Math.max( ...past ) ).toBeLessThanOrEqual( 2 );
@@ -4001,7 +4001,7 @@ test( 'the focus ring of a linked logo is complete and goes around the logo', as
 	await viewPost( page );
 
 	const links = page.locator(
-		'[role="list"] .wp-block-simple-logo-gallery__link'
+		'[role="list"] .wp-block-evenr-logo-gallery__link'
 	);
 	// The browser's own ring, and a theme's right against the logo.
 	for ( const outline of [ 'revert', '3px solid #c00' ] ) {
@@ -4013,8 +4013,8 @@ test( 'the focus ring of a linked logo is complete and goes around the logo', as
 			await link.focus();
 			const { gaps, past } = await changedBy(
 				page,
-				link.locator( '.wp-block-simple-logo-gallery__logo' ),
-				'a.wp-block-simple-logo-gallery__link:focus-visible{outline:0!important}'
+				link.locator( '.wp-block-evenr-logo-gallery__logo' ),
+				'a.wp-block-evenr-logo-gallery__link:focus-visible{outline:0!important}'
 			);
 			expect( Math.min( ...past ) ).toBeGreaterThan( 0 );
 			expect( Math.max( ...past ) ).toBeLessThan( 6 );
@@ -4047,13 +4047,13 @@ test( 'the shadow a theme puts on images stays off a cropped logo', async ( {
 		content: '.single img:not(figure img){box-shadow:0 0 0 6px red}',
 	} );
 
-	const logos = page.locator( '.wp-block-simple-logo-gallery__logo' );
+	const logos = page.locator( '.wp-block-evenr-logo-gallery__logo' );
 	const shadows = [];
 	for ( let index = 0; index < 3; index++ ) {
 		const { count } = await changedBy(
 			page,
 			logos.nth( index ),
-			'.wp-block-simple-logo-gallery__image{box-shadow:none!important}'
+			'.wp-block-evenr-logo-gallery__image{box-shadow:none!important}'
 		);
 		shadows.push( count > 0 );
 	}
@@ -4083,14 +4083,14 @@ test( 'a narrow marquee keeps its logos off the button and in view', async ( {
 	await viewPost( page );
 
 	const [ narrow, roomy ] = await page
-		.locator( '.wp-block-simple-logo-gallery-logo-gallery' )
+		.locator( '.wp-block-evenr-logo-gallery' )
 		.all();
 	await narrow.getByRole( 'checkbox' ).focus();
 	await page.keyboard.press( 'Space' );
 	const { inside } = await changedBy(
 		page,
-		narrow.locator( '.wp-block-simple-logo-gallery__pause' ),
-		'.wp-block-simple-logo-gallery__image{visibility:hidden}'
+		narrow.locator( '.wp-block-evenr-logo-gallery__pause' ),
+		'.wp-block-evenr-logo-gallery__image{visibility:hidden}'
 	);
 	expect( inside ).toBe( 0 );
 
@@ -4104,7 +4104,7 @@ test( 'a narrow marquee keeps its logos off the button and in view', async ( {
 				link.evaluate( ( element ) => {
 					const box = element.getBoundingClientRect();
 					const view = element
-						.closest( '.wp-block-simple-logo-gallery__viewport' )
+						.closest( '.wp-block-evenr-logo-gallery__viewport' )
 						.getBoundingClientRect();
 					return box.left >= view.left && box.right <= view.right;
 				} )
@@ -4149,9 +4149,9 @@ test( 'new logos show at once while they upload, and nothing temporary is saved'
 		.setInputFiles(
 			[ wide, square ].map( ( name ) => path.join( images, name ) )
 		);
-	const items = canvas.locator( '.wp-block-simple-logo-gallery__item' );
+	const items = canvas.locator( '.wp-block-evenr-logo-gallery__item' );
 	const waiting = canvas.locator(
-		'.wp-block-simple-logo-gallery__item.is-transient'
+		'.wp-block-evenr-logo-gallery__item.is-transient'
 	);
 	await expect( waiting ).toHaveCount( 2 );
 	await expect( waiting.locator( '.components-spinner' ) ).toHaveCount( 2 );
@@ -4167,7 +4167,7 @@ test( 'new logos show at once while they upload, and nothing temporary is saved'
 			] )
 		);
 	await expect(
-		canvas.locator( '.wp-block-simple-logo-gallery__item.is-unmeasured' )
+		canvas.locator( '.wp-block-evenr-logo-gallery__item.is-unmeasured' )
 	).toHaveCount( 0 );
 	const sizes = await getSizes();
 	const getSelectedIndex = () =>
@@ -4396,7 +4396,7 @@ test( 'an upload that ends after somebody left the pattern is saved with it', as
 			const { content } = await window.wp.apiFetch( {
 				path: `/wp/v2/blocks/${ id }?context=edit&time=${ Date.now() }`,
 			} );
-			return content.raw.match( /wp:simple-logo-gallery\/logo .*?-->/g );
+			return content.raw.match( /wp:evenr-logo-gallery\/logo .*?-->/g );
 		}, pattern.id );
 	// Saved too early, it has no empty logo, and can be saved again.
 	expect( await savePattern() ).toHaveLength( 1 );
@@ -4425,7 +4425,7 @@ test( 'an upload that ends in the code editor is saved', async ( { page } ) => {
 	const code = page.locator( '.editor-post-text-editor' );
 	await expect( code ).toHaveValue( /banner/ );
 	expect(
-		( await code.inputValue() ).match( /wp:simple-logo-gallery\/logo /g )
+		( await code.inputValue() ).match( /wp:evenr-logo-gallery\/logo /g )
 	).toHaveLength( 1 );
 	await uploads.finish( 0 );
 	await expect( code ).toHaveValue( /icon-128x128/ );
@@ -4723,7 +4723,7 @@ test( 'nothing can be added to a gallery with a locked layout', async ( {
 	const toolbar = page.getByRole( 'toolbar', { name: 'Block tools' } );
 	const items = page
 		.frameLocator( 'iframe[name="editor-canvas"]' )
-		.locator( '.wp-block-simple-logo-gallery__item' );
+		.locator( '.wp-block-evenr-logo-gallery__item' );
 	for ( const index of locks.keys() ) {
 		await selectNth( page, GALLERY, index );
 		await expect(
@@ -4766,12 +4766,12 @@ test( 'a logo without a size looks in a synced pattern as it does on the page', 
 	await openPost( page, block( 'block', { ref: pattern.id } ) );
 	const getSize = async ( frame ) => {
 		const box = await frame
-			.locator( '.wp-block-simple-logo-gallery__logo' )
+			.locator( '.wp-block-evenr-logo-gallery__logo' )
 			.boundingBox();
 		return [ Math.round( box.width ), Math.round( box.height ) ];
 	};
 	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
-	await canvas.locator( '.wp-block-simple-logo-gallery__logo' ).waitFor();
+	await canvas.locator( '.wp-block-evenr-logo-gallery__logo' ).waitFor();
 	await page.waitForTimeout( 1500 );
 	const size = await getSize( canvas );
 	expect( await isDirty( page ) ).toBe( false );
@@ -4833,7 +4833,7 @@ for ( const [ name, attributes, size, gap ] of [
 		await page.setViewportSize( { width: 390, height: 844 } );
 		await viewPost( page );
 		const [ wrap, short, long ] = await page
-			.locator( '.wp-block-simple-logo-gallery-logo-gallery' )
+			.locator( '.wp-block-evenr-logo-gallery' )
 			.evaluateAll( ( galleries ) =>
 				galleries.map( ( element ) => {
 					const { left, right } = element.getBoundingClientRect();
@@ -4909,7 +4909,7 @@ test( 'the list styles of Kadence stay off a gallery', async ( { page } ) => {
 		)
 	);
 	await viewPost( page );
-	const list = page.locator( '.wp-block-simple-logo-gallery__list' );
+	const list = page.locator( '.wp-block-evenr-logo-gallery__list' );
 	const css =
 		'.single-content ul{margin:0 0 32px;padding-left:2em;font-size:17px}';
 	await list.evaluate( ( element ) =>
@@ -4944,7 +4944,7 @@ test( 'the focus outline of Twenty Twenty-One goes around a cropped logo', async
 	);
 	const read = async ( index ) => {
 		const link = page
-			.locator( '.wp-block-simple-logo-gallery__link' )
+			.locator( '.wp-block-evenr-logo-gallery__link' )
 			.nth( index );
 		await link.focus();
 		return link.evaluate( ( element ) =>

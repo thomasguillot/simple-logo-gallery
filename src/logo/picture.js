@@ -8,7 +8,7 @@ import { Spinner } from '@wordpress/components';
  */
 import { getImageStyle, hasCrop } from '../utils';
 
-const BLOCK = 'wp-block-simple-logo-gallery';
+const BLOCK = 'wp-block-evenr-logo-gallery';
 
 /**
  * The image of a logo in its box, with a spinner while it uploads.

@@ -1,8 +1,8 @@
-# Simple Logo Gallery documentation
+# Evenr Logo Gallery documentation
 
 How to add your logos, set how they show and fix what looks wrong.
 
-**Getting started**: [Install Simple Logo Gallery](install.md), [Your first gallery](first-gallery.md)
+**Getting started**: [Install Evenr Logo Gallery](install.md), [Your first gallery](first-gallery.md)
 
 **Guides**
 

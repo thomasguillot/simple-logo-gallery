@@ -19,7 +19,7 @@ You can also use your theme's stylesheet.
 3. Add this to your CSS:
 
 ```css
-.wp-block-simple-logo-gallery__item.is-larger {
+.wp-block-evenr-logo-gallery__item.is-larger {
 	scale: 1.3;
 }
 ```
@@ -31,11 +31,11 @@ The logo grows in place. The others do not move to make room, so keep the number
 Use the link in your selector. The image inside a link does not take the pointer, so `__image:hover` does nothing there. This shows linked logos in gray until someone points at them:
 
 ```css
-.wp-block-simple-logo-gallery__link .wp-block-simple-logo-gallery__image {
+.wp-block-evenr-logo-gallery__link .wp-block-evenr-logo-gallery__image {
 	filter: grayscale(1);
 }
 
-.wp-block-simple-logo-gallery__link:hover .wp-block-simple-logo-gallery__image {
+.wp-block-evenr-logo-gallery__link:hover .wp-block-evenr-logo-gallery__image {
 	filter: none;
 }
 ```
@@ -50,8 +50,8 @@ Put it on `__item`, which is as big as the logo. A shadow on `__image` does not 
 2. Add this to your CSS:
 
 ```css
-.wp-block-simple-logo-gallery-logo-gallery.is-layout-marquee.no-fade {
-	--slg-fade: 0px;
+.wp-block-evenr-logo-gallery.is-layout-marquee.no-fade {
+	--elg-fade: 0px;
 }
 ```
 
@@ -60,14 +60,14 @@ The background color of a gallery is not part of the fade: the logos fade out, a
 ## Change the color of the pause button
 
 ```css
-.wp-block-simple-logo-gallery-logo-gallery.is-layout-marquee .wp-block-simple-logo-gallery__pause {
+.wp-block-evenr-logo-gallery.is-layout-marquee .wp-block-evenr-logo-gallery__pause {
 	color: #ffe08a;
 }
 ```
 
 ## Change the output in PHP
 
-The plugin has no hooks of its own. WordPress's [`render_block`](https://developer.wordpress.org/reference/hooks/render_block/) filters apply, such as `render_block_simple-logo-gallery/logo-gallery`.
+The plugin has no hooks of its own. WordPress's [`render_block`](https://developer.wordpress.org/reference/hooks/render_block/) filters apply, such as `render_block_evenr/logo-gallery`.
 
 ### Show the pause button on every marquee
 
@@ -77,7 +77,7 @@ To change a setting, change the attribute before the block is printed, with [`re
 add_filter(
 	'render_block_data',
 	function ( $block ) {
-		if ( 'simple-logo-gallery/logo-gallery' === $block['blockName'] ) {
+		if ( 'evenr/logo-gallery' === $block['blockName'] ) {
 			$block['attrs']['marqueePauseButton'] = true;
 		}
 		return $block;

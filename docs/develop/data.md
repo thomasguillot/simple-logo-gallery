@@ -9,9 +9,9 @@ This page is for developers.
 A gallery is a block with one inner block for each logo:
 
 ```html
-<!-- wp:simple-logo-gallery/logo-gallery {"gap":32} -->
-<!-- wp:simple-logo-gallery/logo {"id":10,"url":"https://example.com/wp-content/uploads/quillby.png","alt":"Quillby","hasOwnAlt":true,"w":2.208,"h":0.44,"crop":[0.1613,0.32,0.6775,0.36]} /-->
-<!-- /wp:simple-logo-gallery/logo-gallery -->
+<!-- wp:evenr/logo-gallery {"gap":32} -->
+<!-- wp:evenr/logo {"id":10,"url":"https://example.com/wp-content/uploads/quillby.png","alt":"Quillby","hasOwnAlt":true,"w":2.208,"h":0.44,"crop":[0.1613,0.32,0.6775,0.36]} /-->
+<!-- /wp:evenr/logo-gallery -->
 ```
 
 Only these comments are saved, so nothing shows without the plugin. The plugin adds no options, tables or post meta.

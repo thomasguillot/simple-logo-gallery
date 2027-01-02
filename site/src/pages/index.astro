@@ -14,7 +14,7 @@ const title = ( name ) => name[ 0 ].toUpperCase() + name.slice( 1 );
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Simple Logo Gallery: a logo row that looks even, for WordPress</title>
+<title>Evenr Logo Gallery: a logo row that looks even, for WordPress</title>
 <meta name="description" content="A WordPress block that sizes each logo by how heavy it looks, so a row of mismatched logos reads as one even line. No JavaScript on your site.">
 <meta name="color-scheme" content="dark">
 <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
@@ -23,16 +23,16 @@ const title = ( name ) => name[ 0 ].toUpperCase() + name.slice( 1 );
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
-	<p class="name">Simple Logo Gallery</p>
+	<p class="name">Evenr Logo Gallery</p>
 	<nav aria-label="Project">
-		<a href="https://github.com/thomasguillot/simple-logo-gallery">Source on GitHub</a>
+		<a href="https://github.com/thomasguillot/evenr-logo-gallery">Source on GitHub</a>
 	</nav>
 </header>
 
 <main id="main" tabindex="-1">
 	<div class="hero">
 		<div class="stage" id="stage">
-			<LogoRow id="hero-row" logos={logos} style="--slg-size:clamp(22px,4.5vw,70px);--slg-gap:calc(var(--slg-size)*.55);--slg-size-sm:30px;--slg-gap-sm:18px" />
+			<LogoRow id="hero-row" logos={logos} style="--elg-size:clamp(22px,4.5vw,70px);--elg-gap:calc(var(--elg-size)*.55);--elg-size-sm:30px;--elg-gap-sm:18px" />
 			<script is:inline>(function(g){if(matchMedia('(prefers-reduced-motion: reduce)').matches){return}g.classList.add('is-same-height');g.querySelectorAll('li').forEach(function(l){l.classList.add('is-unmeasured')})})(document.getElementById('hero-row'))</script>
 		</div>
 		<div class="pitch">
@@ -40,7 +40,7 @@ const title = ( name ) => name[ 0 ].toUpperCase() + name.slice( 1 );
 			<div class="side">
 				<p>A WordPress block that sizes each logo by how heavy it looks, not by the height of its file.</p>
 				<div class="actions">
-					<a class="button" href="https://github.com/thomasguillot/simple-logo-gallery/releases/latest">Download the plugin</a>
+					<a class="button" href="https://github.com/thomasguillot/evenr-logo-gallery/releases/latest">Download the plugin</a>
 					<span class="seg" role="group" aria-label="Sizing of the row above">
 						<button type="button" id="mode-height" aria-pressed="false">Same height</button>
 						<button type="button" id="mode-balanced" aria-pressed="true">Balanced</button>
@@ -63,8 +63,8 @@ const title = ( name ) => name[ 0 ].toUpperCase() + name.slice( 1 );
 				logos.map( ( logo, i ) => (
 					<li class="cell">
 						<div class="plate">
-							<div class="wp-block-simple-logo-gallery-logo-gallery is-justified-center">
-								<div class="wp-block-simple-logo-gallery__list">
+							<div class="wp-block-evenr-logo-gallery is-justified-center">
+								<div class="wp-block-evenr-logo-gallery__list">
 									<LogoItem logo={logo} tag="div" />
 								</div>
 							</div>
@@ -104,7 +104,7 @@ const title = ( name ) => name[ 0 ].toUpperCase() + name.slice( 1 );
 	<section class="try" aria-labelledby="try-title">
 		<h2 id="try-title">Set a size, a spacing and a layout. Resize the window.</h2>
 		<div class="bench">
-			<LogoRow id="try-row" logos={logos} copies={3} style="--slg-size:40px;--slg-gap:28px;--slg-marquee-repeat:2" />
+			<LogoRow id="try-row" logos={logos} copies={3} style="--elg-size:40px;--elg-gap:28px;--elg-marquee-repeat:2" />
 		</div>
 		<form class="controls" id="controls">
 			<div class="range">
@@ -130,7 +130,7 @@ const title = ( name ) => name[ 0 ].toUpperCase() + name.slice( 1 );
 		<h2 id="get-title">Get the plugin</h2>
 		<div>
 			<p>Download the zip from GitHub, then upload it under Plugins → Add Plugin in WordPress. It needs WordPress 7.0 and PHP 8.3 or newer.</p>
-			<p><a class="button" href="https://github.com/thomasguillot/simple-logo-gallery/releases/latest">Download the latest release</a></p>
+			<p><a class="button" href="https://github.com/thomasguillot/evenr-logo-gallery/releases/latest">Download the latest release</a></p>
 		</div>
 	</section>
 </main>

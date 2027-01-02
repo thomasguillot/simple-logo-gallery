@@ -8,9 +8,9 @@ This page is for editors. Before you start, have your logo files at hand. [Prepa
 
 1. Open a page or a post.
 2. Choose the plus button at the top of the editor. The block inserter opens.
-3. Search for **logo** and choose **Simple Logo Gallery**. An empty box appears on the page. You can also type `/logo` on an empty line.
+3. Search for **logo** and choose **Evenr Logo Gallery**. An empty box appears on the page. You can also type `/logo` on an empty line.
 
-<!-- site: Shot name="first-gallery-1" alt="The empty Simple Logo Gallery block, with the text Drag and drop logos, upload, or choose from your library, and the buttons Upload and Media Library." -->
+<!-- site: Shot name="first-gallery-1" alt="The empty Evenr Logo Gallery block, with the text Drag and drop logos, upload, or choose from your library, and the buttons Upload and Media Library." -->
 
 ## Add your logos
 

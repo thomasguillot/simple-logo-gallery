@@ -94,7 +94,7 @@ function LogoPlaceholder( {
 		<MediaPlaceholder
 			icon={ siteLogo }
 			labels={ {
-				title: __( 'Logo', 'simple-logo-gallery' ),
+				title: __( 'Logo', 'evenr-logo-gallery' ),
 				instructions: '',
 			} }
 			accept="image/*"
@@ -224,7 +224,7 @@ export default function LogoEdit( {
 							<ToolbarButton
 								ref={ setLinkAnchor }
 								icon={ linkIcon }
-								label={ __( 'Link', 'simple-logo-gallery' ) }
+								label={ __( 'Link', 'evenr-logo-gallery' ) }
 								isActive={ !! href }
 								aria-expanded={ isEditingLink }
 								onClick={ () =>

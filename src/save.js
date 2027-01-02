@@ -13,7 +13,7 @@ import { isEmptyLogo } from './utils';
 
 /**
  * Save the logos as inner blocks. PHP renders the markup, see
- * simple_logo_gallery_render(). InnerBlocks.Content would save empty ones too.
+ * evenr_logo_gallery_render(). InnerBlocks.Content would save empty ones too.
  *
  * @param {Object}           props
  * @param {Object[]|Element} props.innerBlocks The logos, or what WordPress puts there to find texts.

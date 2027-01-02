@@ -2,11 +2,11 @@
 
 Report a problem, fix one, or make the documentation better.
 
-Simple Logo Gallery is free software. Help is welcome, and small things count.
+Evenr Logo Gallery is free software. Help is welcome, and small things count.
 
 ## Report a problem
 
-Open an [issue](https://github.com/thomasguillot/simple-logo-gallery/issues). These help most:
+Open an [issue](https://github.com/thomasguillot/evenr-logo-gallery/issues). These help most:
 
 - what you did, what you expected and what happened;
 - your versions of WordPress, PHP and the plugin;
@@ -39,4 +39,4 @@ They follow [Conventional Commits](https://www.conventionalcommits.org/), becaus
 
 ## License
 
-Simple Logo Gallery is under the GNU GPL, version 2 or later. What you contribute is under the same license.
+Evenr Logo Gallery is under the GNU GPL, version 2 or later. What you contribute is under the same license.

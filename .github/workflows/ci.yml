@@ -43,11 +43,11 @@ jobs:
         run: npm run release:archive
 
       - name: Upload the plugin zip
-        # Unzips to a simple-logo-gallery/ folder, ready to install for testing.
+        # Unzips to an evenr-logo-gallery/ folder, ready to install for testing.
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: simple-logo-gallery
-          path: release/simple-logo-gallery
+          name: evenr-logo-gallery
+          path: release/evenr-logo-gallery
           if-no-files-found: error
 
   site:

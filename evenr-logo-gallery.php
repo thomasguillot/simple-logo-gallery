@@ -1,7 +1,7 @@
 <?php
 /**
- * Plugin Name:       Simple Logo Gallery
- * Plugin URI:        https://github.com/thomasguillot/simple-logo-gallery
+ * Plugin Name:       Evenr Logo Gallery
+ * Plugin URI:        https://github.com/thomasguillot/evenr-logo-gallery
  * Description:       Adds a block for a row of logos that all look equally large, whatever their shape.
  * Version:           1.6.1
  * Requires at least: 7.0
@@ -10,9 +10,9 @@
  * Author URI:        https://thomasguillot.com/
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       simple-logo-gallery
+ * Text Domain:       evenr-logo-gallery
  *
- * @package simple-logo-gallery
+ * @package evenr-logo-gallery
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -22,11 +22,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Register the block.
  */
-function simple_logo_gallery_register_block(): void {
+function evenr_logo_gallery_register_block(): void {
 	$gallery = register_block_type(
 		__DIR__ . '/build',
 		array(
-			'render_callback'   => 'simple_logo_gallery_render',
+			'render_callback'   => 'evenr_logo_gallery_render',
 			'skip_inner_blocks' => true,
 		)
 	);
@@ -43,7 +43,7 @@ function simple_logo_gallery_register_block(): void {
 	// renders its logos.
 	register_block_type( __DIR__ . '/build/logo' );
 }
-add_action( 'init', 'simple_logo_gallery_register_block' );
+add_action( 'init', 'evenr_logo_gallery_register_block' );
 
 /**
  * Keep Astra's list styles off the gallery.
@@ -55,20 +55,20 @@ add_action( 'init', 'simple_logo_gallery_register_block' );
  * @param mixed $css Astra's inline CSS. Another plugin's filter can make it something else.
  * @return mixed
  */
-function simple_logo_gallery_astra_css( $css ) {
+function evenr_logo_gallery_astra_css( $css ) {
 	if ( ! is_string( $css ) ) {
 		return $css;
 	}
 	if ( preg_match( '/\.entry-content ul\s*,\s*\.entry-content ol\s*\{/', $css ) ) {
-		$css .= '.entry-content .wp-block-simple-logo-gallery__list{margin:calc(var(--slg-current-gap) / -2);padding:0;}';
+		$css .= '.entry-content .wp-block-evenr-logo-gallery__list{margin:calc(var(--elg-current-gap) / -2);padding:0;}';
 	}
 	if ( preg_match( '/\.entry-content ul li\s*,\s*\.entry-content ol li\s*\{/', $css ) ) {
-		$css .= '.entry-content .wp-block-simple-logo-gallery__item{margin-bottom:calc(var(--slg-current-gap) / 2);}';
+		$css .= '.entry-content .wp-block-evenr-logo-gallery__item{margin-bottom:calc(var(--elg-current-gap) / 2);}';
 	}
 	return $css;
 }
 // After Astra's own callbacks, so that its rules are there to see.
-add_filter( 'astra_dynamic_theme_css', 'simple_logo_gallery_astra_css', 100 );
+add_filter( 'astra_dynamic_theme_css', 'evenr_logo_gallery_astra_css', 100 );
 
 /**
  * Clamp a block attribute to a range.
@@ -79,7 +79,7 @@ add_filter( 'astra_dynamic_theme_css', 'simple_logo_gallery_astra_css', 100 );
  * @param float $fallback Value used when the attribute is not a number.
  * @return float
  */
-function simple_logo_gallery_clamp( $value, float $min, float $max, float $fallback ): float {
+function evenr_logo_gallery_clamp( $value, float $min, float $max, float $fallback ): float {
 	if ( ! is_numeric( $value ) ) {
 		return $fallback;
 	}
@@ -94,7 +94,7 @@ function simple_logo_gallery_clamp( $value, float $min, float $max, float $fallb
  * @param int   $decimals Decimals to keep.
  * @return string
  */
-function simple_logo_gallery_css_number( float $value, int $decimals = 4 ): string {
+function evenr_logo_gallery_css_number( float $value, int $decimals = 4 ): string {
 	$number = number_format( $value, $decimals, '.', '' );
 	if ( false !== strpos( $number, '.' ) ) {
 		$number = rtrim( rtrim( $number, '0' ), '.' );
@@ -120,7 +120,7 @@ function simple_logo_gallery_css_number( float $value, int $decimals = 4 ): stri
  *     @type float      $dy   Vertical nudge as a fraction of the height.
  * }
  */
-function simple_logo_gallery_get_metrics( array $logo, int $attachment_id ): ?array {
+function evenr_logo_gallery_get_metrics( array $logo, int $attachment_id ): ?array {
 	$w = isset( $logo['w'] ) && is_numeric( $logo['w'] ) ? (float) $logo['w'] : 0;
 	$h = isset( $logo['h'] ) && is_numeric( $logo['h'] ) ? (float) $logo['h'] : 0;
 
@@ -145,7 +145,7 @@ function simple_logo_gallery_get_metrics( array $logo, int $attachment_id ): ?ar
 			'w'    => min( $w, 20 ),
 			'h'    => min( $h, 20 ),
 			'crop' => $crop,
-			'dy'   => isset( $logo['dy'] ) && is_numeric( $logo['dy'] ) ? simple_logo_gallery_clamp( $logo['dy'], -0.5, 0.5, 0 ) : 0,
+			'dy'   => isset( $logo['dy'] ) && is_numeric( $logo['dy'] ) ? evenr_logo_gallery_clamp( $logo['dy'], -0.5, 0.5, 0 ) : 0,
 		);
 	}
 
@@ -172,12 +172,12 @@ function simple_logo_gallery_get_metrics( array $logo, int $attachment_id ): ?ar
  * @param WP_Block|null $block Block instance.
  * @return array[] Parsed logo blocks.
  */
-function simple_logo_gallery_get_logos( ?WP_Block $block ): array {
+function evenr_logo_gallery_get_logos( ?WP_Block $block ): array {
 	$logos = array();
 
 	if ( $block instanceof WP_Block ) {
 		foreach ( $block->inner_blocks as $inner_block ) {
-			if ( 'simple-logo-gallery/logo' === $inner_block->name ) {
+			if ( 'evenr/logo' === $inner_block->name ) {
 				$logos[] = $inner_block->parsed_block;
 			}
 		}
@@ -212,7 +212,7 @@ function simple_logo_gallery_get_logos( ?WP_Block $block ): array {
  *     @type bool       $new_tab       Whether links open in a new tab, unless a logo says otherwise.
  * }
  */
-function simple_logo_gallery_get_settings( array $attributes ): array {
+function evenr_logo_gallery_get_settings( array $attributes ): array {
 	$layout = $attributes['layout'] ?? '';
 	if ( ! in_array( $layout, array( 'wrap', 'row', 'marquee' ), true ) ) {
 		$layout = 'wrap';
@@ -223,10 +223,10 @@ function simple_logo_gallery_get_settings( array $attributes ): array {
 	}
 
 	// src/block.json holds the limits and defaults, for the editor as well.
-	$limits = WP_Block_Type_Registry::get_instance()->get_registered( 'simple-logo-gallery/logo-gallery' )->attributes;
+	$limits = WP_Block_Type_Registry::get_instance()->get_registered( 'evenr/logo-gallery' )->attributes;
 	$clamp  = static function ( string $name, string $limits_of ) use ( $attributes, $limits ): float {
 		$limit = $limits[ $limits_of ];
-		return simple_logo_gallery_clamp( $attributes[ $name ] ?? null, $limit['min'], $limit['max'], $limit['default'] );
+		return evenr_logo_gallery_clamp( $attributes[ $name ] ?? null, $limit['min'], $limit['max'], $limit['default'] );
 	};
 
 	$justification = $attributes['justification'] ?? '';
@@ -251,7 +251,7 @@ function simple_logo_gallery_get_settings( array $attributes ): array {
  * @param string $color CSS color.
  * @return bool
  */
-function simple_logo_gallery_is_see_through( string $color ): bool {
+function evenr_logo_gallery_is_see_through( string $color ): bool {
 	$alpha = '\s*(?:0*\.[0-4]\d*|0+(?:\.0*)?|0*[0-4]?\d(?:\.\d+)?%)\s*';
 	return 1 === preg_match( "~^(?:transparent|#(?:[\da-f]{3}[0-7]|[\da-f]{6}[0-7][\da-f])|(?:rgb|hsl)a?\((?:[^,()]+,){3}$alpha\)|[a-z]+\([^()/]+/$alpha\))$~i", $color );
 }
@@ -265,7 +265,7 @@ function simple_logo_gallery_is_see_through( string $color ): bool {
  * @param array $attributes Block attributes.
  * @return string CSS color, or an empty string.
  */
-function simple_logo_gallery_get_background( array $attributes ): string {
+function evenr_logo_gallery_get_background( array $attributes ): string {
 	$preset = $attributes['backgroundColor'] ?? '';
 	$color  = $attributes['style']['color']['background'] ?? '';
 	$value  = $color;
@@ -275,7 +275,7 @@ function simple_logo_gallery_get_background( array $attributes ): string {
 		$value    = array_column( $colors, 'color', 'slug' )[ $preset ] ?? '';
 		$color    = "var:preset|color|$preset";
 	}
-	if ( ! is_string( $color ) || simple_logo_gallery_is_see_through( $value ) ) {
+	if ( ! is_string( $color ) || evenr_logo_gallery_is_see_through( $value ) ) {
 		return '';
 	}
 
@@ -293,7 +293,7 @@ function simple_logo_gallery_get_background( array $attributes ): string {
  * @param string $url URL or path.
  * @return string
  */
-function simple_logo_gallery_get_file_name( string $url ): string {
+function evenr_logo_gallery_get_file_name( string $url ): string {
 	$path = rawurldecode( (string) strtok( $url, '?#' ) );
 	return (string) preg_replace( '/(-(\d+x\d+|scaled|rotated|e\d{13}))+$/', '', pathinfo( wp_basename( $path ), PATHINFO_FILENAME ) );
 }
@@ -312,14 +312,14 @@ function simple_logo_gallery_get_file_name( string $url ): string {
  * @param array $logo Logo attributes.
  * @return int Attachment ID, or 0.
  */
-function simple_logo_gallery_get_attachment_id( array $logo ): int {
+function evenr_logo_gallery_get_attachment_id( array $logo ): int {
 	$id = isset( $logo['id'] ) ? absint( $logo['id'] ) : 0;
 	if ( ! $id || ! wp_attachment_is_image( $id ) ) {
 		return 0;
 	}
 
 	$is_match = wp_get_attachment_url( $id ) === $logo['url']
-		|| simple_logo_gallery_get_file_name( (string) get_attached_file( $id, true ) ) === simple_logo_gallery_get_file_name( $logo['url'] );
+		|| evenr_logo_gallery_get_file_name( (string) get_attached_file( $id, true ) ) === evenr_logo_gallery_get_file_name( $logo['url'] );
 
 	return $is_match ? $id : 0;
 }
@@ -335,12 +335,12 @@ function simple_logo_gallery_get_attachment_id( array $logo ): int {
  *     @type string     $srcset  Image candidates, or an empty string.
  *     @type string     $alt     Alt text.
  *     @type string     $href    Escaped link URL, or an empty string.
- *     @type array|null $metrics Size data, see simple_logo_gallery_get_metrics().
+ *     @type array|null $metrics Size data, see evenr_logo_gallery_get_metrics().
  * }
  */
-function simple_logo_gallery_get_logo_data( array $logo ): array {
-	$attachment_id = simple_logo_gallery_get_attachment_id( $logo );
-	$metrics       = simple_logo_gallery_get_metrics( $logo, $attachment_id );
+function evenr_logo_gallery_get_logo_data( array $logo ): array {
+	$attachment_id = evenr_logo_gallery_get_attachment_id( $logo );
+	$metrics       = evenr_logo_gallery_get_metrics( $logo, $attachment_id );
 	$href          = isset( $logo['href'] ) && is_string( $logo['href'] ) ? esc_url( trim( $logo['href'] ) ) : '';
 	$src           = $logo['url'];
 	$srcset        = '';
@@ -360,7 +360,7 @@ function simple_logo_gallery_get_logo_data( array $logo ): array {
 	}
 
 	if ( '' === $alt && $href ) {
-		$name = simple_logo_gallery_get_file_name( $src );
+		$name = evenr_logo_gallery_get_file_name( $src );
 		$alt  = '' !== $name ? $name : (string) wp_parse_url( $href, PHP_URL_HOST );
 	}
 
@@ -372,11 +372,11 @@ function simple_logo_gallery_get_logo_data( array $logo ): array {
  *
  * It shows the whole image, so large that the artwork in it has its size.
  *
- * @param array|null $metrics Size data, see simple_logo_gallery_get_metrics().
+ * @param array|null $metrics Size data, see evenr_logo_gallery_get_metrics().
  * @param float      $size    Base size in pixels.
  * @return string Attributes.
  */
-function simple_logo_gallery_get_feed_size( ?array $metrics, float $size ): string {
+function evenr_logo_gallery_get_feed_size( ?array $metrics, float $size ): string {
 	if ( ! $metrics ) {
 		return sprintf( ' height="%d"', $size );
 	}
@@ -390,27 +390,27 @@ function simple_logo_gallery_get_feed_size( ?array $metrics, float $size ): stri
 /**
  * Print a logo's image.
  *
- * @param array $data     Logo data, see simple_logo_gallery_get_logo_data().
- * @param array $settings Gallery settings, see simple_logo_gallery_get_settings().
+ * @param array $data     Logo data, see evenr_logo_gallery_get_logo_data().
+ * @param array $settings Gallery settings, see evenr_logo_gallery_get_settings().
  * @return string
  */
-function simple_logo_gallery_render_image( array $data, array $settings ): string {
+function evenr_logo_gallery_render_image( array $data, array $settings ): string {
 	$crop       = $data['metrics']['crop'] ?? null;
-	$logo_class = 'wp-block-simple-logo-gallery__logo';
+	$logo_class = 'wp-block-evenr-logo-gallery__logo';
 	$attributes = '';
 
 	if ( is_feed() ) {
-		$attributes .= simple_logo_gallery_get_feed_size( $data['metrics'], $settings['size'] );
+		$attributes .= evenr_logo_gallery_get_feed_size( $data['metrics'], $settings['size'] );
 	} elseif ( $crop ) {
 		list( $x, $y, $width, $height ) = $crop;
 
 		$logo_class .= ' is-cropped';
 		$attributes .= sprintf(
 			' style="width:%s%%;height:%s%%;left:%s%%;top:%s%%;"',
-			simple_logo_gallery_css_number( 100 / $width, 3 ),
-			simple_logo_gallery_css_number( 100 / $height, 3 ),
-			simple_logo_gallery_css_number( -100 * $x / $width, 3 ),
-			simple_logo_gallery_css_number( -100 * $y / $height, 3 )
+			evenr_logo_gallery_css_number( 100 / $width, 3 ),
+			evenr_logo_gallery_css_number( 100 / $height, 3 ),
+			evenr_logo_gallery_css_number( -100 * $x / $width, 3 ),
+			evenr_logo_gallery_css_number( -100 * $y / $height, 3 )
 		);
 	}
 
@@ -424,7 +424,7 @@ function simple_logo_gallery_render_image( array $data, array $settings ): strin
 	}
 
 	return sprintf(
-		'<span class="%1$s"><img class="wp-block-simple-logo-gallery__image" src="%2$s" alt="%3$s" loading="%4$s" decoding="async"%5$s /></span>',
+		'<span class="%1$s"><img class="wp-block-evenr-logo-gallery__image" src="%2$s" alt="%3$s" loading="%4$s" decoding="async"%5$s /></span>',
 		$logo_class,
 		esc_url( $data['src'] ),
 		esc_attr( $data['alt'] ),
@@ -444,7 +444,7 @@ function simple_logo_gallery_render_image( array $data, array $settings ): strin
  * @param array $parsed_logo Parsed logo block.
  * @return string Class, or an empty string.
  */
-function simple_logo_gallery_get_duotone_class( array $parsed_logo ): string {
+function evenr_logo_gallery_get_duotone_class( array $parsed_logo ): string {
 	$duotone = $parsed_logo['attrs']['style']['color']['duotone'] ?? null;
 	if ( null !== $duotone && ! is_string( $duotone ) && ( ! is_array( $duotone ) || array_filter( $duotone, 'is_string' ) !== $duotone ) ) {
 		return '';
@@ -458,15 +458,15 @@ function simple_logo_gallery_get_duotone_class( array $parsed_logo ): string {
  * Print a logo's list item.
  *
  * @param array  $parsed_logo Parsed logo block.
- * @param array  $data        Logo data, see simple_logo_gallery_get_logo_data().
- * @param array  $settings    Gallery settings, see simple_logo_gallery_get_settings().
+ * @param array  $data        Logo data, see evenr_logo_gallery_get_logo_data().
+ * @param array  $settings    Gallery settings, see evenr_logo_gallery_get_settings().
  * @param string $duotone     Class that has the duotone of the logo, or an empty string.
  * @param bool   $is_copy     Whether this is a copy that fills a marquee. It has no alt text and
  *                            no tab stop, because the first list already carries both.
  * @return string
  */
-function simple_logo_gallery_render_logo( array $parsed_logo, array $data, array $settings, string $duotone, bool $is_copy = false ): string {
-	$class = 'wp-block-simple-logo-gallery__item';
+function evenr_logo_gallery_render_logo( array $parsed_logo, array $data, array $settings, string $duotone, bool $is_copy = false ): string {
+	$class = 'wp-block-evenr-logo-gallery__item';
 	$style = '';
 
 	if ( ! empty( $parsed_logo['attrs']['className'] ) && is_string( $parsed_logo['attrs']['className'] ) ) {
@@ -479,12 +479,12 @@ function simple_logo_gallery_render_logo( array $parsed_logo, array $data, array
 
 	if ( $data['metrics'] ) {
 		$style = sprintf(
-			'--slg-w:%s;--slg-h:%s;',
-			simple_logo_gallery_css_number( $data['metrics']['w'] ),
-			simple_logo_gallery_css_number( $data['metrics']['h'] )
+			'--elg-w:%s;--elg-h:%s;',
+			evenr_logo_gallery_css_number( $data['metrics']['w'] ),
+			evenr_logo_gallery_css_number( $data['metrics']['h'] )
 		);
 		if ( 0.0 !== (float) $data['metrics']['dy'] ) {
-			$style .= sprintf( '--slg-dy:%s;', simple_logo_gallery_css_number( $data['metrics']['dy'], 3 ) );
+			$style .= sprintf( '--elg-dy:%s;', evenr_logo_gallery_css_number( $data['metrics']['dy'], 3 ) );
 		}
 		$style = ' style="' . $style . '"';
 	} else {
@@ -494,13 +494,13 @@ function simple_logo_gallery_render_logo( array $parsed_logo, array $data, array
 	if ( $is_copy ) {
 		$data['alt'] = '';
 	}
-	$content = simple_logo_gallery_render_image( $data, $settings );
+	$content = evenr_logo_gallery_render_image( $data, $settings );
 
 	if ( $data['href'] ) {
 		$target     = $parsed_logo['attrs']['linkTarget'] ?? '';
 		$is_new_tab = '_blank' === $target || ( '_self' !== $target && $settings['new_tab'] );
 		$content    = sprintf(
-			'<a class="wp-block-simple-logo-gallery__link" href="%1$s"%2$s%3$s>%4$s</a>',
+			'<a class="wp-block-evenr-logo-gallery__link" href="%1$s"%2$s%3$s>%4$s</a>',
 			$data['href'],
 			$is_copy ? ' tabindex="-1"' : '',
 			$is_new_tab ? ' target="_blank" rel="noopener"' : '',
@@ -525,7 +525,7 @@ function simple_logo_gallery_render_logo( array $parsed_logo, array $data, array
  * @param float $speed      Speed in pixels per second.
  * @return array{repeat: int, duration: float} Lists in each half, and seconds for one loop.
  */
-function simple_logo_gallery_get_marquee_loop( float $list_width, float $speed ): array {
+function evenr_logo_gallery_get_marquee_loop( float $list_width, float $speed ): array {
 	$min_width = 1200;
 	$repeat    = (int) min( 6, max( 1, ceil( $min_width / max( 1, $list_width ) ) ) );
 
@@ -547,13 +547,13 @@ function simple_logo_gallery_get_marquee_loop( float $list_width, float $speed )
  *                         keyboard reaches it and while the logos are paused.
  * @return string
  */
-function simple_logo_gallery_render_pause_button( bool $is_visible ): string {
-	$icon = '<svg class="wp-block-simple-logo-gallery__%1$s-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false">%2$s</svg>';
+function evenr_logo_gallery_render_pause_button( bool $is_visible ): string {
+	$icon = '<svg class="wp-block-evenr-logo-gallery__%1$s-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false">%2$s</svg>';
 
 	return sprintf(
-		'<label class="wp-block-simple-logo-gallery__pause%1$s"><input type="checkbox" aria-label="%2$s" />%3$s%4$s</label>',
+		'<label class="wp-block-evenr-logo-gallery__pause%1$s"><input type="checkbox" aria-label="%2$s" />%3$s%4$s</label>',
 		$is_visible ? '' : ' is-focus-only',
-		esc_attr__( 'Pause logos', 'simple-logo-gallery' ),
+		esc_attr__( 'Pause logos', 'evenr-logo-gallery' ),
 		sprintf( $icon, 'pause', '<path d="M7.75 7.25V16.75H9.25V7.25H7.75Z" /><path d="M14.75 7.25V16.75H16.25V7.25H14.75Z" />' ),
 		sprintf( $icon, 'play', '<path d="M8.25 16.75L15.25 12L8.25 7.25L8.25 16.75Z" fill="currentColor" />' )
 	);
@@ -571,15 +571,15 @@ function simple_logo_gallery_render_pause_button( bool $is_visible ): string {
  * @param WP_Block|null $block      Block instance.
  * @return string Block markup, or an empty string when there are no logos.
  */
-function simple_logo_gallery_render( array $attributes, string $content = '', ?WP_Block $block = null ): string {
-	$logos = simple_logo_gallery_get_logos( $block );
+function evenr_logo_gallery_render( array $attributes, string $content = '', ?WP_Block $block = null ): string {
+	$logos = evenr_logo_gallery_get_logos( $block );
 	if ( ! $logos ) {
 		return '';
 	}
 
 	_prime_post_caches( array_filter( array_map( 'absint', array_column( array_column( $logos, 'attrs' ), 'id' ) ) ), false, true );
 
-	$settings    = simple_logo_gallery_get_settings( $attributes );
+	$settings    = evenr_logo_gallery_get_settings( $attributes );
 	$is_marquee  = 'marquee' === $settings['layout'];
 	$items       = '';
 	$copies      = '';
@@ -587,35 +587,35 @@ function simple_logo_gallery_render( array $attributes, string $content = '', ?W
 
 	// No whitespace between items: they are inline boxes.
 	foreach ( $logos as $parsed_logo ) {
-		$data    = simple_logo_gallery_get_logo_data( $parsed_logo['attrs'] );
-		$duotone = simple_logo_gallery_get_duotone_class( $parsed_logo );
-		$items  .= simple_logo_gallery_render_logo( $parsed_logo, $data, $settings, $duotone );
+		$data    = evenr_logo_gallery_get_logo_data( $parsed_logo['attrs'] );
+		$duotone = evenr_logo_gallery_get_duotone_class( $parsed_logo );
+		$items  .= evenr_logo_gallery_render_logo( $parsed_logo, $data, $settings, $duotone );
 		if ( $is_marquee ) {
-			$copies      .= simple_logo_gallery_render_logo( $parsed_logo, $data, $settings, $duotone, true );
+			$copies      .= evenr_logo_gallery_render_logo( $parsed_logo, $data, $settings, $duotone, true );
 			$width_units += $data['metrics']['w'] ?? 1.5;
 		}
 	}
 
 	$classes = array( 'is-justified-' . $settings['justification'] );
-	$lists   = sprintf( '<ul class="wp-block-simple-logo-gallery__list" role="list">%s</ul>', $items );
+	$lists   = sprintf( '<ul class="wp-block-evenr-logo-gallery__list" role="list">%s</ul>', $items );
 	$style   = sprintf(
-		'--slg-size:%spx;--slg-gap:%spx;--slg-count:%d;',
-		simple_logo_gallery_css_number( $settings['size'], 1 ),
-		simple_logo_gallery_css_number( $settings['gap'], 1 ),
+		'--elg-size:%spx;--elg-gap:%spx;--elg-count:%d;',
+		evenr_logo_gallery_css_number( $settings['size'], 1 ),
+		evenr_logo_gallery_css_number( $settings['gap'], 1 ),
 		count( $logos )
 	);
 
 	if ( null !== $settings['small_size'] ) {
 		$style .= sprintf(
-			'--slg-size-sm:%spx;--slg-gap-sm:%spx;',
-			simple_logo_gallery_css_number( $settings['small_size'], 1 ),
-			simple_logo_gallery_css_number( min( $settings['gap'], $settings['gap'] * $settings['small_size'] / $settings['size'] ), 1 )
+			'--elg-size-sm:%spx;--elg-gap-sm:%spx;',
+			evenr_logo_gallery_css_number( $settings['small_size'], 1 ),
+			evenr_logo_gallery_css_number( min( $settings['gap'], $settings['gap'] * $settings['small_size'] / $settings['size'] ), 1 )
 		);
 	}
 
-	$background = simple_logo_gallery_get_background( $attributes );
+	$background = evenr_logo_gallery_get_background( $attributes );
 	if ( '' !== $background ) {
-		$style .= "--slg-background:$background;";
+		$style .= "--elg-background:$background;";
 	}
 
 	if ( 'row' === $settings['layout'] ) {
@@ -623,10 +623,10 @@ function simple_logo_gallery_render( array $attributes, string $content = '', ?W
 	}
 
 	if ( $is_marquee ) {
-		$loop   = simple_logo_gallery_get_marquee_loop( $width_units * $settings['size'] + count( $logos ) * $settings['gap'], $settings['speed'] );
+		$loop   = evenr_logo_gallery_get_marquee_loop( $width_units * $settings['size'] + count( $logos ) * $settings['gap'], $settings['speed'] );
 		$style .= sprintf(
-			'--slg-marquee-duration:%ss;--slg-marquee-repeat:%d;',
-			simple_logo_gallery_css_number( $loop['duration'], 2 ),
+			'--elg-marquee-duration:%ss;--elg-marquee-repeat:%d;',
+			evenr_logo_gallery_css_number( $loop['duration'], 2 ),
 			$loop['repeat']
 		);
 
@@ -635,12 +635,12 @@ function simple_logo_gallery_render( array $attributes, string $content = '', ?W
 			$classes[] = 'is-marquee-reverse';
 		}
 
-		$copy  = sprintf( '<ul class="wp-block-simple-logo-gallery__list" aria-hidden="true">%s</ul>', $copies );
+		$copy  = sprintf( '<ul class="wp-block-evenr-logo-gallery__list" aria-hidden="true">%s</ul>', $copies );
 		$lists = sprintf(
-			'<div class="wp-block-simple-logo-gallery__viewport"><div class="wp-block-simple-logo-gallery__track">%1$s%2$s</div></div>%3$s',
+			'<div class="wp-block-evenr-logo-gallery__viewport"><div class="wp-block-evenr-logo-gallery__track">%1$s%2$s</div></div>%3$s',
 			$lists,
 			str_repeat( $copy, 2 * $loop['repeat'] - 1 ),
-			simple_logo_gallery_render_pause_button( $settings['has_pause'] )
+			evenr_logo_gallery_render_pause_button( $settings['has_pause'] )
 		);
 	}
 

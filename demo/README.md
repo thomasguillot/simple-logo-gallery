@@ -6,14 +6,14 @@ Nothing here ships: `bin/build-archive.js` copies only a fixed list of plugin fi
 
 ## Seed a site
 
-Use a throwaway site. The seed activates Simple Logo Gallery and the Ipsum theme, deactivates every other plugin except Simple Local Avatars, changes the site title, permalinks and front page, drafts other navigation menus and trashes the sample post and page.
+Use a throwaway site. The seed activates Evenr Logo Gallery and the Ipsum theme, deactivates every other plugin except Simple Local Avatars, changes the site title, permalinks and front page, drafts other navigation menus and trashes the sample post and page.
 
-The site needs WordPress 7.2 or later (for Ipsum), the plugin in `wp-content/plugins/simple-logo-gallery` with `npm run build` already run, and a domain root install, because logo URLs start at `/wp-content/`.
+The site needs WordPress 7.2 or later (for Ipsum), the plugin in `wp-content/plugins/evenr-logo-gallery` with `npm run build` already run, and a domain root install, because logo URLs start at `/wp-content/`.
 
 In a Docker environment, replace `<container>` with the container name:
 
 ```bash
-docker exec <container> sh -c "cd /var/www/html && wp eval-file wp-content/plugins/simple-logo-gallery/demo/seed.php --allow-root"
+docker exec <container> sh -c "cd /var/www/html && wp eval-file wp-content/plugins/evenr-logo-gallery/demo/seed.php --allow-root"
 ```
 
 It is safe to run again: pages, posts and the menu are matched by slug and updated, so edits made in WP Admin are replaced by what is in `demo/`.
@@ -23,7 +23,7 @@ It is safe to run again: pages, posts and the menu are matched by slug and updat
 [`blueprint-local.json`](blueprint-local.json) does what `../blueprint.json` does, but uses your checkout in place of the released plugin and GitHub. It needs Node.js and a built plugin (`npm run build`). From the repository root, run:
 
 ```sh
-npx @wp-playground/cli@latest server --blueprint=demo/blueprint-local.json --mount=.:/wordpress/wp-content/plugins/simple-logo-gallery
+npx @wp-playground/cli@latest server --blueprint=demo/blueprint-local.json --mount=.:/wordpress/wp-content/plugins/evenr-logo-gallery
 ```
 
 Open the address it prints. The mount is writable, so changes made to plugin files inside Playground change your checkout. A change to the steps in `../blueprint.json` needs the same change here.
@@ -54,7 +54,7 @@ The header menu links to every page except Home. The site title goes there.
 ## Edit the content
 
 - `content/pages/` and `content/posts/` hold the block markup, one file each. Titles, dates and the list of files are in `seed.php`.
-- `logos/` holds the SVGs, drawn by `bin/make-demo-logos.js`. The seed copies them to `wp-content/uploads/simple-logo-gallery-demo/`, since WordPress does not accept SVG uploads.
+- `logos/` holds the SVGs, drawn by `bin/make-demo-logos.js`. The seed copies them to `wp-content/uploads/evenr-logo-gallery-demo/`, since WordPress does not accept SVG uploads.
 - `media/avatars/` holds the two authors' photos, one file for each login.
 - Each logo block stores its own `w`, `h`, `crop` and `dy`. If the artwork or the way the editor measures logos changes, update these values in the content files. They are in `site/src/data/logos.json` after a run of `bin/make-demo-logos.js`. Copy them by hand. The editor does not correct them, because the logos are SVG files without an item in the Media Library.
 

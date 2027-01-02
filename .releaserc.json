@@ -41,7 +41,7 @@
 					"package.json",
 					"package-lock.json",
 					"readme.txt",
-					"simple-logo-gallery.php",
+					"evenr-logo-gallery.php",
 					"src/block.json",
 					"src/logo/block.json"
 				],
@@ -53,8 +53,8 @@
 			{
 				"assets": [
 					{
-						"path": "release/simple-logo-gallery.zip",
-						"label": "simple-logo-gallery.zip"
+						"path": "release/evenr-logo-gallery.zip",
+						"label": "evenr-logo-gallery.zip"
 					}
 				],
 				"successComment": false,

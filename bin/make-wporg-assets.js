@@ -52,16 +52,16 @@ function gallery( items, size, gap ) {
 			const img = `width:${ 100 / w }%;height:${ 100 / h }%;left:${
 				( -100 * x ) / w
 			}%;top:${ ( -100 * y ) / h }%`;
-			return `<li class="wp-block-simple-logo-gallery__item" style="--slg-w:${
+			return `<li class="wp-block-evenr-logo-gallery__item" style="--elg-w:${
 				logo.w
-			};--slg-h:${ logo.h };--slg-dy:${
+			};--elg-h:${ logo.h };--elg-dy:${
 				logo.dy || 0
-			}"><span class="wp-block-simple-logo-gallery__logo is-cropped"><img class="wp-block-simple-logo-gallery__image" src="${ dataUri(
+			}"><span class="wp-block-evenr-logo-gallery__logo is-cropped"><img class="wp-block-evenr-logo-gallery__image" src="${ dataUri(
 				logo.src
 			) }" style="${ img }" alt=""></span></li>`;
 		} )
 		.join( '' );
-	return `<div class="wp-block-simple-logo-gallery-logo-gallery" style="--slg-size:${ size }px;--slg-gap:${ gap }px"><ul class="wp-block-simple-logo-gallery__list">${ lis }</ul></div>`;
+	return `<div class="wp-block-evenr-logo-gallery" style="--elg-size:${ size }px;--elg-gap:${ gap }px"><ul class="wp-block-evenr-logo-gallery__list">${ lis }</ul></div>`;
 }
 
 /**
@@ -116,7 +116,7 @@ const banner = ( scale ) => `
 		48 * scale
 	}px;overflow:hidden">
 		<div style="flex:0 0 ${ 340 * scale }px">
-			<div style="font-weight:900;font-size:${ 32 * scale }px;line-height:1.05;letter-spacing:-0.02em;white-space:nowrap">Simple Logo Gallery</div>
+			<div style="font-weight:900;font-size:${ 32 * scale }px;line-height:1.05;letter-spacing:-0.02em;white-space:nowrap">Evenr Logo Gallery</div>
 			<div style="margin-top:${ 12 * scale }px;font-weight:500;font-size:${
 				15 * scale
 			}px;line-height:1.35;opacity:.5;text-wrap:balance">Logos that all look equally large.</div>

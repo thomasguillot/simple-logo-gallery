@@ -1,15 +1,15 @@
 # Instructions for contributors and their tools
 
-Read this before you change Simple Logo Gallery, also when a coding agent does the work. [Contribute](docs/CONTRIBUTING.md) is the short version for people, and the [README](README.md) has the development and the releases in depth.
+Read this before you change Evenr Logo Gallery, also when a coding agent does the work. [Contribute](docs/CONTRIBUTING.md) is the short version for people, and the [README](README.md) has the development and the releases in depth.
 
 ## What it is
 
-Simple Logo Gallery is a WordPress plugin with one block: a row of logos that all look equally large.
+Evenr Logo Gallery is a WordPress plugin with one block: a row of logos that all look equally large.
 
 | Word on the screen | In code | What it is |
 | --- | --- | --- |
-| Simple Logo Gallery | `simple-logo-gallery/logo-gallery` | The block. Gallery in short, when it is clear |
-| Logo | `simple-logo-gallery/logo` | One logo in it, a block of its own |
+| Evenr Logo Gallery | `evenr/logo-gallery` | The block. Gallery in short, when it is clear |
+| Logo | `evenr/logo` | One logo in it, a block of its own |
 | Layout: Wrap, One row, Marquee | `layout`: `wrap`, `row`, `marquee` | How the logos are placed |
 | Size, Size on small screens, Block spacing | `baseSize`, `baseSizeMobile`, `gap` | The settings of the size |
 | Not on the screen | `w`, `h`, `crop`, `dy` | What the editor finds out about a logo, and saves |
@@ -22,7 +22,7 @@ Simple Logo Gallery is a WordPress plugin with one block: a row of logos that al
 
 | Path | What it holds |
 | --- | --- |
-| `simple-logo-gallery.php` | Registers the block and prints it |
+| `evenr-logo-gallery.php` | Registers the block and prints it |
 | `src/` | The editor, the measuring and the styles |
 | `src/block.json`, `src/logo/block.json` | Attributes, defaults and limits. The editor and PHP both read them |
 | `src/example.js` | The preview of the block in the inserter: the logos of `demo/logos/`, which `webpack.config.js` puts into the script, with the sizes of `demo/content/pages/home.html` |
@@ -46,7 +46,7 @@ The zip holds only what `FILES` in `bin/build-archive.js` lists. A new file that
 
 ## Install, build and check
 
-Needs Node 22.22 or later (CI has the version in `.nvmrc`), PHP 8.3 or later with Composer, and zip. Keep the checkout in a folder called `simple-logo-gallery`.
+Needs Node 22.22 or later (CI has the version in `.nvmrc`), PHP 8.3 or later with Composer, and zip. Keep the checkout in a folder called `evenr-logo-gallery`.
 
 ```sh
 npm ci && composer install
@@ -63,12 +63,12 @@ The build ends with two warnings about `src/style.scss`, from `postcss-calc`. It
 | `npm run test:editor` | The block in a real editor. Needs no database. It builds nothing, so build first. About 20 minutes for each WordPress version. See [Tests](#tests) |
 | `npm run lint` | JavaScript, styles and PHP. `lint:js`, `lint:css` and `lint:php` run one. Warnings are errors in PHP, and not in JavaScript |
 | `npm run format` | Corrects the layout of JavaScript. `composer lint:fix` does the same for PHP, and ends with an error when it has corrected something |
-| `npm run release:archive` | `release/simple-logo-gallery.zip`. Build first |
+| `npm run release:archive` | `release/evenr-logo-gallery.zip`. Build first |
 
 A site to look at, with the demo content and your checkout. It needs Node only:
 
 ```sh
-npx @wp-playground/cli@latest server --port=9486 --blueprint=demo/blueprint-local.json --mount=.:/wordpress/wp-content/plugins/simple-logo-gallery
+npx @wp-playground/cli@latest server --port=9486 --blueprint=demo/blueprint-local.json --mount=.:/wordpress/wp-content/plugins/evenr-logo-gallery
 ```
 
 The start says "WordPress latest", but the blueprint picks 7.2.
@@ -129,7 +129,7 @@ npm run test:editor -- --list -g 'upload|drop'
 The names say what people see, so take words such as `marquee`, `duotone`, `transform`, `crop`, `library` or `phone`. Then search `editor.e2e.js` for the class, the attribute or the label that you changed. When nothing fits, or when you changed `src/edit.js`, `src/uploads.js` or `src/utils.js`, run all of them.
 
 - `WP_VERSION=7.0` before the command picks a version of WordPress.
-- The tests start their own server on port 9417. They stop at once when another WordPress runs on the port, so that they never test another checkout. `SLG_TEST_PORT` picks another port.
+- The tests start their own server on port 9417. They stop at once when another WordPress runs on the port, so that they never test another checkout. `ELG_TEST_PORT` picks another port.
 - The helpers are at the top of `editor.e2e.js`, such as `upload()`, `openPost()`, `block()`, `getLogos()` and `save()`. Others stand above the tests that use them.
 - Times are faked in the answers of the server, with `fakeTimes()`: when a file and its item in the Media Library were changed.
 
@@ -141,19 +141,19 @@ They need Docker, PHP with `mysqli` and the built block. This runs them as CI do
 
 ```sh
 wp=7.2 port=3307 dir=$(mktemp -d)
-docker run --rm -d --name slg-test-db --tmpfs /var/lib/mysql -e MARIADB_ROOT_PASSWORD=root -e MARIADB_DATABASE=wordpress_tests -p "127.0.0.1:${port}:3306" mariadb:11.8
+docker run --rm -d --name elg-test-db --tmpfs /var/lib/mysql -e MARIADB_ROOT_PASSWORD=root -e MARIADB_DATABASE=wordpress_tests -p "127.0.0.1:${port}:3306" mariadb:11.8
 curl -fsSL "https://wordpress.org/wordpress-${wp}.tar.gz" | tar -xz -C "$dir"
 git clone --quiet --depth 1 --branch "${wp}.0" --filter=blob:none --sparse https://github.com/WordPress/wordpress-develop.git "$dir/develop"
 git -C "$dir/develop" sparse-checkout set tests/phpunit/includes tests/phpunit/data
 sed -e "s|dirname( __FILE__ ) . '/src/'|'$dir/wordpress/'|" -e 's/youremptytestdbnamehere/wordpress_tests/' -e 's/yourusernamehere/root/' -e 's/yourpasswordhere/root/' -e "s/localhost/127.0.0.1:${port}/" "$dir/develop/wp-tests-config-sample.php" > "$dir/develop/wp-tests-config.php"
-until docker exec slg-test-db healthcheck.sh --connect --innodb_initialized; do sleep 1; done
+until docker exec elg-test-db healthcheck.sh --connect --innodb_initialized; do sleep 1; done
 WP_TESTS_DIR="$dir/develop/tests/phpunit" composer test
 ```
 
 The last line can be run again after a change and `npm run build`. When you are done, remove the database and the files:
 
 ```sh
-docker rm -f -v slg-test-db
+docker rm -f -v elg-test-db
 rm -rf "$dir"
 ```
 
@@ -168,8 +168,8 @@ rm -rf "$dir"
 - **Any theme.** [Look at a change](#look-at-a-change) that people can see in Ipsum and in Twenty Twenty-One, on a phone, from right to left, and at a screen scale of 1 and of 2.
 - **Accessibility.** WCAG 2.2 AA. The logos are a list. A logo without a text and a link is skipped by screen readers. Copies in a marquee are hidden from them and from the keyboard. Nothing moves for people who ask for less motion.
 - **Security.** Escape what PHP prints. Bring a number to its nearest limit. The attributes of a block can hold anything.
-- **Text.** Every text can be translated, with the text domain `simple-logo-gallery`.
-- **Names.** Functions and hooks start with `simple_logo_gallery_`, classes with `wp-block-simple-logo-gallery`, and properties with `--slg-`.
+- **Text.** Every text can be translated, with the text domain `evenr-logo-gallery`.
+- **Names.** Functions and hooks start with `evenr_logo_gallery_`, classes with `wp-block-evenr-logo-gallery`, and properties with `--elg-`.
 - **Comments.** Only where a line needs a reason that the code does not show.
 
 These are saved in posts. Add new ones, and never rename or remove an old one:
@@ -187,7 +187,7 @@ In one pull request:
 | When you change | Also change |
 | --- | --- |
 | What people see or do | Its page in `docs/`, and the pictures it makes untrue |
-| Something that `llms.txt` says: the lowest versions of WordPress and PHP, the version of WordPress it is tested up to, or the title or first sentence of a page in `docs/` | Say in the pull request that `llms.txt` changes. Its other facts change in a pull request on [the website](https://github.com/thomasguillot/simple-logo-gallery-site): the tagline is in `family.json`, and the license, what else the plugin needs, and the groups and order of the pages are in `site.config.mjs` |
+| Something that `llms.txt` says: the lowest versions of WordPress and PHP, the version of WordPress it is tested up to, or the title or first sentence of a page in `docs/` | Say in the pull request that `llms.txt` changes. Its other facts change in a pull request on [the website](https://github.com/thomasguillot/evenr-logo-gallery-site): the tagline is in `family.json`, and the license, what else the plugin needs, and the groups and order of the pages are in `site.config.mjs` |
 | The markup, a class or a property | [Markup and CSS](docs/develop/markup-and-css.md) |
 | An attribute | [What is stored](docs/develop/data.md) |
 | The way logos are measured | Run `node bin/make-demo-logos.js`, and copy the new values into the pages in `demo/content/` and `src/example.js` |
@@ -200,15 +200,15 @@ In one pull request:
 - Every fact has one home. Link to it instead of writing it again.
 - Docs say how things are now, not what changed.
 - Docs are in US English, in short and plain sentences, with labels exactly as they are on the screen. No em dashes and no praise.
-- The website is https://simple-logo-gallery.space.fast. It shows `docs/` of the latest release, with pictures of its own. It has [a repository of its own](https://github.com/thomasguillot/simple-logo-gallery-site), with the scripts that take its pictures. It follows after a release, so the docs of your change go live with your change.
-- The website also writes every page as Markdown, and [llms.txt](https://simple-logo-gallery.space.fast/llms.txt) to find them, for programs that read the docs. Its build makes them after a release, from the pages, `simple-logo-gallery.php`, `readme.txt` and the settings of the website, so never edit them.
+- The website is https://evenr-logo-gallery.space.fast. It shows `docs/` of the latest release, with pictures of its own. It has [a repository of its own](https://github.com/thomasguillot/evenr-logo-gallery-site), with the scripts that take its pictures. It follows after a release, so the docs of your change go live with your change.
+- The website also writes every page as Markdown, and [llms.txt](https://evenr-logo-gallery.space.fast/llms.txt) to find them, for programs that read the docs. Its build makes them after a release, from the pages, `evenr-logo-gallery.php`, `readme.txt` and the settings of the website, so never edit them.
 - The website refuses a page in `docs/` that hides something: tag characters, marks that turn the direction of text, or a link without words. They can carry text that nobody sees in a review. Take them out. To check a page, run `npm run docs` in [the folder of the website](#take-a-picture), after `npm run sources`. It names the page and the line.
 
 ## Pictures
 
 ### Rules for every picture
 
-These are the same for Gunnr, Gaffr and its extensions, Base Layr, Plastc and Simple Logo Gallery.
+These are the same for Gunnr, Gaffr and its extensions, Base Layr, Plastc and Evenr Logo Gallery.
 
 - Show the product as it is on your branch, in WordPress 7.2, in US English.
 - Use light mode and the default style, unless the page is about another one.
@@ -237,7 +237,7 @@ Alternative text:
 - When you retake a picture, read its alternative text again.
 - US English, no double quotes inside it.
 
-### Pictures of Simple Logo Gallery
+### Pictures of Evenr Logo Gallery
 
 - **Logos:** the eight in `demo/logos/`, in this order: Pinewave, Kettle, Quillby, Halfmoon, Oddfellow, Nimbus, Tessel, Marrow. Show all eight, unless fewer make the point clearer.
 - **A logo with a white background** is Thistlebank, a JPG. Only the page about logo files shows it.
@@ -262,7 +262,7 @@ Alternative text:
 The docs name a picture in a comment that GitHub hides, on a line of its own, below the step it belongs to and indented like that step:
 
 ```html
-<!-- site: Shot name="first-gallery-1" alt="The empty Simple Logo Gallery block, with the text Drag and drop logos, upload, or choose from your library, and the buttons Upload and Media Library." -->
+<!-- site: Shot name="first-gallery-1" alt="The empty Evenr Logo Gallery block, with the text Drag and drop logos, upload, or choose from your library, and the buttons Upload and Media Library." -->
 ```
 
 - The name is the file name of the page and a number: the first picture of `first-gallery.md` is `first-gallery-1`.
@@ -277,16 +277,16 @@ The docs name a picture in a comment that GitHub hides, on a line of its own, be
 
 ### Take a picture
 
-The scripts are in [the repository of the website](https://github.com/thomasguillot/simple-logo-gallery-site). They start a throwaway WordPress with your change, take the picture and stop it. Needs Node 22.23 or later, and no account.
+The scripts are in [the repository of the website](https://github.com/thomasguillot/evenr-logo-gallery-site). They start a throwaway WordPress with your change, take the picture and stop it. Needs Node 22.23 or later, and no account.
 
 Commit your change first, because the scripts read a commit and not your files. Then, in the folder of this repository:
 
 ```sh
-git clone https://github.com/thomasguillot/simple-logo-gallery-site.git ../simple-logo-gallery-site
-cd ../simple-logo-gallery-site
+git clone https://github.com/thomasguillot/evenr-logo-gallery-site.git ../evenr-logo-gallery-site
+cd ../evenr-logo-gallery-site
 npm ci
 npx playwright-core install chromium
-SIMPLE_LOGO_GALLERY_FROM=../simple-logo-gallery SIMPLE_LOGO_GALLERY_REF=my-branch npm run sources
+EVENR_LOGO_GALLERY_FROM=../evenr-logo-gallery EVENR_LOGO_GALLERY_REF=my-branch npm run sources
 npm run pictures -- first-gallery-1
 git restore generated
 npm run build
@@ -314,7 +314,7 @@ npm run build
 ### Two pull requests
 
 1. **Here:** the code and the docs, with the comment and the alternative text of the picture. Say which pictures change.
-2. **On [the website](https://github.com/thomasguillot/simple-logo-gallery-site):** the picture. Link to the first pull request in its text. Commit `images/`, and `scripts/` when you changed it, and nothing in `generated/`.
+2. **On [the website](https://github.com/thomasguillot/evenr-logo-gallery-site):** the picture. Link to the first pull request in its text. Commit `images/`, and `scripts/` when you changed it, and nothing in `generated/`.
 
 They go in this order:
 

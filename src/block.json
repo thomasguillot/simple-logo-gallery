@@ -1,9 +1,9 @@
 {
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
-	"name": "simple-logo-gallery/logo-gallery",
+	"name": "evenr/logo-gallery",
 	"version": "1.6.1",
-	"title": "Simple Logo Gallery",
+	"title": "Evenr Logo Gallery",
 	"category": "media",
 	"description": "Display a row of logos that all look equally large.",
 	"keywords": [
@@ -16,7 +16,7 @@
 		"marquee",
 		"carousel"
 	],
-	"textdomain": "simple-logo-gallery",
+	"textdomain": "evenr-logo-gallery",
 	"attributes": {
 		"gap": {
 			"type": "number",
@@ -87,13 +87,13 @@
 	},
 	"selectors": {
 		"filter": {
-			"duotone": ".wp-block-simple-logo-gallery-logo-gallery .wp-block-simple-logo-gallery__image"
+			"duotone": ".wp-block-evenr-logo-gallery .wp-block-evenr-logo-gallery__image"
 		}
 	},
 	"variations": [
 		{
-			"name": "simple-logo-gallery",
-			"title": "Simple Logo Gallery",
+			"name": "evenr-logo-gallery",
+			"title": "Evenr Logo Gallery",
 			"isDefault": true,
 			"attributes": {
 				"gap": 32,

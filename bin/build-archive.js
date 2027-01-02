@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Assembles the distributable plugin in release/simple-logo-gallery/ and zips
- * it to release/simple-logo-gallery.zip. Run `npm run build` first.
+ * Assembles the distributable plugin in release/evenr-logo-gallery/ and zips
+ * it to release/evenr-logo-gallery.zip. Run `npm run build` first.
  *
  * Only the paths listed in FILES ship. A new runtime file has to be added
  * here, which keeps development files out of the WordPress.org release.
@@ -14,7 +14,7 @@ const fs = require( 'fs' );
 const path = require( 'path' );
 const { execFileSync } = require( 'child_process' );
 
-const SLUG = 'simple-logo-gallery';
+const SLUG = 'evenr-logo-gallery';
 const FILES = [
 	`${ SLUG }.php`,
 	'readme.txt',

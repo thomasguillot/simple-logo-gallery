@@ -64,30 +64,30 @@ import {
 	logosFromMedia,
 } from './utils';
 
-const LOGO_BLOCK = 'simple-logo-gallery/logo';
+const LOGO_BLOCK = 'evenr/logo';
 const ALLOWED_BLOCKS = [ LOGO_BLOCK ];
 
 /** Spacing of a new gallery. The default belongs to those saved without one. */
 const NEW_GAP = metadata.variations[ 0 ].attributes.gap;
 
 const LAYOUTS = [
-	{ value: 'wrap', label: __( 'Wrap', 'simple-logo-gallery' ) },
-	{ value: 'row', label: __( 'One row', 'simple-logo-gallery' ) },
-	{ value: 'marquee', label: __( 'Marquee', 'simple-logo-gallery' ) },
+	{ value: 'wrap', label: __( 'Wrap', 'evenr-logo-gallery' ) },
+	{ value: 'row', label: __( 'One row', 'evenr-logo-gallery' ) },
+	{ value: 'marquee', label: __( 'Marquee', 'evenr-logo-gallery' ) },
 ];
 
 const LAYOUT_HELP = {
 	wrap: __(
 		'Logos that do not fit on one row wrap onto more rows of about the same width.',
-		'simple-logo-gallery'
+		'evenr-logo-gallery'
 	),
 	row: __(
 		'Logos shrink to fit instead of wrapping. Best with a few logos.',
-		'simple-logo-gallery'
+		'evenr-logo-gallery'
 	),
 	marquee: __(
 		'Logos scroll in a loop. While you edit them, they stand still in rows.',
-		'simple-logo-gallery'
+		'evenr-logo-gallery'
 	),
 };
 
@@ -184,13 +184,13 @@ export default function Edit( {
 			isOn
 				? __(
 						'All gallery links updated to open in new tab',
-						'simple-logo-gallery'
+						'evenr-logo-gallery'
 					)
 				: __(
 						'All gallery links updated to not open in new tab',
-						'simple-logo-gallery'
+						'evenr-logo-gallery'
 					),
-			{ id: 'simple-logo-gallery-new-tab', type: 'snackbar' }
+			{ id: 'evenr-logo-gallery-new-tab', type: 'snackbar' }
 		);
 	};
 	const { upload, onError } = useUploads( clientId, LOGO_BLOCK );
@@ -280,8 +280,8 @@ export default function Edit( {
 		className: classes.join( ' ' ),
 		style: {
 			...getWrapperStyle( attributes ),
-			'--slg-count': logoBlocks.length,
-			'--slg-background': getBackground(
+			'--elg-count': logoBlocks.length,
+			'--elg-background': getBackground(
 				attributes,
 				getColorClassName(
 					'background-color',
@@ -296,7 +296,7 @@ export default function Edit( {
 		},
 	} );
 	const innerBlocksProps = useInnerBlocksProps(
-		{ ref: setList, className: 'wp-block-simple-logo-gallery__list' },
+		{ ref: setList, className: 'wp-block-evenr-logo-gallery__list' },
 		{
 			allowedBlocks: ALLOWED_BLOCKS,
 			orientation: 'horizontal',
@@ -364,12 +364,12 @@ export default function Edit( {
 					icon={ icon }
 					labels={ {
 						title: __(
-							'Simple Logo Gallery',
-							'simple-logo-gallery'
+							'Evenr Logo Gallery',
+							'evenr-logo-gallery'
 						),
 						instructions: __(
 							'Drag and drop logos, upload, or choose from your library.',
-							'simple-logo-gallery'
+							'evenr-logo-gallery'
 						),
 					} }
 					onSelect={ addLogos }
@@ -399,7 +399,7 @@ export default function Edit( {
 			{ isSelected && canAdd && (
 				<BlockControls group="other">
 					<MediaReplaceFlow
-						name={ __( 'Add', 'simple-logo-gallery' ) }
+						name={ __( 'Add', 'evenr-logo-gallery' ) }
 						allowedTypes={ [ 'image' ] }
 						accept="image/*"
 						multiple
@@ -418,9 +418,9 @@ export default function Edit( {
 				</BlockControls>
 			) }
 			<InspectorControls>
-				<PanelBody title={ __( 'Settings', 'simple-logo-gallery' ) }>
+				<PanelBody title={ __( 'Settings', 'evenr-logo-gallery' ) }>
 					<SelectControl
-						label={ __( 'Layout', 'simple-logo-gallery' ) }
+						label={ __( 'Layout', 'evenr-logo-gallery' ) }
 						help={ LAYOUT_HELP[ layout ] }
 						value={ layout }
 						options={ LAYOUTS }
@@ -436,10 +436,10 @@ export default function Edit( {
 					{ layout === 'marquee' && (
 						<>
 							<RangeControl
-								label={ __( 'Speed', 'simple-logo-gallery' ) }
+								label={ __( 'Speed', 'evenr-logo-gallery' ) }
 								help={ __(
 									'Select another block to see the speed.',
-									'simple-logo-gallery'
+									'evenr-logo-gallery'
 								) }
 								value={ clampNumber( marqueeSpeedAttr, SPEED ) }
 								onChange={ ( value ) =>
@@ -459,7 +459,7 @@ export default function Edit( {
 							<ToggleControl
 								label={ __(
 									'Reverse direction',
-									'simple-logo-gallery'
+									'evenr-logo-gallery'
 								) }
 								checked={ marqueeReverse }
 								onChange={ ( value ) =>
@@ -470,11 +470,11 @@ export default function Edit( {
 							<ToggleControl
 								label={ __(
 									'Show pause button',
-									'simple-logo-gallery'
+									'evenr-logo-gallery'
 								) }
 								help={ __(
 									'Some people find it hard to read while something moves. The button lets them stop the logos.',
-									'simple-logo-gallery'
+									'evenr-logo-gallery'
 								) }
 								checked={ marqueePauseButton }
 								onChange={ ( value ) =>
@@ -487,10 +487,10 @@ export default function Edit( {
 						</>
 					) }
 					<RangeControl
-						label={ __( 'Size', 'simple-logo-gallery' ) }
+						label={ __( 'Size', 'evenr-logo-gallery' ) }
 						help={ __(
 							'All logos look equally large, so some are taller or wider than others.',
-							'simple-logo-gallery'
+							'evenr-logo-gallery'
 						) }
 						value={ baseSize }
 						onChange={ ( value ) =>
@@ -507,18 +507,18 @@ export default function Edit( {
 					<RangeControl
 						label={ __(
 							'Size on small screens',
-							'simple-logo-gallery'
+							'evenr-logo-gallery'
 						) }
 						help={
 							typeof baseSizeMobile === 'number'
 								? __(
 										'For phones and other narrow screens.',
-										'simple-logo-gallery'
+										'evenr-logo-gallery'
 									)
 								: __(
 										/* translators: Size is the name of the setting above. */
 										'For phones and other narrow screens. Follows Size until you change it.',
-										'simple-logo-gallery'
+										'evenr-logo-gallery'
 									)
 						}
 						value={
@@ -550,7 +550,7 @@ export default function Edit( {
 						<ToggleControl
 							label={ __(
 								'Open links in new tab',
-								'simple-logo-gallery'
+								'evenr-logo-gallery'
 							) }
 							checked={ linkTarget === '_blank' }
 							onChange={ setNewTab }
@@ -564,14 +564,14 @@ export default function Edit( {
 				resetAllFilter={ ( values ) => ( { ...values, gap: NEW_GAP } ) }
 			>
 				<ToolsPanelItem
-					label={ __( 'Block spacing', 'simple-logo-gallery' ) }
+					label={ __( 'Block spacing', 'evenr-logo-gallery' ) }
 					hasValue={ () => gap !== NEW_GAP }
 					onDeselect={ () => setAttributes( { gap: NEW_GAP } ) }
 					isShownByDefault
 					panelId={ clientId }
 				>
 					<RangeControl
-						label={ __( 'Block spacing', 'simple-logo-gallery' ) }
+						label={ __( 'Block spacing', 'evenr-logo-gallery' ) }
 						value={ gap }
 						onChange={ ( value ) =>
 							setAttributes( { gap: clampNumber( value, GAP ) } )
@@ -589,10 +589,10 @@ export default function Edit( {
 					{ isMarquee ? (
 						<div
 							ref={ setViewport }
-							className="wp-block-simple-logo-gallery__viewport"
+							className="wp-block-evenr-logo-gallery__viewport"
 						>
 							<div
-								className="wp-block-simple-logo-gallery__track"
+								className="wp-block-evenr-logo-gallery__track"
 								// Previews are small and can show many galleries at
 								// once, and a mouse cannot pause them.
 								style={ isPreview ? { animation: 'none' } : {} }
@@ -609,7 +609,7 @@ export default function Edit( {
 										duotones={ duotones }
 										repeat={
 											marqueeStyle[
-												'--slg-marquee-repeat'
+												'--elg-marquee-repeat'
 											]
 										}
 									/>
@@ -621,7 +621,7 @@ export default function Edit( {
 					) }
 					{ isScrolling && marqueePauseButton && (
 						<div
-							className="wp-block-simple-logo-gallery__pause"
+							className="wp-block-evenr-logo-gallery__pause"
 							aria-hidden="true"
 						>
 							<Icon icon={ pause } />

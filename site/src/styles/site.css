@@ -95,23 +95,23 @@ a {
 	top: 0.75rem;
 }
 
-.wp-block-simple-logo-gallery__image {
+.wp-block-evenr-logo-gallery__image {
 	filter: invert(1);
 }
 
-.wp-block-simple-logo-gallery__item {
+.wp-block-evenr-logo-gallery__item {
 	will-change: transform;
 }
 
-.is-same-height .wp-block-simple-logo-gallery__logo {
+.is-same-height .wp-block-evenr-logo-gallery__logo {
 	overflow: visible;
 }
 
-.is-same-height .wp-block-simple-logo-gallery__image {
+.is-same-height .wp-block-evenr-logo-gallery__image {
 	top: auto !important;
 	left: auto !important;
 	width: auto !important;
-	height: var(--slg-current-size) !important;
+	height: var(--elg-current-size) !important;
 }
 
 .hero {
@@ -381,7 +381,7 @@ h2 {
 }
 
 .sheet {
-	--slg-size: clamp(26px, 3.3vw, 46px);
+	--elg-size: clamp(26px, 3.3vw, 46px);
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: 1px;
@@ -423,7 +423,7 @@ h2 {
 	position: absolute;
 	left: 50%;
 	bottom: 0.25rem;
-	width: min(calc(var(--slg-size) * var(--w)), 100%);
+	width: min(calc(var(--elg-size) * var(--w)), 100%);
 	height: 7px;
 	border: 1px solid var(--muted);
 	border-top: 0;

@@ -11,7 +11,7 @@ const path = require( 'path' );
 const { defineConfig } = require( '@playwright/test' );
 
 const root = path.join( __dirname, '..', '..' );
-const port = Number( process.env.SLG_TEST_PORT ) || 9417;
+const port = Number( process.env.ELG_TEST_PORT ) || 9417;
 
 module.exports = defineConfig( {
 	testDir: __dirname,

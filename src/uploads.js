@@ -68,7 +68,7 @@ export function showUploadError( registry, error, name = '' ) {
 				/* translators: %s: name of a file. */
 				__(
 					'Failed to upload "%s". Please try again.',
-					'simple-logo-gallery'
+					'evenr-logo-gallery'
 				),
 				name
 			),

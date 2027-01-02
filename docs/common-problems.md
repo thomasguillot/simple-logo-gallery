@@ -46,7 +46,7 @@ Click the logo and change its [alternative text](alt-text.md) in the settings si
 
 ## The galleries are gone from the site
 
-Check under **Plugins** that Simple Logo Gallery is active.
+Check under **Plugins** that Evenr Logo Gallery is active.
 
 ## Still stuck?
 

@@ -1,6 +1,6 @@
 {
-	"name": "thomasguillot/simple-logo-gallery",
-	"description": "Simple Logo Gallery block for WordPress",
+	"name": "thomasguillot/evenr-logo-gallery",
+	"description": "Evenr Logo Gallery block for WordPress",
 	"type": "wordpress-plugin",
 	"license": "GPL-2.0-or-later",
 	"require-dev": {

@@ -2,13 +2,13 @@
 /**
  * Tests for the markup visitors get.
  *
- * @package simple-logo-gallery
+ * @package evenr-logo-gallery
  */
 
 /**
  * Renders galleries the way WordPress does, from saved block markup.
  */
-class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
+class Evenr_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 
 	/**
 	 * Render a gallery.
@@ -20,9 +20,9 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 	private function render( array $logos, array $attributes = array() ): string {
 		$inner = '';
 		foreach ( $logos as $logo ) {
-			$inner .= get_comment_delimited_block_content( 'simple-logo-gallery/logo', $logo, '' );
+			$inner .= get_comment_delimited_block_content( 'evenr/logo', $logo, '' );
 		}
-		return do_blocks( get_comment_delimited_block_content( 'simple-logo-gallery/logo-gallery', $attributes, $inner ) );
+		return do_blocks( get_comment_delimited_block_content( 'evenr/logo-gallery', $attributes, $inner ) );
 	}
 
 	/**
@@ -85,7 +85,7 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 	 * @return string
 	 */
 	private function gallery_style( string $html ): string {
-		return rtrim( $this->attributes_of( $html, 'wp-block-simple-logo-gallery-logo-gallery', 'style' )[0], ';' );
+		return rtrim( $this->attributes_of( $html, 'wp-block-evenr-logo-gallery', 'style' )[0], ';' );
 	}
 
 	/**
@@ -113,20 +113,20 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 			array( 'linkTarget' => '_blank' )
 		);
 
-		$this->assertSame( '--slg-size:48px;--slg-gap:16px;--slg-count:2', $this->gallery_style( $html ) );
+		$this->assertSame( '--elg-size:48px;--elg-gap:16px;--elg-count:2', $this->gallery_style( $html ) );
 		$this->assertStringEndsWith(
 			'>' .
-				'<ul class="wp-block-simple-logo-gallery__list" role="list">' .
-					'<li class="wp-block-simple-logo-gallery__item my-logo" style="--slg-w:2;--slg-h:0.5;--slg-dy:0.05;">' .
-						'<a class="wp-block-simple-logo-gallery__link" href="https://a.example/" target="_blank" rel="noopener">' .
-							'<span class="wp-block-simple-logo-gallery__logo is-cropped">' .
-								'<img class="wp-block-simple-logo-gallery__image" src="https://example.org/a.png" alt="A &amp; B" loading="lazy" decoding="async" style="width:125%;height:250%;left:-12.5%;top:-62.5%;" />' .
+				'<ul class="wp-block-evenr-logo-gallery__list" role="list">' .
+					'<li class="wp-block-evenr-logo-gallery__item my-logo" style="--elg-w:2;--elg-h:0.5;--elg-dy:0.05;">' .
+						'<a class="wp-block-evenr-logo-gallery__link" href="https://a.example/" target="_blank" rel="noopener">' .
+							'<span class="wp-block-evenr-logo-gallery__logo is-cropped">' .
+								'<img class="wp-block-evenr-logo-gallery__image" src="https://example.org/a.png" alt="A &amp; B" loading="lazy" decoding="async" style="width:125%;height:250%;left:-12.5%;top:-62.5%;" />' .
 							'</span>' .
 						'</a>' .
 					'</li>' .
-					'<li class="wp-block-simple-logo-gallery__item" style="--slg-w:1;--slg-h:1;">' .
-						'<span class="wp-block-simple-logo-gallery__logo">' .
-							'<img class="wp-block-simple-logo-gallery__image" src="https://example.org/b.png" alt="" loading="lazy" decoding="async" />' .
+					'<li class="wp-block-evenr-logo-gallery__item" style="--elg-w:1;--elg-h:1;">' .
+						'<span class="wp-block-evenr-logo-gallery__logo">' .
+							'<img class="wp-block-evenr-logo-gallery__image" src="https://example.org/b.png" alt="" loading="lazy" decoding="async" />' .
 						'</span>' .
 					'</li>' .
 				'</ul>' .
@@ -146,13 +146,13 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 
 		foreach ( $fixtures['logos'] as $case ) {
 			$html = $this->render( array( $url + $case['logo'] ) );
-			$this->assertSame( $case['item'], (string) $this->attributes_of( $html, 'wp-block-simple-logo-gallery__item', 'style' )[0], $case['name'] );
-			$this->assertSame( $case['image'], (string) $this->attributes_of( $html, 'wp-block-simple-logo-gallery__image', 'style' )[0], $case['name'] );
+			$this->assertSame( $case['item'], (string) $this->attributes_of( $html, 'wp-block-evenr-logo-gallery__item', 'style' )[0], $case['name'] );
+			$this->assertSame( $case['image'], (string) $this->attributes_of( $html, 'wp-block-evenr-logo-gallery__image', 'style' )[0], $case['name'] );
 		}
 
 		foreach ( $fixtures['galleries'] as $case ) {
 			$style = $this->gallery_style( $this->render( array( $url ), $case['attributes'] ) ) . ';';
-			$this->assertSame( $case['style'], str_replace( '--slg-count:1;', '', $style ), $case['name'] );
+			$this->assertSame( $case['style'], str_replace( '--elg-count:1;', '', $style ), $case['name'] );
 		}
 
 		foreach ( $fixtures['marquees'] as $case ) {
@@ -168,13 +168,13 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 	public function test_loads_the_right_to_left_stylesheets() {
 		global $wp_locale;
 		$direction = $wp_locale->text_direction;
-		$handles   = array( 'simple-logo-gallery-logo-gallery-style', 'simple-logo-gallery-logo-gallery-editor-style' );
+		$handles   = array( 'evenr-logo-gallery-style', 'evenr-logo-gallery-editor-style' );
 		$register  = static function ( string $text_direction ) use ( $wp_locale, $handles ) {
 			$wp_locale->text_direction = $text_direction;
-			unregister_block_type( 'simple-logo-gallery/logo-gallery' );
-			unregister_block_type( 'simple-logo-gallery/logo' );
+			unregister_block_type( 'evenr/logo-gallery' );
+			unregister_block_type( 'evenr/logo' );
 			array_map( 'wp_deregister_style', $handles );
-			simple_logo_gallery_register_block();
+			evenr_logo_gallery_register_block();
 		};
 
 		$register( 'rtl' );
@@ -220,7 +220,7 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 
 		foreach ( $fixtures['backgrounds'] as $case ) {
 			$style = $this->gallery_style( $this->render( $logos, $case['attributes'] ) ) . ';';
-			preg_match( '/--slg-background:([^;]+);/', $style, $matches );
+			preg_match( '/--elg-background:([^;]+);/', $style, $matches );
 			$this->assertSame( $case['background'], $matches[1] ?? '', $case['name'] );
 		}
 
@@ -236,7 +236,7 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 
 		foreach ( array( 'red;"><script>', array( 'red' ) ) as $color ) {
 			$html = $this->render( $logos, array( 'style' => array( 'color' => array( 'background' => $color ) ) ) );
-			$this->assertStringNotContainsString( '--slg-background', $html );
+			$this->assertStringNotContainsString( '--elg-background', $html );
 			$this->assertStringNotContainsString( '<script', $html );
 		}
 	}
@@ -258,10 +258,10 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 			)
 		);
 
-		$this->assertSame( array( wp_get_attachment_url( $id ) ), $this->attributes_of( $html, 'wp-block-simple-logo-gallery__image', 'src' ) );
-		$this->assertSame( array( 'Old alt text' ), $this->attributes_of( $html, 'wp-block-simple-logo-gallery__image', 'alt' ) );
-		$this->assertSame( array( '96px' ), $this->attributes_of( $html, 'wp-block-simple-logo-gallery__image', 'sizes' ) );
-		$this->assertStringContainsString( 'a-300x75.png 300w', $this->attributes_of( $html, 'wp-block-simple-logo-gallery__image', 'srcset' )[0] );
+		$this->assertSame( array( wp_get_attachment_url( $id ) ), $this->attributes_of( $html, 'wp-block-evenr-logo-gallery__image', 'src' ) );
+		$this->assertSame( array( 'Old alt text' ), $this->attributes_of( $html, 'wp-block-evenr-logo-gallery__image', 'alt' ) );
+		$this->assertSame( array( '96px' ), $this->attributes_of( $html, 'wp-block-evenr-logo-gallery__image', 'sizes' ) );
+		$this->assertStringContainsString( 'a-300x75.png 300w', $this->attributes_of( $html, 'wp-block-evenr-logo-gallery__image', 'srcset' )[0] );
 	}
 
 	/**
@@ -285,7 +285,7 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 
 		$this->assertSame(
 			array( 'Typed', '', 'Typed', 'Client name' ),
-			$this->attributes_of( $html, 'wp-block-simple-logo-gallery__image', 'alt' )
+			$this->attributes_of( $html, 'wp-block-evenr-logo-gallery__image', 'alt' )
 		);
 	}
 
@@ -311,7 +311,7 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 			)
 		);
 
-		$this->assertSame( array( '200px' ), $this->attributes_of( $html, 'wp-block-simple-logo-gallery__image', 'sizes' ) );
+		$this->assertSame( array( '200px' ), $this->attributes_of( $html, 'wp-block-evenr-logo-gallery__image', 'sizes' ) );
 	}
 
 	/**
@@ -334,7 +334,7 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 			)
 		);
 
-		$this->assertSame( array( wp_get_attachment_url( $id ) ), $this->attributes_of( $html, 'wp-block-simple-logo-gallery__image', 'src' ) );
+		$this->assertSame( array( wp_get_attachment_url( $id ) ), $this->attributes_of( $html, 'wp-block-evenr-logo-gallery__image', 'src' ) );
 	}
 
 	/**
@@ -368,10 +368,10 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 			)
 		);
 
-		$this->assertSame( array( 'https://staging.example/wp-content/uploads/client-logo.png' ), $this->attributes_of( $html, 'wp-block-simple-logo-gallery__image', 'src' ) );
-		$this->assertSame( array( 'Client' ), $this->attributes_of( $html, 'wp-block-simple-logo-gallery__image', 'alt' ) );
-		$this->assertSame( array( null ), $this->attributes_of( $html, 'wp-block-simple-logo-gallery__image', 'srcset' ) );
-		$this->assertSame( array( null ), $this->attributes_of( $html, 'wp-block-simple-logo-gallery__item', 'style' ), 'The other image\'s proportions do not apply.' );
+		$this->assertSame( array( 'https://staging.example/wp-content/uploads/client-logo.png' ), $this->attributes_of( $html, 'wp-block-evenr-logo-gallery__image', 'src' ) );
+		$this->assertSame( array( 'Client' ), $this->attributes_of( $html, 'wp-block-evenr-logo-gallery__image', 'alt' ) );
+		$this->assertSame( array( null ), $this->attributes_of( $html, 'wp-block-evenr-logo-gallery__image', 'srcset' ) );
+		$this->assertSame( array( null ), $this->attributes_of( $html, 'wp-block-evenr-logo-gallery__item', 'style' ), 'The other image\'s proportions do not apply.' );
 	}
 
 	/**
@@ -393,7 +393,7 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 			)
 		);
 
-		$this->assertSame( array( '96px' ), $this->attributes_of( $html, 'wp-block-simple-logo-gallery__image', 'sizes' ) );
+		$this->assertSame( array( '96px' ), $this->attributes_of( $html, 'wp-block-evenr-logo-gallery__image', 'sizes' ) );
 	}
 
 	/**
@@ -406,7 +406,7 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 		);
 		$html = $this->render( array( $logo, $logo + array( 'href' => 'https://a.example/' ) ) );
 
-		$this->assertSame( array( '', 'Client name' ), $this->attributes_of( $html, 'wp-block-simple-logo-gallery__image', 'alt' ) );
+		$this->assertSame( array( '', 'Client name' ), $this->attributes_of( $html, 'wp-block-evenr-logo-gallery__image', 'alt' ) );
 	}
 
 	/**
@@ -416,7 +416,7 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 		$logo = array( 'url' => 'https://cdn.example/quillby-300x75.png' );
 		$html = $this->render( array( $logo, $logo + array( 'href' => 'https://a.example/' ) ) );
 
-		$this->assertSame( array( '', 'quillby' ), $this->attributes_of( $html, 'wp-block-simple-logo-gallery__image', 'alt' ) );
+		$this->assertSame( array( '', 'quillby' ), $this->attributes_of( $html, 'wp-block-evenr-logo-gallery__image', 'alt' ) );
 	}
 
 	/**
@@ -424,21 +424,21 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 	 * own CSS must keep winning where it prints none.
 	 */
 	public function test_answers_only_the_list_rules_astra_prints() {
-		$list = '.entry-content .wp-block-simple-logo-gallery__list{';
-		$item = '.entry-content .wp-block-simple-logo-gallery__item{';
+		$list = '.entry-content .wp-block-evenr-logo-gallery__list{';
+		$item = '.entry-content .wp-block-evenr-logo-gallery__item{';
 
-		$none = simple_logo_gallery_astra_css( '.entry-content p { margin: 0; }' );
+		$none = evenr_logo_gallery_astra_css( '.entry-content p { margin: 0; }' );
 		$this->assertSame( '.entry-content p { margin: 0; }', $none );
 
-		$lists = simple_logo_gallery_astra_css( '.entry-content ul, .entry-content ol { margin: revert; }' );
+		$lists = evenr_logo_gallery_astra_css( '.entry-content ul, .entry-content ol { margin: revert; }' );
 		$this->assertStringContainsString( $list, $lists );
 		$this->assertStringNotContainsString( $item, $lists );
 
-		$items = simple_logo_gallery_astra_css( '.entry-content ul li,.entry-content ol li{margin-bottom:10px}' );
+		$items = evenr_logo_gallery_astra_css( '.entry-content ul li,.entry-content ol li{margin-bottom:10px}' );
 		$this->assertStringContainsString( $item, $items );
 		$this->assertStringNotContainsString( $list, $items );
 
-		$this->assertNull( simple_logo_gallery_astra_css( null ) );
+		$this->assertNull( evenr_logo_gallery_astra_css( null ) );
 	}
 
 	/**
@@ -452,7 +452,7 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 		$html   = $this->render( array( $hidden, array( 'url' => 'https://example.org/a.png' ) ) );
 
 		$this->assertStringNotContainsString( 'hidden.png', $html );
-		$this->assertStringEndsWith( '--slg-count:1', $this->gallery_style( $html ) );
+		$this->assertStringEndsWith( '--elg-count:1', $this->gallery_style( $html ) );
 		$this->assertSame( '', $this->render( array( $hidden ) ) );
 	}
 
@@ -467,17 +467,17 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 			'h'   => 1,
 		);
 		$hidden = $logo + array( 'metadata' => array( 'blockVisibility' => array( 'viewport' => array( 'mobile' => false ) ) ) );
-		$item   = 'wp-block-simple-logo-gallery__item';
+		$item   = 'wp-block-evenr-logo-gallery__item';
 		$pair   = array( "$item wp-block-hidden-mobile", $item );
 
 		foreach ( array( 'wrap', 'marquee' ) as $layout ) {
 			$html    = $this->render( array( $hidden, $logo ), array( 'layout' => $layout ) );
 			$classes = $this->attributes_of( $html, $item, 'class' );
-			$lists   = count( $this->attributes_of( $html, 'wp-block-simple-logo-gallery__list', 'class' ) );
+			$lists   = count( $this->attributes_of( $html, 'wp-block-evenr-logo-gallery__list', 'class' ) );
 
 			$this->assertSame( array_merge( ...array_fill( 0, $lists, $pair ) ), $classes );
 			$this->assertSame( 'marquee' === $layout, $lists > 1 );
-			$this->assertStringContainsString( '--slg-count:2', $this->gallery_style( $html ) );
+			$this->assertStringContainsString( '--elg-count:2', $this->gallery_style( $html ) );
 		}
 
 		$css = wp_style_engine_get_stylesheet_from_context( 'block-supports' );
@@ -499,8 +499,8 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 			$logo + array( 'linkTarget' => '"><script>' ),
 		);
 		$read  = fn( $target ) => array(
-			$this->attributes_of( $this->render( $logos, array( 'linkTarget' => $target ) ), 'wp-block-simple-logo-gallery__link', 'target' ),
-			$this->attributes_of( $this->render( $logos, array( 'linkTarget' => $target ) ), 'wp-block-simple-logo-gallery__link', 'rel' ),
+			$this->attributes_of( $this->render( $logos, array( 'linkTarget' => $target ) ), 'wp-block-evenr-logo-gallery__link', 'target' ),
+			$this->attributes_of( $this->render( $logos, array( 'linkTarget' => $target ) ), 'wp-block-evenr-logo-gallery__link', 'rel' ),
 		);
 
 		$this->assertSame(
@@ -535,8 +535,8 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 			array( 'layout' => 'marquee' )
 		);
 
-		$classes = $this->attributes_of( $html, 'wp-block-simple-logo-gallery__item', 'class' );
-		$item    = 'wp-block-simple-logo-gallery__item';
+		$classes = $this->attributes_of( $html, 'wp-block-evenr-logo-gallery__item', 'class' );
+		$item    = 'wp-block-evenr-logo-gallery__item';
 		$this->assertSame( "$item is-unmeasured", $classes[0] );
 		$this->assertMatchesRegularExpression( "/^$item wp-duotone-111111-eeeeee-\d+$/", $classes[1] );
 		$this->assertMatchesRegularExpression( "/^$item wp-duotone-unset-\d+$/", $classes[2] );
@@ -546,7 +546,7 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 		WP_Duotone::output_block_styles();
 		$css  = wp_style_engine_get_stylesheet_from_context( 'block-supports' );
 		$name = explode( ' ', $classes[1] )[1];
-		$this->assertStringContainsString( ".$name.$item.$item .wp-block-simple-logo-gallery__image{filter:url(#$name);}", preg_replace( '/([{;:])\s+|\s+(?={)/', '$1', $css ) );
+		$this->assertStringContainsString( ".$name.$item.$item .wp-block-evenr-logo-gallery__image{filter:url(#$name);}", preg_replace( '/([{;:])\s+|\s+(?={)/', '$1', $css ) );
 	}
 
 	/**
@@ -568,14 +568,14 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 				'marqueeReverse' => true,
 			)
 		);
-		$alt   = $this->attributes_of( $html, 'wp-block-simple-logo-gallery__image', 'alt' );
-		$tab   = $this->attributes_of( $html, 'wp-block-simple-logo-gallery__link', 'tabindex' );
-		$lists = $this->attributes_of( $html, 'wp-block-simple-logo-gallery__list', 'aria-hidden' );
+		$alt   = $this->attributes_of( $html, 'wp-block-evenr-logo-gallery__image', 'alt' );
+		$tab   = $this->attributes_of( $html, 'wp-block-evenr-logo-gallery__link', 'tabindex' );
+		$lists = $this->attributes_of( $html, 'wp-block-evenr-logo-gallery__list', 'aria-hidden' );
 
 		$this->assertSame( array( 'A', '', '', '', '', '' ), $alt );
 		$this->assertSame( array( null, '-1', '-1', '-1', '-1', '-1' ), $tab );
 		$this->assertSame( array( null, 'true', 'true', 'true', 'true', 'true' ), $lists );
-		$this->assertStringContainsString( '--slg-marquee-duration:33.6s;--slg-marquee-repeat:3', $this->gallery_style( $html ) );
+		$this->assertStringContainsString( '--elg-marquee-duration:33.6s;--elg-marquee-repeat:3', $this->gallery_style( $html ) );
 		$this->assertCount( 1, $this->attributes_of( $html, 'is-marquee-reverse', 'class' ) );
 	}
 
@@ -594,11 +594,11 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 			)
 		);
 
-		$this->assertStringContainsString( '<label class="wp-block-simple-logo-gallery__pause"><input type="checkbox" aria-label="Pause logos" />', $old );
-		$this->assertCount( 1, $this->attributes_of( $old, 'wp-block-simple-logo-gallery__pause-icon', 'class' ) );
-		$this->assertCount( 1, $this->attributes_of( $old, 'wp-block-simple-logo-gallery__play-icon', 'class' ) );
+		$this->assertStringContainsString( '<label class="wp-block-evenr-logo-gallery__pause"><input type="checkbox" aria-label="Pause logos" />', $old );
+		$this->assertCount( 1, $this->attributes_of( $old, 'wp-block-evenr-logo-gallery__pause-icon', 'class' ) );
+		$this->assertCount( 1, $this->attributes_of( $old, 'wp-block-evenr-logo-gallery__play-icon', 'class' ) );
 		$this->assertCount( 1, $this->attributes_of( $off, 'is-layout-marquee', 'class' ) );
-		$this->assertStringContainsString( '<label class="wp-block-simple-logo-gallery__pause is-focus-only"><input type="checkbox" aria-label="Pause logos" />', $off );
+		$this->assertStringContainsString( '<label class="wp-block-evenr-logo-gallery__pause is-focus-only"><input type="checkbox" aria-label="Pause logos" />', $off );
 		$this->assertStringNotContainsString( 'checkbox', $this->render( $logos, array( 'layout' => 'wrap' ) ) );
 	}
 
@@ -631,7 +631,7 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 		);
 		$this->go_to( '/?feed=rss2' );
 		$html  = $this->render( $logos );
-		$image = 'wp-block-simple-logo-gallery__image';
+		$image = 'wp-block-evenr-logo-gallery__image';
 
 		$this->assertSame( array( null, null, null, null ), $this->attributes_of( $html, $image, 'style' ) );
 		$this->assertSame( array(), $this->attributes_of( $html, 'is-cropped', 'class' ) );
@@ -656,7 +656,7 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 			$logo + array( 'crop' => array( 0, 0, 1e-320, 1 ) ),
 			$logo + array( 'crop' => array( 0, 0, 1, 0.00001 ) ),
 		);
-		$image = 'wp-block-simple-logo-gallery__image';
+		$image = 'wp-block-evenr-logo-gallery__image';
 
 		foreach ( array( '/', '/?feed=rss2' ) as $page ) {
 			$this->go_to( $page );
@@ -700,6 +700,6 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( 'javascript:', $html );
 		$this->assertStringNotContainsString( 'color:red', $html );
 		$this->assertSame( 1, substr_count( $html, '<li ' ) );
-		$this->assertSame( '--slg-size:48px;--slg-gap:16px;--slg-count:1', $this->gallery_style( $html ) );
+		$this->assertSame( '--elg-size:48px;--elg-gap:16px;--elg-count:1', $this->gallery_style( $html ) );
 	}
 }
