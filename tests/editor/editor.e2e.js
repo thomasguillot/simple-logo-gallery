@@ -292,8 +292,8 @@ async function holdUploads( page ) {
  * Choose files in a menu of the toolbar.
  *
  * @param {import('@playwright/test').Page} page
- * @param {string}                          menu  Add or Replace.
- * @param {string[]}                        files Names of listing images.
+ * @param {string}                          menu           Add or Replace.
+ * @param {string[]}                        files          Names of listing images.
  * @param {boolean}                         isHeldInMemory Whether a route can
  *                                                         send the files on.
  */
