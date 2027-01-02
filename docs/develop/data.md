@@ -10,7 +10,7 @@ A gallery is a block with one inner block for each logo:
 
 ```html
 <!-- wp:evenr/logo-gallery -->
-<!-- wp:evenr/logo {"id":10,"url":"https://example.com/wp-content/uploads/quillby.png","alt":"Quillby","hasOwnAlt":true,"w":2.208,"h":0.44,"crop":[0.1613,0.32,0.6775,0.36]} /-->
+<!-- wp:evenr/logo {"id":10,"url":"https://example.com/wp-content/uploads/quillby.png","alt":"Quillby","w":2.208,"h":0.44,"crop":[0.1613,0.32,0.6775,0.36]} /-->
 <!-- /wp:evenr/logo-gallery -->
 ```
 

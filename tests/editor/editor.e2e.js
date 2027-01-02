@@ -1667,7 +1667,9 @@ test( 'a marquee has a pause button that can be turned off', async ( {
 			.getByRole( 'toolbar', { name: 'Block tools' } )
 			.getByRole( 'button', { name: 'Change items justification' } )
 	).toBeVisible();
-	expect( await save( page ) ).toContain( '"marqueePauseButton":false' );
+	expect(
+		( await save( page ) ).match( /"marqueePauseButton":true/g )
+	).toHaveLength( 1 );
 } );
 
 test( 'the pause button stops the marquee and turns into a play button', async ( {
@@ -2092,7 +2094,9 @@ test( 'a marquee looks in the editor as it does on the page', async ( {
 test( 'a gallery has the background color picked for it, in the editor and on the page', async ( {
 	page,
 } ) => {
-	const { gallery } = await openMarquee( page );
+	const { gallery } = await openMarquee( page, 8, {
+		marqueePauseButton: true,
+	} );
 	await expect( gallery ).toHaveCSS( 'padding', '0px' );
 	const read = ( locator ) =>
 		locator.evaluate( ( element ) => {

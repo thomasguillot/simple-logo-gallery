@@ -418,7 +418,6 @@ export default function Edit( {
 						onChange={ ( value ) =>
 							setAttributes( {
 								layout: value,
-								singleRow: value === 'row',
 							} )
 						}
 						__next40pxDefaultSize
