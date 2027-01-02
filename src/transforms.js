@@ -95,6 +95,8 @@ function createLogoGallery( images, align, attributes = {} ) {
 					...( url && { url } ),
 					...( blob && { blob } ),
 					alt: alt || '',
+					// A new image that still uploads has only its block's text.
+					...( blob && ! url && alt && { isAltTyped: true } ),
 					...( href && { href } ),
 					...( href &&
 						linkTarget === '_blank' &&

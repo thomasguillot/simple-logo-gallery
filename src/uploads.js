@@ -83,17 +83,16 @@ export function showUploadError( registry, error, name = '' ) {
  * @return {Object|null} The attributes that change, or null when it goes away.
  */
 function getResult( attributes ) {
-	const { blob, alt, id, url, isAltTyped } = attributes;
+	const { blob, alt, isAltTyped } = attributes;
 	const { logo, metrics } = getUpload( blob );
 	const over = { blob: undefined, isAltTyped: undefined };
 	if ( ! logo ) {
 		return isEmptyLogo( attributes ) ? null : over;
 	}
-	// What somebody typed meanwhile stays, and so does the text of a new logo.
-	const isKept = isAltTyped || ( !! alt && ! id && ! url );
 	return {
 		...logo,
-		...( isKept && { alt } ),
+		// The author's own text stays.
+		...( isAltTyped && { alt } ),
 		...UNMEASURED,
 		...metrics,
 		...over,

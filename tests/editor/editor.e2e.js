@@ -4775,6 +4775,108 @@ test( 'an upload that replaces a logo brings the text of the new image', async (
 		.toMatchObject( { alt: 'Of the file' } );
 } );
 
+const replaceWays = {
+	'the toolbar': ( page ) => uploadFrom( page, 'Replace', [ wide ], true ),
+	'a drop': async ( page ) => {
+		const { x, y, width, height } = await page
+			.frameLocator( 'iframe[name="editor-canvas"]' )
+			.locator( '.wp-block-evenr-logo-gallery__item' )
+			.boundingBox();
+		await dragFiles( page, { x: x + width / 2, y: y + height / 2 }, [
+			wide,
+		] );
+	},
+};
+
+for ( const [ way, replace ] of Object.entries( replaceWays ) ) {
+	test( `a file that replaces an uploading logo through ${ way } brings its own text`, async ( {
+		page,
+	} ) => {
+		await openPost( page, block( GALLERY, {} ) );
+		const uploads = await holdUploads( page );
+		await page
+			.frameLocator( 'iframe[name="editor-canvas"]' )
+			.locator( 'input[type="file"]' )
+			.first()
+			.setInputFiles( {
+				name: square,
+				mimeType: 'image/png',
+				buffer: fs.readFileSync( path.join( images, square ) ),
+			} );
+		await uploads.waitFor( 1 );
+		await openBlockSettings( page );
+		await selectFirst( page, LOGO );
+		await page
+			.getByRole( 'region', { name: 'Editor settings' } )
+			.getByRole( 'textbox', { name: 'Alternative text' } )
+			.fill( 'First logo' );
+		await replace( page );
+		await uploads.waitFor( 2 );
+		await uploads.finish( 0, 'File one' );
+		await uploads.finish( 1, 'File two' );
+		await waitForSizes( page );
+		const logos = await getLogos( page );
+		expect( logos ).toHaveLength( 1 );
+		expect( logos[ 0 ].url ).toContain( 'banner' );
+		expect( logos[ 0 ].alt ).toBe( 'File two' );
+	} );
+}
+
+test( 'a replacement keeps its own text after a round trip through a Gallery', async ( {
+	page,
+} ) => {
+	const logo = { ...( await upload( page, wide ) ), w: 3, h: 1 };
+	await openPost(
+		page,
+		block( GALLERY, {}, block( LOGO, { ...logo, alt: 'Old' } ) )
+	);
+	const uploads = await holdUploads( page );
+	await selectFirst( page, LOGO );
+	await uploadFrom( page, 'Replace', [ square ], true );
+	await uploads.waitFor( 1 );
+	const change = ( to ) =>
+		page.evaluate( ( name ) => {
+			const { getBlocks } = window.wp.data.select( 'core/block-editor' );
+			const [ gallery ] = getBlocks();
+			window.wp.data
+				.dispatch( 'core/block-editor' )
+				.replaceBlocks(
+					gallery.clientId,
+					window.wp.blocks.switchToBlockType( gallery, name )
+				);
+		}, to );
+	await change( 'core/gallery' );
+	await uploads.waitFor( 2 );
+	await change( GALLERY );
+	await uploads.finish( 0, 'File two' );
+	await uploads.finish( 1, 'File two' );
+	await expect
+		.poll( async () => ( await getLogos( page ) )[ 0 ] )
+		.toMatchObject( { alt: 'File two' } );
+} );
+
+test( 'a replacement that fails leaves the logo its image and text', async ( {
+	page,
+} ) => {
+	const logo = { ...( await upload( page, wide ) ), w: 3, h: 1 };
+	await openPost(
+		page,
+		block( GALLERY, {}, block( LOGO, { ...logo, alt: 'Old' } ) )
+	);
+	const uploads = await holdUploads( page );
+	await selectFirst( page, LOGO );
+	await uploadFrom( page, 'Replace', [ square ], true );
+	await uploads.waitFor( 1 );
+	await uploads.refuse( 0 );
+	await expect
+		.poll( async () => ( await getLogos( page ) )[ 0 ].blob )
+		.toBeUndefined();
+	expect( ( await getLogos( page ) )[ 0 ] ).toMatchObject( {
+		id: logo.id,
+		alt: 'Old',
+	} );
+} );
+
 test( 'a file that replaces a logo is not lost when the logos become a Gallery', async ( {
 	page,
 } ) => {
