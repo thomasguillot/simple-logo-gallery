@@ -8,15 +8,16 @@ Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Adds a block for a row of logos that all look equally large, whatever their shape.
+Makes logos of any shape look equally large, with no JavaScript for your visitors. A block that works like the Gallery block.
 
 == Description ==
+
+**No JavaScript for your visitors.** The block works out the sizes in the editor. Your pages get plain images and one small stylesheet.
 
 Logos come in all shapes. At the same height, a long name looks huge next to a round badge. At the same width, the badge looks huge instead.
 
 This block makes them look equally large. Upload your logos or choose them from the Media Library. The block looks at the shape of each logo and how bold it is, ignores the transparent space around it, and lines it up with the others.
 
-* **No JavaScript for visitors.** The block works out the sizes in the editor. Your pages get plain images and one small stylesheet.
 * **Fits small screens.** Logos wrap onto more rows, or shrink together to stay on one row. You can set another size for small screens.
 * **Marquee.** Logos scroll in a loop, at the speed and in the direction you choose. They pause under the pointer, and you can show a pause button. People who use a keyboard can always reach that button. Visitors who ask for less motion see the logos in rows, standing still.
 * **Familiar to edit.** Each logo is a block of its own. Move, replace, link or remove it in the editor, as you do with an image in the Gallery block.
