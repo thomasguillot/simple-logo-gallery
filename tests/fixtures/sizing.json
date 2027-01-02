@@ -159,7 +159,9 @@
 					"h": 0.5
 				}
 			],
-			"attributes": {},
+			"attributes": {
+				"gap": 16
+			},
 			"style": "--elg-marquee-duration:30s;--elg-marquee-repeat:6;"
 		},
 		{
@@ -248,6 +250,7 @@
 				}
 			],
 			"attributes": {
+				"gap": 16,
 				"marqueeSpeed": 900
 			},
 			"style": "--elg-marquee-duration:6.2s;--elg-marquee-repeat:5;"
@@ -267,7 +270,9 @@
 					}
 				}
 			],
-			"attributes": {},
+			"attributes": {
+				"gap": 16
+			},
 			"style": "--elg-marquee-duration:48.8s;--elg-marquee-repeat:2;"
 		}
 	],

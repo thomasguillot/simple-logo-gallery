@@ -34,7 +34,6 @@ import { store as noticesStore } from '@wordpress/notices';
 /**
  * Internal dependencies
  */
-import metadata from './block.json';
 import icon from './icon';
 import {
 	DuotoneContext,
@@ -553,7 +552,10 @@ export default function Edit( {
 			</InspectorControls>
 			<InspectorControls
 				group="dimensions"
-				resetAllFilter={ ( values ) => ( { ...values, gap: GAP.default } ) }
+				resetAllFilter={ ( values ) => ( {
+					...values,
+					gap: GAP.default,
+				} ) }
 			>
 				<ToolsPanelItem
 					label={ __( 'Block spacing', 'evenr-logo-gallery' ) }

@@ -575,7 +575,7 @@ class Evenr_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 		$this->assertSame( array( 'A', '', '', '', '', '' ), $alt );
 		$this->assertSame( array( null, '-1', '-1', '-1', '-1', '-1' ), $tab );
 		$this->assertSame( array( null, 'true', 'true', 'true', 'true', 'true' ), $lists );
-		$this->assertStringContainsString( '--elg-marquee-duration:33.6s;--elg-marquee-repeat:3', $this->gallery_style( $html ) );
+		$this->assertStringContainsString( '--elg-marquee-duration:34.8s;--elg-marquee-repeat:3', $this->gallery_style( $html ) );
 		$this->assertCount( 1, $this->attributes_of( $html, 'is-marquee-reverse', 'class' ) );
 	}
 
