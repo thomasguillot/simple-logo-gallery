@@ -393,7 +393,7 @@ class Evenr_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 			)
 		);
 
-		$this->assertSame( array( '96px' ), $this->attributes_of( $html, 'wp-block-evenr-logo-gallery__image', 'sizes' ) );
+		$this->assertSame( array( '--elg-w:2;--elg-h:0.5;' ), $this->attributes_of( $html, 'wp-block-evenr-logo-gallery__item', 'style' ) );
 	}
 
 	/**
