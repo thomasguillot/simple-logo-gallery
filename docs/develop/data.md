@@ -20,7 +20,7 @@ Only these comments are saved, so nothing shows without the plugin. The plugin a
 
 | Attribute | Value |
 | --- | --- |
-| `layout` | `wrap`, `row` or `marquee` |
+| `layout` | `wrap`, `row` or `marquee`, default `wrap` |
 | `baseSize` | 8 to 256, default 48 |
 | `baseSizeMobile` | Same limits, absent for automatic |
 | `gap` | 0 to 128, default 32 |

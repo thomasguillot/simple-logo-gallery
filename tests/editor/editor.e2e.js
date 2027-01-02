@@ -1025,6 +1025,9 @@ test( 'the layout is chosen from a list', async ( { page } ) => {
 	expect( await save( page ) ).toContain(
 		'logo-gallery {"layout":"marquee"}'
 	);
+
+	await layout.selectOption( 'Wrap' );
+	expect( await save( page ) ).not.toContain( '"layout"' );
 } );
 
 test( 'the sidebar lists the logos, and leads back from one to its gallery', async ( {

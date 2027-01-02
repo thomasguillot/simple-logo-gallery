@@ -40,7 +40,8 @@
 		},
 		"layout": {
 			"type": "string",
-			"enum": [ "wrap", "row", "marquee" ]
+			"enum": [ "wrap", "row", "marquee" ],
+			"default": "wrap"
 		},
 		"marqueeSpeed": {
 			"type": "number",
