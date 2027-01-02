@@ -489,7 +489,8 @@ test( 'a new gallery is saved without the default spacing and pause button', asy
 				const { getBlocksByName, getBlockAttributes } =
 					window.wp.data.select( 'core/block-editor' );
 				return getBlocksByName( name ).map( ( id ) => {
-					const { gap, marqueePauseButton } = getBlockAttributes( id );
+					const { gap, marqueePauseButton } =
+						getBlockAttributes( id );
 					return [ gap, marqueePauseButton ];
 				} );
 			}, GALLERY )
@@ -1626,7 +1627,11 @@ test( 'a marquee has a pause button that can be turned off', async ( {
 		) +
 			block( GALLERY, { layout: 'wrap' }, logo ) +
 			block( GALLERY, { layout: 'row' }, logo ) +
-			block( GALLERY, { layout: 'marquee', marqueePauseButton: true }, logo )
+			block(
+				GALLERY,
+				{ layout: 'marquee', marqueePauseButton: true },
+				logo
+			)
 	);
 	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
 	const galleries = canvas.locator( '.wp-block-evenr-logo-gallery' );
