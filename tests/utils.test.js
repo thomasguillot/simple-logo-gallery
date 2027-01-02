@@ -13,7 +13,6 @@ import {
 	getImageStyle,
 	getLayout,
 	getItemStyle,
-	getLogoAlt,
 	getLogoLabel,
 	getMarqueeStyle,
 	getWrapperStyle,
@@ -256,37 +255,6 @@ describe( 'isMediaOf', () => {
 	} );
 } );
 
-describe( 'getLogoAlt', () => {
-	const old = { id: 1, url: 'https://example.org/a.png', alt: 'Saved' };
-	const own = { ...old, hasOwnAlt: true };
-	const getItem = ( text, hasAlt = true ) => ( {
-		source_url: 'https://example.org/2026/01/a.png',
-		alt_text: text,
-		simple_logo_gallery_has_alt: hasAlt,
-	} );
-
-	it( 'follows the Media Library for a logo saved before 1.6.0', () => {
-		expect( getLogoAlt( old, getItem( 'Library' ) ) ).toBe( 'Library' );
-		expect( getLogoAlt( old, getItem( '' ) ) ).toBe( '' );
-		expect( getLogoAlt( old, getItem( '', false ) ) ).toBe( 'Saved' );
-		expect( getLogoAlt( old, undefined ) ).toBe( 'Saved' );
-		expect(
-			getLogoAlt( old, {
-				...getItem( 'Another image' ),
-				source_url: 'https://example.org/b.png',
-			} )
-		).toBe( 'Saved' );
-		expect( getLogoAlt( { url: old.url } ) ).toBe( '' );
-	} );
-
-	it( 'uses the text of the block, also an empty one, for a newer logo', () => {
-		expect( getLogoAlt( own, getItem( 'Library' ) ) ).toBe( 'Saved' );
-		expect( getLogoAlt( { ...own, alt: '' }, getItem( 'Library' ) ) ).toBe(
-			''
-		);
-	} );
-} );
-
 describe( 'logosFromMedia', () => {
 	it( 'keeps the link, text and measurement of logos already in the block', () => {
 		const existing = [
@@ -307,7 +275,7 @@ describe( 'logosFromMedia', () => {
 			existing
 		);
 		expect( next ).toEqual( [
-			{ id: 2, url: 'b.png', alt: 'B', hasOwnAlt: true },
+			{ id: 2, url: 'b.png', alt: 'B' },
 			{
 				id: 1,
 				url: 'a.png',
@@ -320,8 +288,8 @@ describe( 'logosFromMedia', () => {
 	} );
 
 	it( 'keeps a text that was typed or emptied in the block', () => {
-		const typed = { id: 1, url: 'a.png', alt: 'Typed', hasOwnAlt: true };
-		const emptied = { id: 2, url: 'b.png', alt: '', hasOwnAlt: true };
+		const typed = { id: 1, url: 'a.png', alt: 'Typed' };
+		const emptied = { id: 2, url: 'b.png', alt: '' };
 		expect(
 			logosFromMedia(
 				[
@@ -342,7 +310,7 @@ describe( 'logosFromMedia', () => {
 				[ { id: 1, url: 'a.png', alt: 'A' }, added ],
 				[ first, second ]
 			)
-		).toEqual( [ first, second, { ...added, hasOwnAlt: true } ] );
+		).toEqual( [ first, second, { ...added } ] );
 	} );
 
 	it( 'keeps the link but not the measurement when the file behind an ID changed', () => {
@@ -370,7 +338,7 @@ describe( 'logosFromMedia', () => {
 		);
 		expect( next ).toEqual( [
 			{ url: 'c.png', alt: 'C', href: 'https://c.test' },
-			{ id: 1, url: 'a.png', alt: 'A', hasOwnAlt: true },
+			{ id: 1, url: 'a.png', alt: 'A' },
 			{ id: 2, url: 'b.png', alt: 'B', href: 'https://b.test' },
 		] );
 	} );
@@ -388,10 +356,7 @@ describe( 'logosFromMedia', () => {
 				[ copied ],
 				() => false
 			)
-		).toEqual( [
-			copied,
-			{ id: 1, url: 'a.png', alt: 'A', hasOwnAlt: true },
-		] );
+		).toEqual( [ copied, { id: 1, url: 'a.png', alt: 'A' } ] );
 	} );
 
 	it( 'keeps what the Media Library did not list where it was', () => {
@@ -402,7 +367,7 @@ describe( 'logosFromMedia', () => {
 		const replaced = { id: 3, url: 'c.png', blob: 'blob:2' };
 		const named = { metadata: { name: 'Soon' } };
 		const existing = [ text, a, uploading, named, b, replaced ];
-		const added = { id: 3, url: 'c.png', alt: 'C', hasOwnAlt: true };
+		const added = { id: 3, url: 'c.png', alt: 'C' };
 		const isListed = ( logo ) => logo === a || logo === b;
 		const pick = ( ...media ) =>
 			logosFromMedia( media, existing, isListed, isListed );
@@ -424,7 +389,7 @@ describe( 'logosFromMedia', () => {
 		const a = { id: 1, url: 'a.png', alt: 'A' };
 		const b = { id: 2, url: 'b.png', alt: 'B' };
 		const again = { ...a, href: 'https://a.test' };
-		const added = { id: 3, url: 'c.png', alt: 'C', hasOwnAlt: true };
+		const added = { id: 3, url: 'c.png', alt: 'C' };
 		expect( logosFromMedia( [ a, b, added ], [ a, b, again ] ) ).toEqual( [
 			a,
 			b,
@@ -453,13 +418,13 @@ describe( 'logosFromMedia', () => {
 				{ url: 'blob:https://example.test/1' },
 				{ id: 2, url: 'b.png', alt: 'B' },
 			] )
-		).toEqual( [ { id: 2, url: 'b.png', alt: 'B', hasOwnAlt: true } ] );
+		).toEqual( [ { id: 2, url: 'b.png', alt: 'B' } ] );
 	} );
 
 	it( 'accepts a single item and REST-shaped media, and skips empties', () => {
 		expect(
 			logosFromMedia( { id: 3, source_url: 'c.png', alt_text: 'C' } )
-		).toEqual( [ { id: 3, url: 'c.png', alt: 'C', hasOwnAlt: true } ] );
+		).toEqual( [ { id: 3, url: 'c.png', alt: 'C' } ] );
 		expect( logosFromMedia( [ null, { id: 4 } ] ) ).toEqual( [] );
 	} );
 } );
@@ -468,14 +433,10 @@ describe( 'getLayout', () => {
 	it( 'reads the layout setting', () => {
 		expect( getLayout( { layout: 'marquee' } ) ).toBe( 'marquee' );
 		expect( getLayout( { layout: 'row' } ) ).toBe( 'row' );
-		expect( getLayout( { layout: 'wrap', singleRow: true } ) ).toBe(
-			'wrap'
-		);
+		expect( getLayout( { layout: 'wrap' } ) ).toBe( 'wrap' );
 	} );
 
-	it( 'falls back to the "Keep on one row" toggle of older blocks', () => {
-		expect( getLayout( { singleRow: true } ) ).toBe( 'row' );
-		expect( getLayout( { singleRow: false } ) ).toBe( 'wrap' );
+	it( 'wraps without a known layout', () => {
 		expect( getLayout( {} ) ).toBe( 'wrap' );
 		expect( getLayout( { layout: 'spin' } ) ).toBe( 'wrap' );
 	} );

@@ -26,13 +26,7 @@ import {
 	__experimentalToolsPanelItem as ToolsPanelItem,
 } from '@wordpress/components';
 import { useDispatch, useRegistry, useSelect } from '@wordpress/data';
-import {
-	useCallback,
-	useEffect,
-	useMemo,
-	useRef,
-	useState,
-} from '@wordpress/element';
+import { useCallback, useMemo, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { pause } from '@wordpress/icons';
 import { store as noticesStore } from '@wordpress/notices';
@@ -48,7 +42,7 @@ import {
 	ScrollingContext,
 	useIsScrolling,
 } from './marquee';
-import { MediaContext, getMediaListQuery, loadMedia } from './media';
+import { MediaContext, getMediaListQuery } from './media';
 import { useAutomaticChange } from './use-automatic-change';
 import { useCurrentSizes } from './use-current-sizes';
 import { useLibraryWindow } from './use-library-window';
@@ -97,9 +91,6 @@ const LAYOUT_HELP = {
 	),
 };
 
-const toBlocks = ( logos ) =>
-	logos.map( ( logo ) => createBlock( LOGO_BLOCK, logo ) );
-
 export default function Edit( {
 	attributes,
 	setAttributes,
@@ -107,7 +98,6 @@ export default function Edit( {
 	isSelected,
 } ) {
 	const {
-		logos: legacyLogos,
 		gap: gapAttr,
 		baseSize: baseSizeAttr,
 		baseSizeMobile,
@@ -216,67 +206,18 @@ export default function Edit( {
 	const registry = useRegistry();
 	const changeAutomatically = useAutomaticChange( clientId );
 
-	// Version 1 kept the logos in an attribute. Turn them into inner blocks
-	// the first time such a block is opened.
-	const hasLegacyLogos =
-		Array.isArray( legacyLogos ) && legacyLogos.length > 0;
-	useEffect( () => {
-		if ( ! hasLegacyLogos ) {
-			return;
-		}
-		// The page shows those of the attribute only where there are no blocks.
-		const blocks = logoBlocks.some( ( { name } ) => name === LOGO_BLOCK )
-			? logoBlocks
-			: [
-					...logoBlocks,
-					...toBlocks(
-						legacyLogos
-							.filter( ( logo ) => logo && logo.url )
-							.map( ( { id, url, alt } ) => ( { id, url, alt } ) )
-					),
-				];
-		changeAutomatically(
-			() => replaceInnerBlocks( clientId, blocks, false ),
-			() => updateBlockAttributes( clientId, { logos: [] } )
-		);
-		// Runs once per legacy block: clearing the attribute ends it.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [ hasLegacyLogos ] );
-
 	const mediaIds = logoBlocks
 		.map( ( { attributes: { id } } ) => id )
 		.filter( Boolean );
 	const mediaKey = JSON.stringify( mediaIds );
 
-	// Logos saved before 1.6.0 have the texts of the Media Library, in their
-	// settings and in a Gallery made from them. The media window changes those
-	// without telling the editor, and a transform cannot wait for them to load.
-	const selectedId = useSelect(
-		( select ) => {
-			const { getSelectedBlockClientId, hasSelectedInnerBlock } =
-				select( blockEditorStore );
-			return isSelected || hasSelectedInnerBlock( clientId )
-				? getSelectedBlockClientId()
-				: null;
-		},
+	const isInUse = useSelect(
+		( select ) =>
+			isSelected ||
+			select( blockEditorStore ).hasSelectedInnerBlock( clientId ),
 		[ clientId, isSelected ]
 	);
-	useCurrentSizes( {
-		clientId,
-		isInUse: selectedId !== null,
-		element: list,
-	} );
-	useEffect( () => {
-		if (
-			logoBlocks.some(
-				( { attributes: { id, hasOwnAlt } } ) => id && ! hasOwnAlt
-			)
-		) {
-			loadMedia( registry, mediaIds );
-		}
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [ selectedId, mediaKey ] );
-
+	useCurrentSizes( { clientId, isInUse, element: list } );
 	const { mediaItems, isLoadingMedia } = useSelect(
 		( select ) => {
 			if ( ! mediaIds.length ) {
@@ -297,10 +238,7 @@ export default function Edit( {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 		[ mediaKey ]
 	);
-	const media = useMemo(
-		() => ( { items: mediaItems, isLoading: isLoadingMedia } ),
-		[ mediaItems, isLoadingMedia ]
-	);
+	const media = useMemo( () => ( { items: mediaItems } ), [ mediaItems ] );
 	// Content copied from another site has IDs that mean nothing here, or
 	// belong to other images.
 	const isAttached = ( { id, url } ) =>
@@ -322,7 +260,7 @@ export default function Edit( {
 	const gap = clampNumber( gapAttr, GAP );
 	const baseSize = clampNumber( baseSizeAttr, SIZE );
 	const autoSmallSize = Math.round( baseSize * SMALL_SCREEN_RATIO );
-	const hasLogos = logoBlocks.length > 0 || hasLegacyLogos;
+	const hasLogos = logoBlocks.length > 0;
 	const hasLinks = logoBlocks.some( ( block ) => block.attributes.href );
 
 	const classes = [ `is-justified-${ justification }` ];

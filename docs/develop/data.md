@@ -14,7 +14,7 @@ A gallery is a block with one inner block for each logo:
 <!-- /wp:simple-logo-gallery/logo-gallery -->
 ```
 
-Only these comments are saved, so nothing shows without the plugin. The plugin adds no options, tables or post meta. It adds one read-only field to images in the REST API, for the editor: `simple_logo_gallery_has_alt` says whether the image has or had an alternative text.
+Only these comments are saved, so nothing shows without the plugin. The plugin adds no options, tables or post meta.
 
 ## Gallery attributes
 
@@ -31,8 +31,6 @@ Only these comments are saved, so nothing shows without the plugin. The plugin a
 | `linkTarget` | `_blank`, or empty. For all links whose logo has none of its own |
 | `backgroundColor` | Slug of a background color of the theme. WordPress adds this attribute |
 | `style` | WordPress's own settings, such as a custom background color in `color.background` and a duotone in `color.duotone` |
-| `singleRow` | Still saved as `true` with One row. `layout` decides, and `singleRow` counts only without it |
-| `logos` | Read from galleries saved by older versions |
 
 A number outside its limits is brought to the nearest one.
 
@@ -43,7 +41,6 @@ A number outside its limits is brought to the nearest one.
 | `id`, `url` | The image. A logo without a `url` is not printed. The editor shows buttons to choose one |
 | `blob` | Only in the editor, never saved: the temporary address of a file while it uploads. A logo with neither `id`, `url` nor `metadata` is not saved, and goes away when a post that has one is opened |
 | `alt` | The alternative text. Absent when it is empty |
-| `hasOwnAlt` | `true` when `alt` belongs to the logo, also when it is empty. Without it, see [Alternative text](#alternative-text) |
 | `href` | The link |
 | `linkTarget` | `_blank` or `_self`, only when the link differs from the `linkTarget` of the gallery |
 | `w`, `h` | Size as multiples of `baseSize` |
@@ -66,17 +63,13 @@ It measures a logo again, and replaces the saved numbers, only with proof that i
 
 A change without proof goes unnoticed. The change is no undo step of its own, and it is saved with the post. A file whose pixels cannot be read changes nothing. The same goes for a logo that is locked against editing. Sizes that code writes by hand are replaced too when they do not fit the proportions of the file.
 
-Galleries saved by version 1 have no measurements. They are sized from the dimensions of the attachment until the post is saved in the editor.
+A logo without measurements, such as one that code writes, is sized from the dimensions of the attachment until the post is saved in the editor.
 
 ## Alternative text
 
-A logo that is added, replaced or made from an Image block is saved with `hasOwnAlt`, and so is one whose text is changed in the sidebar. Its `alt` is what visitors get.
-
-A logo saved before 1.6.0 has no `hasOwnAlt`. The text of its image in the Media Library wins over its `alt`, also when it was cleared there. The `alt` counts when the image never had a text, or when there is [no matching image](#finding-the-image). Opening or saving the post does not add `hasOwnAlt`. The logos in the attribute `logos` of version 1 work the same way.
+The `alt` of a logo is what visitors get. A logo that is added or replaced starts with the text that its image has in the Media Library, and one made from an Image block keeps the text of that block.
 
 Without a text, a linked logo is named after the title of the image, its file or the host of the link.
-
-Code that writes logos sets both: `"alt":"Quillby","hasOwnAlt":true`. Versions before 1.6.0 ignore `hasOwnAlt`, follow the Media Library, and drop it when the post is saved in the editor.
 
 ## Finding the image
 

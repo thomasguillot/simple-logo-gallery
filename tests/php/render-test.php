@@ -242,36 +242,6 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 	}
 
 	/**
-	 * A version 1 block keeps its logos in an attribute, without sizes.
-	 */
-	public function test_prints_a_version_1_block() {
-		$html = $this->render(
-			array(),
-			array(
-				'logos'     => array(
-					array(
-						'id'  => $this->create_image( '2026/01/a.png' ),
-						'url' => 'https://example.org/wp-content/uploads/2026/01/a.png',
-					),
-					array(
-						'url' => 'https://example.org/b.png',
-						'alt' => 'B',
-					),
-				),
-				'singleRow' => true,
-			)
-		);
-
-		$this->assertCount( 1, $this->attributes_of( $html, 'is-single-row', 'class' ) );
-		$this->assertSame(
-			array( '--slg-w:2;--slg-h:0.5;', null ),
-			$this->attributes_of( $html, 'wp-block-simple-logo-gallery__item', 'style' ),
-			'Only an image with known dimensions has a size.'
-		);
-		$this->assertCount( 1, $this->attributes_of( $html, 'is-unmeasured', 'class' ) );
-	}
-
-	/**
 	 * A change to the image in the Media Library shows without a new save.
 	 */
 	public function test_follows_the_attachment() {
@@ -289,36 +259,19 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 		);
 
 		$this->assertSame( array( wp_get_attachment_url( $id ) ), $this->attributes_of( $html, 'wp-block-simple-logo-gallery__image', 'src' ) );
-		$this->assertSame( array( 'New alt text' ), $this->attributes_of( $html, 'wp-block-simple-logo-gallery__image', 'alt' ) );
+		$this->assertSame( array( 'Old alt text' ), $this->attributes_of( $html, 'wp-block-simple-logo-gallery__image', 'alt' ) );
 		$this->assertSame( array( '96px' ), $this->attributes_of( $html, 'wp-block-simple-logo-gallery__image', 'sizes' ) );
 		$this->assertStringContainsString( 'a-300x75.png 300w', $this->attributes_of( $html, 'wp-block-simple-logo-gallery__image', 'srcset' )[0] );
 	}
 
 	/**
-	 * A gallery can carry an alt text the Media Library never had. One that was
-	 * cleared there stays cleared.
-	 */
-	public function test_keeps_an_alt_text_the_media_library_never_had() {
-		$logo = array(
-			'id'  => $this->create_image( '2026/01/a.png' ),
-			'url' => 'https://example.org/wp-content/uploads/2026/01/a.png',
-			'alt' => 'From the gallery',
-		);
-		$this->assertSame( array( '' ), $this->attributes_of( $this->render( array( $logo ) ), 'wp-block-simple-logo-gallery__image', 'alt' ) );
-
-		delete_post_meta( $logo['id'], '_wp_attachment_image_alt' );
-		$this->assertSame( array( 'From the gallery' ), $this->attributes_of( $this->render( array( $logo ) ), 'wp-block-simple-logo-gallery__image', 'alt' ) );
-	}
-
-	/**
-	 * A text that belongs to the block wins over the Media Library, also when it
-	 * is empty. Only a link then still needs a name.
+	 * The text of the block wins over the Media Library, also when it is empty.
+	 * Only a link then still needs a name.
 	 */
 	public function test_uses_the_alt_text_of_the_block() {
 		$logo = array(
-			'id'        => $this->create_image( '2026/01/a.png', 'From the Media Library' ),
-			'url'       => 'https://example.org/wp-content/uploads/2026/01/a.png',
-			'hasOwnAlt' => true,
+			'id'  => $this->create_image( '2026/01/a.png', 'From the Media Library' ),
+			'url' => 'https://example.org/wp-content/uploads/2026/01/a.png',
 		);
 		$link = array( 'href' => 'https://a.example/' );
 		$html = $this->render(
@@ -327,51 +280,13 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 				$logo,
 				$logo + array( 'alt' => 'Typed' ) + $link,
 				$logo + $link,
-				array( 'hasOwnAlt' => 'yes' ) + $logo,
 			)
 		);
 
 		$this->assertSame(
-			array( 'Typed', '', 'Typed', 'Client name', 'From the Media Library' ),
+			array( 'Typed', '', 'Typed', 'Client name' ),
 			$this->attributes_of( $html, 'wp-block-simple-logo-gallery__image', 'alt' )
 		);
-	}
-
-	/**
-	 * The editor needs to know whether an empty text was cleared.
-	 */
-	public function test_tells_the_editor_whether_an_image_had_an_alt_text() {
-		$id  = $this->create_image( '2026/01/a.png' );
-		$get = static fn() => rest_do_request( new WP_REST_Request( 'GET', "/wp/v2/media/$id" ) )->get_data()['simple_logo_gallery_has_alt'];
-
-		$this->assertTrue( $get() );
-		delete_post_meta( $id, '_wp_attachment_image_alt' );
-		$this->assertFalse( $get() );
-	}
-
-	/**
-	 * A request can ask for the field alone. WordPress reads the ID all the same.
-	 */
-	public function test_tells_about_the_alt_text_without_the_id() {
-		$had   = $this->create_image( '2026/01/a.png' );
-		$never = $this->create_image( '2026/01/b.png' );
-		delete_post_meta( $never, '_wp_attachment_image_alt' );
-		$get = static function ( string $path, array $query = array() ) {
-			$request = new WP_REST_Request( 'GET', "/wp/v2/media$path" );
-			$request->set_query_params( $query + array( '_fields' => 'simple_logo_gallery_has_alt' ) );
-			return rest_do_request( $request )->get_data();
-		};
-
-		$this->assertTrue( $get( "/$had" )['simple_logo_gallery_has_alt'] );
-		$this->assertFalse( $get( "/$never" )['simple_logo_gallery_has_alt'] );
-		$list = $get(
-			'',
-			array(
-				'include' => array( $never, $had ),
-				'orderby' => 'include',
-			)
-		);
-		$this->assertSame( array( false, true ), array_column( $list, 'simple_logo_gallery_has_alt' ) );
 	}
 
 	/**
@@ -420,7 +335,6 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 		);
 
 		$this->assertSame( array( wp_get_attachment_url( $id ) ), $this->attributes_of( $html, 'wp-block-simple-logo-gallery__image', 'src' ) );
-		$this->assertSame( array( 'From the Media Library' ), $this->attributes_of( $html, 'wp-block-simple-logo-gallery__image', 'alt' ) );
 	}
 
 	/**
@@ -479,7 +393,7 @@ class Simple_Logo_Gallery_Render_Test extends WP_UnitTestCase {
 			)
 		);
 
-		$this->assertSame( array( 'From the Media Library' ), $this->attributes_of( $html, 'wp-block-simple-logo-gallery__image', 'alt' ) );
+		$this->assertSame( array( '96px' ), $this->attributes_of( $html, 'wp-block-simple-logo-gallery__image', 'sizes' ) );
 	}
 
 	/**

@@ -39,9 +39,8 @@ async function getFullUrl( id, url ) {
 /**
  * Measure a logo that has no stored size yet and save the result.
  *
- * Runs for a newly added or replaced logo and for logos converted from a version
- * 1 block. Saving waits for it a while: a size that arrives later changes the
- * post again, right after it was saved.
+ * Runs for a newly added or replaced logo. Saving waits for it a while: a size
+ * that arrives later changes the post again, right after it was saved.
  *
  * @param {string}  clientId   Block client ID.
  * @param {Object}  attributes Block attributes.

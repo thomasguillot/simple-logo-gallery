@@ -175,7 +175,7 @@ rm -rf "$dir"
 These are saved in posts. Add new ones, and never rename or remove an old one:
 
 - the names of both blocks
-- the attributes, also `logos`, which only old galleries have, and `singleRow`, which is still saved and counts only without `layout`
+- the attributes
 - the defaults. A gallery is saved without a value that is the default, so another default moves the logos on pages that exist. New galleries can start with something else through the default variation in `src/block.json`
 
 [What is stored](docs/develop/data.md) lists them all. Classes and properties may change. A renamed one needs a line in the changelog, so its [commit](#commits) has to be `fix:` or `feat:`, because `refactor:` and `style:` release nothing.

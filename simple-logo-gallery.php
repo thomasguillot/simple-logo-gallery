@@ -46,32 +46,6 @@ function simple_logo_gallery_register_block(): void {
 add_action( 'init', 'simple_logo_gallery_register_block' );
 
 /**
- * Tell the editor whether an image ever had an alt text in the Media Library.
- *
- * The REST API gives an empty one for an image that never had any and for one
- * where it was cleared. Logos saved before 1.6.0 are printed differently then,
- * see simple_logo_gallery_get_logo_data().
- */
-function simple_logo_gallery_register_rest_field(): void {
-	register_rest_field(
-		'attachment',
-		'simple_logo_gallery_has_alt',
-		array(
-			'get_callback' => static function ( array $item ): bool {
-				return metadata_exists( 'post', $item['id'], '_wp_attachment_image_alt' );
-			},
-			'schema'       => array(
-				'description' => __( 'Whether the image has or had an alternative text.', 'simple-logo-gallery' ),
-				'type'        => 'boolean',
-				'context'     => array( 'view', 'edit' ),
-				'readonly'    => true,
-			),
-		)
-	);
-}
-add_action( 'rest_api_init', 'simple_logo_gallery_register_rest_field' );
-
-/**
  * Keep Astra's list styles off the gallery.
  *
  * Astra prints them only for some setups and pages. The stronger selectors
@@ -132,10 +106,10 @@ function simple_logo_gallery_css_number( float $value, int $decimals = 4 ): stri
  * Work out how a logo is sized.
  *
  * The editor measures each logo and stores the result. A logo without one,
- * such as a block last saved with version 1, is sized from the attachment's
+ * such as one written by code, is sized from the attachment's
  * pixel dimensions; without those it falls back to a fixed height.
  *
- * @param array $logo          Logo from the block's `logos` attribute.
+ * @param array $logo          Logo attributes.
  * @param int   $attachment_id Attachment ID, or 0.
  * @return array|null {
  *     Size data, or null when nothing is known about the image.
@@ -195,14 +169,10 @@ function simple_logo_gallery_get_metrics( array $logo, int $attachment_id ): ?ar
 /**
  * Collect the logos a gallery prints.
  *
- * Logos are inner blocks. A block last saved with version 1 has none and
- * keeps its logos in the `logos` attribute instead.
- *
- * @param array         $attributes Block attributes.
- * @param WP_Block|null $block      Block instance.
+ * @param WP_Block|null $block Block instance.
  * @return array[] Parsed logo blocks.
  */
-function simple_logo_gallery_get_logos( array $attributes, ?WP_Block $block ): array {
+function simple_logo_gallery_get_logos( ?WP_Block $block ): array {
 	$logos = array();
 
 	if ( $block instanceof WP_Block ) {
@@ -210,15 +180,6 @@ function simple_logo_gallery_get_logos( array $attributes, ?WP_Block $block ): a
 			if ( 'simple-logo-gallery/logo' === $inner_block->name ) {
 				$logos[] = $inner_block->parsed_block;
 			}
-		}
-	}
-
-	if ( ! $logos && isset( $attributes['logos'] ) && is_array( $attributes['logos'] ) ) {
-		foreach ( $attributes['logos'] as $logo ) {
-			$logos[] = array(
-				'blockName' => 'simple-logo-gallery/logo',
-				'attrs'     => $logo,
-			);
 		}
 	}
 
@@ -254,8 +215,7 @@ function simple_logo_gallery_get_logos( array $attributes, ?WP_Block $block ): a
 function simple_logo_gallery_get_settings( array $attributes ): array {
 	$layout = $attributes['layout'] ?? '';
 	if ( ! in_array( $layout, array( 'wrap', 'row', 'marquee' ), true ) ) {
-		// Blocks saved before the layout setting only have this toggle.
-		$layout = ! empty( $attributes['singleRow'] ) ? 'row' : 'wrap';
+		$layout = 'wrap';
 	}
 	// A feed has no stylesheet to run the marquee.
 	if ( 'marquee' === $layout && is_feed() ) {
@@ -392,13 +352,6 @@ function simple_logo_gallery_get_logo_data( array $logo ): array {
 		$url    = wp_get_attachment_image_url( $attachment_id, 'full' );
 		$src    = $url ? $url : $src;
 		$srcset = $metrics ? (string) wp_get_attachment_image_srcset( $attachment_id, 'full' ) : '';
-
-		// Logos saved before 1.6.0 follow the Media Library. An image that never
-		// had an alt text there, unlike one where it was cleared, can have one in
-		// a gallery that became this block.
-		if ( true !== ( $logo['hasOwnAlt'] ?? false ) && metadata_exists( 'post', $attachment_id, '_wp_attachment_image_alt' ) ) {
-			$alt = trim( (string) get_post_meta( $attachment_id, '_wp_attachment_image_alt', true ) );
-		}
 
 		// A linked image with no alt text gives the link no name.
 		if ( '' === $alt && $href ) {
@@ -619,7 +572,7 @@ function simple_logo_gallery_render_pause_button( bool $is_visible ): string {
  * @return string Block markup, or an empty string when there are no logos.
  */
 function simple_logo_gallery_render( array $attributes, string $content = '', ?WP_Block $block = null ): string {
-	$logos = simple_logo_gallery_get_logos( $attributes, $block );
+	$logos = simple_logo_gallery_get_logos( $block );
 	if ( ! $logos ) {
 		return '';
 	}

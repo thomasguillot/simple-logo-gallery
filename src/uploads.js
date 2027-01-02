@@ -83,16 +83,16 @@ export function showUploadError( registry, error, name = '' ) {
  * @return {Object|null} The attributes that change, or null when it goes away.
  */
 function getResult( attributes ) {
-	const { blob, alt, hasOwnAlt } = attributes;
+	const { blob, alt } = attributes;
 	const { logo, metrics, text } = getUpload( blob );
 	if ( ! logo ) {
 		return isEmptyLogo( attributes ) ? null : { blob: undefined };
 	}
 	// What somebody typed meanwhile stays.
-	const isTyped = alt !== text.alt || hasOwnAlt !== text.hasOwnAlt;
+	const isTyped = alt !== text.alt;
 	return {
 		...logo,
-		...( isTyped && { alt, hasOwnAlt } ),
+		...( isTyped && { alt } ),
 		...UNMEASURED,
 		...metrics,
 		blob: undefined,
@@ -208,7 +208,7 @@ function deliver( registry, blob ) {
  * @param {Object} attributes Block attributes.
  */
 export function startUpload( registry, attributes ) {
-	const { blob, alt, hasOwnAlt } = attributes;
+	const { blob, alt } = attributes;
 	if ( uploads.has( blob ) ) {
 		if ( uploads.get( blob ).isOver ) {
 			deliver( registry, blob );
@@ -221,7 +221,7 @@ export function startUpload( registry, attributes ) {
 		return;
 	}
 	const upload = {
-		text: { alt, hasOwnAlt },
+		text: { alt },
 		places: findPlaces( registry, blob ),
 	};
 	uploads.set( blob, upload );

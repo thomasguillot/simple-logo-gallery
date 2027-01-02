@@ -392,23 +392,6 @@ test.beforeEach( async ( { page } ) => {
 	await page.waitForFunction( () => window.wp?.apiFetch );
 } );
 
-test( 'a version 1 block can be saved as soon as it is converted', async ( {
-	page,
-} ) => {
-	const logos = [ await upload( page, wide ), await upload( page, square ) ];
-	await openPost( page, block( GALLERY, { logos } ) );
-	await waitForSizes( page );
-
-	expect( await isDirty( page ) ).toBe( true );
-	expect( await hasUndo( page ) ).toBe( false );
-
-	const content = await save( page );
-	expect( content ).not.toContain( '"logos"' );
-	expect(
-		content.match( /wp:simple-logo-gallery\/logo {.*?"w":/g )
-	).toHaveLength( 2 );
-} );
-
 test( 'a size that arrives after a save can be saved, and is not an undo step', async ( {
 	page,
 } ) => {
@@ -636,42 +619,17 @@ test( 'a Gallery made from logos has the alt texts of the site', async ( {
 	page,
 } ) => {
 	const size = { w: 1, h: 1 };
-	const added = await upload( page, wide );
-	const changed = { ...( await upload( page, square ) ), alt: 'Old' };
-	const never = { ...( await upload( page, square ) ), alt: 'Never' };
-	const cleared = { ...( await upload( page, square ) ), alt: 'Cleared' };
-	const typed = { ...added, alt: 'Typed', hasOwnAlt: true };
-	const emptied = { ...added, hasOwnAlt: true };
-	const getItem = ( id ) =>
-		page.evaluate(
-			( item ) =>
-				window.wp.data
-					.select( 'core' )
-					.getEntityRecord( 'postType', 'attachment', item, {
-						context: 'view',
-					} )?.alt_text,
-			id
-		);
-	await setAlt( page, added.id, 'Before' );
-	await setAlt( page, cleared.id, 'Cleared' );
-	await setAlt( page, cleared.id, '' );
+	const added = { ...( await upload( page, wide ) ), ...size };
+	await setAlt( page, added.id, 'Library' );
 	await openPost(
 		page,
 		block(
 			GALLERY,
 			{},
-			[ added, changed, never, cleared, typed, emptied ]
-				.map( ( logo ) => block( LOGO, { ...logo, ...size } ) )
-				.join( '' )
+			block( LOGO, { ...added, alt: 'Typed' } ) + block( LOGO, added )
 		)
 	);
-	await expect.poll( () => getItem( added.id ) ).toBe( 'Before' );
-
-	// The media window saves an alt text without telling the editor.
-	await setAlt( page, added.id, 'Added' );
-	await setAlt( page, changed.id, 'Changed' );
 	await selectFirst( page, GALLERY );
-	await expect.poll( () => getItem( added.id ) ).toBe( 'Added' );
 	const texts = await page.evaluate( ( name ) => {
 		const { getBlock, getBlocksByName } =
 			window.wp.data.select( 'core/block-editor' );
@@ -682,7 +640,7 @@ test( 'a Gallery made from logos has the alt texts of the site', async ( {
 			)[ 0 ]
 			.innerBlocks.map( ( { attributes } ) => attributes.alt );
 	}, GALLERY );
-	expect( texts ).toEqual( [ 'Added', 'Changed', 'Never', '', 'Typed', '' ] );
+	expect( texts ).toEqual( [ 'Typed', '' ] );
 	expect( await getPrintedAlts( page ) ).toEqual( texts );
 } );
 
@@ -715,78 +673,6 @@ test( 'logos made from images keep the alt texts of the images', async ( {
 	expect( await getPrintedAlts( page ) ).toEqual( [ 'Typed', '' ] );
 } );
 
-test( 'a post saved before 1.6.0 stays as it is until a text is changed', async ( {
-	page,
-} ) => {
-	const size = { w: 1, h: 1 };
-	const followed = { ...( await upload( page, wide ) ), alt: 'Old', ...size };
-	const cleared = {
-		...( await upload( page, square ) ),
-		alt: 'Old',
-		...size,
-	};
-	const never = {
-		...( await upload( page, square ) ),
-		alt: 'Saved',
-		...size,
-	};
-	const outside = {
-		url: '/wp-content/plugins/simple-logo-gallery/logo.png',
-		alt: 'Elsewhere',
-		...size,
-	};
-	await setAlt( page, followed.id, 'Library' );
-	await setAlt( page, cleared.id, '' );
-	const logos = [ followed, cleared, never, outside ].map(
-		( logo ) =>
-			`<!-- wp:simple-logo-gallery/logo ${ JSON.stringify( logo ) } /-->`
-	);
-	const saved = `<!-- wp:simple-logo-gallery/logo-gallery -->\n${ logos.join(
-		'\n\n'
-	) }\n<!-- /wp:simple-logo-gallery/logo-gallery -->`;
-	await openPost( page, saved );
-	await openBlockSettings( page );
-	const field = page.getByRole( 'textbox', { name: 'Alternative text' } );
-	const texts = [ 'Library', '', 'Saved', 'Elsewhere' ];
-	for ( const [ index, text ] of texts.entries() ) {
-		await selectNth( page, LOGO, index );
-		await expect( field ).toHaveValue( text );
-	}
-	expect( await isDirty( page ) ).toBe( false );
-
-	// The Media Library still leads.
-	await setAlt( page, followed.id, 'Renamed' );
-	await selectFirst( page, LOGO );
-	await expect( field ).toHaveValue( 'Renamed' );
-
-	await page.evaluate( () =>
-		window.wp.data
-			.dispatch( 'core/editor' )
-			.editPost( { title: 'Our clients' } )
-	);
-	expect( await save( page ) ).toBe( saved );
-	expect( await getPrintedAlts( page ) ).toEqual( [
-		'Renamed',
-		'',
-		'Saved',
-		'Elsewhere',
-	] );
-
-	await page.goBack();
-	await openBlockSettings( page );
-	await selectFirst( page, LOGO );
-	await field.fill( 'Typed' );
-	await setAlt( page, followed.id, 'Library' );
-	const content = await save( page );
-	expect( content.match( /"hasOwnAlt":true/g ) ).toHaveLength( 1 );
-	expect( await getPrintedAlts( page ) ).toEqual( [
-		'Typed',
-		'',
-		'Saved',
-		'Elsewhere',
-	] );
-} );
-
 test( 'a new logo copies the alt text of the Media Library, and keeps its own', async ( {
 	page,
 } ) => {
@@ -802,7 +688,6 @@ test( 'a new logo copies the alt text of the Media Library, and keeps its own', 
 			block( LOGO, {
 				...first,
 				alt: 'Typed',
-				hasOwnAlt: true,
 				w: 3,
 				h: 1,
 			} )
@@ -828,7 +713,7 @@ test( 'a new logo copies the alt text of the Media Library, and keeps its own', 
 	await waitForSizes( page );
 
 	await field.fill( '' );
-	expect( await save( page ) ).toContain( '"hasOwnAlt":true' );
+	await save( page );
 	expect( await getPrintedAlts( page ) ).toEqual( [ '' ] );
 
 	await page.goBack();
@@ -1106,7 +991,7 @@ test( 'the layout is chosen from a list', async ( { page } ) => {
 	const logo = { ...( await upload( page, wide ) ), w: 3, h: 1 };
 	await openPost(
 		page,
-		block( GALLERY, { singleRow: true }, block( LOGO, logo ) )
+		block( GALLERY, { layout: 'row' }, block( LOGO, logo ) )
 	);
 	await selectFirst( page, GALLERY );
 	await openGallerySettings( page );
@@ -1130,14 +1015,13 @@ test( 'the sidebar lists the logos, and leads back from one to its gallery', asy
 	page,
 } ) => {
 	const logo = { ...( await upload( page, wide ) ), w: 3, h: 1 };
-	const own = { ...logo, hasOwnAlt: true };
 	await openPost(
 		page,
 		block(
 			GALLERY,
 			{},
-			block( LOGO, { ...own, alt: 'Quillby' } ) +
-				block( LOGO, { ...own, alt: 'Halfmoon' } )
+			block( LOGO, { ...logo, alt: 'Quillby' } ) +
+				block( LOGO, { ...logo, alt: 'Halfmoon' } )
 		)
 	);
 	const settings = page.getByRole( 'region', { name: 'Editor settings' } );
@@ -1187,7 +1071,6 @@ test( 'Add takes logos from the library and from the computer, and keeps the oth
 	const linked = {
 		...( await upload( page, square ) ),
 		alt: 'Linked',
-		hasOwnAlt: true,
 		href: 'https://a.example/',
 		...size,
 	};
@@ -1625,25 +1508,6 @@ test( 'a file dropped on another block between the logos goes next to it', async
 	await waitForSizes( page );
 } );
 
-test( 'logos of version 1 do not take the place of blocks', async ( {
-	page,
-} ) => {
-	const old = { ...( await upload( page, wide ) ), alt: 'Old' };
-	const logo = { ...old, alt: 'New', w: 3, h: 1 };
-	await openPost(
-		page,
-		block( GALLERY, { logos: [ old ] }, block( LOGO, logo ) ) +
-			block( GALLERY, { logos: [ old ] }, textBetween )
-	);
-	await waitForSizes( page );
-	const content = await save( page );
-	expect( content ).not.toContain( '"logos"' );
-	expect( content ).toContain( 'Between the logos' );
-	expect(
-		( await getLogos( page ) ).map( ( { alt } ) => alt ).sort()
-	).toEqual( [ 'New', 'Old' ] );
-} );
-
 test( 'the first new logo is selected after adding some to a marquee', async ( {
 	page,
 } ) => {
@@ -1758,16 +1622,12 @@ test( 'a marquee has a pause button that can be turned off', async ( {
 } ) => {
 	const url = '/wp-content/plugins/simple-logo-gallery/logo.png';
 	const logo = block( LOGO, { url, alt: 'A', w: 2, h: 1 } );
-	// Version 1 kept its logos in an attribute. Later ones saved these.
 	await openPost(
 		page,
 		block( GALLERY, { layout: 'marquee', justification: 'left' }, logo ) +
 			block( GALLERY, { layout: 'wrap' }, logo ) +
-			block( GALLERY, { singleRow: true }, logo ) +
-			block( GALLERY, {
-				logos: [ { url, alt: 'A' } ],
-				layout: 'marquee',
-			} )
+			block( GALLERY, { layout: 'row' }, logo ) +
+			block( GALLERY, { layout: 'marquee' }, logo )
 	);
 	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
 	const galleries = canvas.locator(

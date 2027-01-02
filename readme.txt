@@ -63,7 +63,7 @@ No. Select the Gallery, or several Image blocks, click the block's icon in the t
 
 = Where do I change the alternative text of a logo? =
 
-Select the logo and fill in "Alternative text" in the sidebar. The text belongs to that logo, and the Media Library keeps its own. A logo you added before version 1.6.0 shows the text of the Media Library until you change it in the sidebar.
+Select the logo and fill in "Alternative text" in the sidebar. The text belongs to that logo, and the Media Library keeps its own.
 
 = Why do my logos wrap onto two rows? =
 
@@ -85,7 +85,7 @@ The logos pause while the pointer is over them, and when someone reaches a linke
 
 Yes, if your site has to meet accessibility rules: WCAG 2.2.2 asks for a way to stop what moves. It also helps on any other site, because some people find it hard to read while something moves. The button is small and sits at the end of the row.
 
-A gallery that you add in the editor starts without it. People who use a keyboard or a screen reader can still reach the button then, but people who use touch cannot stop the logos. A gallery saved without this setting, such as an older one or one written by code, shows the button until you turn it off.
+A gallery that you add in the editor starts without it. People who use a keyboard or a screen reader can still reach the button then, but people who use touch cannot stop the logos. A gallery saved without this setting, such as one written by code, shows the button until you turn it off.
 
 = Can each logo link somewhere? =
 

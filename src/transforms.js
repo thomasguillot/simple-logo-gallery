@@ -3,27 +3,14 @@
  */
 import { isBlobURL } from '@wordpress/blob';
 import { createBlock } from '@wordpress/blocks';
-import { select } from '@wordpress/data';
 
 /**
  * Internal dependencies
  */
 import metadata from './block.json';
 import logoMetadata from './logo/block.json';
-import { getMediaQuery } from './media';
 import { getUpload } from './uploads';
-import { getLogoAlt, isNewTab } from './utils';
-
-/**
- * Get the Media Library item behind a logo, which the gallery has loaded.
- *
- * @param {number|undefined} id Attachment ID.
- * @return {Object|undefined} The item, as the REST API returns it.
- */
-const getMediaItem = ( id ) =>
-	id
-		? select( 'core' )?.getEntityRecord( ...getMediaQuery( id ) )
-		: undefined;
+import { isNewTab } from './utils';
 
 /**
  * Get the background color and the duotone of a gallery, which both blocks save
@@ -109,7 +96,6 @@ function createLogoGallery( images, align, attributes = {} ) {
 					...( url && { url } ),
 					...( blob && { blob } ),
 					alt: alt || '',
-					hasOwnAlt: true,
 					...( href && { href } ),
 					...( href &&
 						linkTarget === '_blank' &&
@@ -193,7 +179,7 @@ export default {
 							id: logo.id,
 							url: logo.url,
 							...( logo.blob && { blob: logo.blob } ),
-							alt: getLogoAlt( logo, getMediaItem( logo.id ) ),
+							alt: logo.alt,
 							...getDuotoneAttributes( logo ),
 							...( logo.href && {
 								href: logo.href,

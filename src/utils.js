@@ -57,18 +57,17 @@ export function isMeasured( logo ) {
 }
 
 /**
- * The block's layout. Blocks saved before the layout setting existed only
- * have the "Keep on one row" toggle.
+ * The block's layout.
  *
  * @param {Object} attributes Block attributes.
  * @return {'wrap'|'row'|'marquee'} The layout.
  */
 export function getLayout( attributes ) {
-	const { layout, singleRow } = attributes || {};
+	const { layout } = attributes || {};
 	if ( layout === 'wrap' || layout === 'row' || layout === 'marquee' ) {
 		return layout;
 	}
-	return singleRow ? 'row' : 'wrap';
+	return 'wrap';
 }
 
 /**
@@ -317,28 +316,11 @@ export const isNewTab = ( logo, gallery ) =>
 	( logo.linkTarget || gallery?.linkTarget ) === '_blank';
 
 /**
- * Get the alternative text of a logo. Logos saved before 1.6.0 follow the Media
- * Library, where a text that was cleared counts as one. PHP does the same in
- * simple_logo_gallery_get_logo_data().
- *
- * @param {Object}           logo Logo attributes.
- * @param {Object|undefined} item Media Library item of its ID, from the REST API.
- * @return {string} The text.
- */
-export function getLogoAlt( logo, item ) {
-	const { alt = '', hasOwnAlt, url } = logo;
-	if ( hasOwnAlt || ! isMediaOf( item, url ) ) {
-		return alt;
-	}
-	return item.alt_text || ( item.simple_logo_gallery_has_alt ? '' : alt );
-}
-
-/**
  * Turn a Media Library item into a logo's attributes. A file that is still
  * uploading only has a temporary address, so it gives no logo.
  *
  * @param {Object} item Media item, in the media modal's or the REST API's shape.
- * @return {{id: number, url: string, alt: string, hasOwnAlt: boolean}|null} Attributes, or null.
+ * @return {{id: number, url: string, alt: string}|null} Attributes, or null.
  */
 export function logoFromMedia( item ) {
 	if ( ! item ) {
@@ -352,7 +334,6 @@ export function logoFromMedia( item ) {
 		id: item.id,
 		url,
 		alt: item.alt || item.alt_text || '',
-		hasOwnAlt: true,
 	};
 }
 

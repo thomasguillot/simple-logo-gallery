@@ -29,7 +29,6 @@ import {
 	UNMEASURED,
 	getItemClass,
 	getItemStyle,
-	getLogoAlt,
 	isEmptyLogo,
 	isMeasured,
 	isNewTab,
@@ -115,14 +114,12 @@ export default function LogoEdit( {
 	isSelected,
 	name,
 } ) {
-	const { id, url, blob, hasOwnAlt, href } = attributes;
+	const { id, url, blob, alt, href } = attributes;
 	const [ isEditingLink, setIsEditingLink ] = useState( false );
 	const [ linkAnchor, setLinkAnchor ] = useState( null );
 
-	const { items, isLoading } = useContext( MediaContext );
+	const { items } = useContext( MediaContext );
 	const mediaItem = items?.find( ( item ) => item.id === id );
-	const alt = getLogoAlt( attributes, mediaItem );
-	const isAltKnown = hasOwnAlt || ! id || ! isLoading;
 
 	const { getBlockIndex } = useSelect( blockEditorStore );
 	const galleryId = useSelect(
@@ -248,13 +245,13 @@ export default function LogoEdit( {
 					</BlockControls>
 				</>
 			) }
-			{ isSelected && !! logo.url && isAltKnown && (
+			{ isSelected && !! logo.url && (
 				<InspectorControls group="content">
 					<AltTextControl
 						value={ alt }
 						isLinked={ !! href }
 						onChange={ ( value ) =>
-							setAttributes( { alt: value, hasOwnAlt: true } )
+							setAttributes( { alt: value } )
 						}
 					/>
 				</InspectorControls>
