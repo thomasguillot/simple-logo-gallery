@@ -1,6 +1,6 @@
 {
 	"name": "evenr-logo-gallery",
-	"version": "1.6.1",
+	"version": "1.0.0",
 	"private": true,
 	"description": "A WordPress block for a row of logos that all look equally large, whatever their shape.",
 	"author": "Thomas Guillot",

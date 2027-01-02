@@ -4,7 +4,7 @@ Tags: logo, gallery, clients, marquee, block
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.6.1
+Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -100,108 +100,12 @@ Yes. Select a logo and choose Link in its toolbar. To open one link in a new tab
 
 == Changelog ==
 
-= 1.6.1 =
+= 1.0.0 =
 
-* Keep the size of a pasted logo whose file nobody replaced
-* Keep logos that still upload, and other blocks between the logos, when you add from the Media Library
-* Take back logos from the Media Library with one Undo
-* Keep hidden logos hidden, and names, when logos become a Gallery and back
-* Keep a logo without an image when it has a name
-* Keep a file that you drop on another block between the logos
-* Keep all blocks of a gallery that still has logos from version 1
-* Show logos whole and in their size in feeds
-* Show the whole logo when its saved crop is broken
-* Keep all logos and their order when the Media Library is slow
-* Wait with saving until a new logo has its size, for a short time only
+* First release
 
-= 1.6.0 =
-
-* Scroll a marquee in the editor too. While you edit the logos, they stand still in rows, without the fade and the pause button
-* Give the gallery a background color. The pause button turns black or white, whichever is easier to see
-* Give the pause button of a marquee more room. In a full-width gallery it keeps away from the edge of the screen, and the row of logos is a little shorter
-* Give a logo a duotone of its own, in place of the one of the gallery
-* Edit the alternative text of a logo in the sidebar. New logos start with the text from the Media Library. Logos you already have follow the Media Library until you change their text
-* Upload logos from the Add menu in the toolbar, or pick them in the Media Library, which now opens on "Add to gallery"
-* Select the first new logo after you add some, and bring it into view in a marquee
-* See logos at once while they upload
-* Open the link of a single logo in a new tab
-* Add a logo after the selected one with the plus in its toolbar. It needs WordPress 7.2
-* List all logos in the sidebar of the gallery. The arrow in the sidebar of a logo leads back to the gallery
-* Choose the layout from a list
-* See real-looking logos when you point at the block in the inserter
-* Move the spacing to Styles, under Dimensions, and call it "Block spacing"
-* Use the same link icon as on an image
-* Hide Link and Replace while several logos are selected. Before, Replace put one logo in place of all of them
-* Drop files from your computer between two logos to add them, or on a logo to replace it
-* Keep a dragged logo where you drop it. Before, it jumped to the front of the gallery
-* Replace only the logo you chose, also when you select others while the file uploads
-* Hide Add in a gallery whose layout is locked
-* Show logos in a synced pattern in the editor as large as on the page
-* Correct the size of a logo when its file has clearly changed: select the gallery and save the page. Use Replace when a change is not noticed. "Measure logos again" and the panel "Logos" are gone
-* Lay out the gallery from right to left on sites in such a language, also in the editor. On some sites, galleries aligned left or right change sides, and a marquee no longer has an empty stretch
-
-= 1.5.1 =
-
-* Stop trimming the soft edges of logos, which showed most on round ones. Logos you already have need no changes
-* Show the whole focus ring of a linked logo, also next to other logos, at the edge of a gallery and in a marquee
-* Fix the position of galleries under Astra and Kadence. Kadence still adds 8px below some
-* Keep logos copied from another site when choosing "Add logos"
-* Measure the file the Media Library has now with "Measure logos again", also after you edit an image there
-* Keep a measured size when the editor cannot read an image
-* Give a linked logo without alt text a name for screen readers
-* Make the pause button of a marquee smaller and place it at the end of the row. It no longer adds height, and no longer follows the alignment
-* Hide the pause button of new marquees until someone reaches it with the keyboard. Turn on "Show pause button" to show it to everybody. Galleries you already have keep showing it, unless you turned it off
-* Let keyboard and screen reader users pause a marquee whose pause button is hidden
-* Bring each linked logo of a marquee fully into view when tabbing, if it fits
-
-= 1.5.0 =
-
-* Replace the marquee's "Pause logos" checkbox with a pause button that becomes a play button
-* Add a setting to hide the pause button
-* Choose the alignment of a marquee: the pause button follows it, and so do the logos for visitors who ask for reduced motion
-
-= 1.4.0 =
-
-* Turn a core Gallery block or several Image blocks into a logo gallery, and back into a Gallery
-* Show a logo on a solid background whole instead of trimming it close to the artwork. To update logos you already have, use "Measure logos again"
-* Start new galleries with a spacing of 32. Existing galleries keep theirs
-* Show each logo's alt text in its settings, and its name in List View
-* Say when to measure logos again and that it worked
-* Keep uploaded logos in the order you selected them
-* Draw the outline of a selected logo around its artwork
-* Find the block when searching for "marquee" or "carousel"
-* Shorten the help texts
-
-= 1.3.0 =
-
-* Require WordPress 7.0 and PHP 8.3
-* Add a "Pause logos" checkbox to the marquee
-* Let authors change the logos of a pattern
-* Give logos in one row more room on small screens
-* Show the marquee inside Row and Stack blocks
-* Keep a short marquee at the speed you set, and scroll linked logos into view when tabbing
-* Keep every logo and its link when adding more, and show upload errors
-* Apply a logo's Hide setting and CSS class on the site
-* Respect alt text that was cleared in the Media Library
-* Position cropped logos correctly on right-to-left sites
-* Print each logo once in feeds
-* Load images at the size they are shown
-
-= 1.2.0 =
-
-* Add a marquee layout
-
-= 1.1.0 =
-
-* Make each logo its own block inside the gallery
-* Render logos in PHP and make the row responsive
-* Redraw the block icon on the WordPress icon grid
-* Use the site logo icon for logos
-
-= 1.0.1 =
-
-* Add Duotone support
+== Upgrade Notice ==
 
 = 1.0.0 =
 
-* Initial release
+First release.

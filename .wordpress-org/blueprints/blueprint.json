@@ -48,7 +48,7 @@
 			"filesTree": {
 				"resource": "git:directory",
 				"url": "https://github.com/thomasguillot/evenr-logo-gallery",
-				"ref": "1.6.1",
+				"ref": "1.0.0",
 				"refType": "tag",
 				"path": "demo"
 			}

@@ -3,7 +3,7 @@
  * Plugin Name:       Evenr Logo Gallery
  * Plugin URI:        https://github.com/thomasguillot/evenr-logo-gallery
  * Description:       Adds a block for a row of logos that all look equally large, whatever their shape.
- * Version:           1.6.1
+ * Version:           1.0.0
  * Requires at least: 7.0
  * Requires PHP:      8.3
  * Author:            Thomas Guillot

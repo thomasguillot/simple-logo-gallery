@@ -2,7 +2,7 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "evenr/logo-gallery",
-	"version": "1.6.1",
+	"version": "1.0.0",
 	"title": "Evenr Logo Gallery",
 	"category": "media",
 	"description": "Display a row of logos that all look equally large.",
