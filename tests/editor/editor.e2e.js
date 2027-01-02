@@ -858,9 +858,7 @@ test( 'an empty logo takes a file, or goes away', async ( { page } ) => {
 	// It is not saved, also while it is there, and goes from a copy too.
 	await addEmpty();
 	const content = await save( page );
-	expect( content.match( /wp:evenr\/logo /g ) ).toHaveLength(
-		4
-	);
+	expect( content.match( /wp:evenr\/logo /g ) ).toHaveLength( 4 );
 	await expect( placeholder ).toHaveCount( 1 );
 	await page.evaluate( ( name ) => {
 		const { getBlocksByName } =
