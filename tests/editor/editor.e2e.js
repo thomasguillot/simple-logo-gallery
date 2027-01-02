@@ -252,7 +252,9 @@ async function pickMedia( page, id ) {
  *
  * @param {import('@playwright/test').Page} page
  * @return {Promise<Object>} Functions that wait for uploads to start, and that
- *                           finish or refuse one, by its number.
+ *                           finish or refuse one, by its number. Finishing can
+ *                           give the file an alternative text, as WordPress does
+ *                           for one that carries its own.
  */
 async function holdUploads( page ) {
 	const held = [];
@@ -267,7 +269,17 @@ async function holdUploads( page ) {
 	return {
 		waitFor: ( count ) =>
 			expect.poll( () => held.length ).toBeGreaterThanOrEqual( count ),
-		finish: ( index ) => held[ index ].continue(),
+		finish: async ( index, alt ) => {
+			if ( alt === undefined ) {
+				return held[ index ].continue();
+			}
+			const response = await held[ index ].fetch();
+			const item = await response.json();
+			await held[ index ].fulfill( {
+				response,
+				json: { ...item, alt_text: alt },
+			} );
+		},
 		refuse: ( index ) =>
 			held[ index ].fulfill( {
 				status: 500,
@@ -4626,6 +4638,77 @@ test( 'a logo that uploads can go to a Gallery and come from an image', async ( 
 	await uploads.finish( 1 );
 	await waitForSizes( page );
 	expect( ( await getLogos( page ) )[ 0 ].id ).toBeGreaterThan( 0 );
+} );
+
+for ( const from of [ 'core/image', 'core/gallery' ] ) {
+	test( `the text of an image that still uploads stays as ${ from } becomes logos`, async ( {
+		page,
+	} ) => {
+		await openPost( page, '' );
+		const uploads = await holdUploads( page );
+		await page.evaluate(
+			async ( [ name, gallery ] ) => {
+				const { createBlock, switchToBlockType } = window.wp.blocks;
+				const canvas = window.document.createElement( 'canvas' );
+				const data = await new Promise( ( resolve ) =>
+					canvas.toBlob( resolve )
+				);
+				const image = createBlock( 'core/image', {
+					blob: window.wp.blob.createBlobURL(
+						new window.File( [ data ], 'uploading.png', {
+							type: 'image/png',
+						} )
+					),
+					alt: 'Typed',
+				} );
+				window.wp.data
+					.dispatch( 'core/block-editor' )
+					.insertBlocks(
+						switchToBlockType(
+							name === 'core/gallery'
+								? createBlock( name, {}, [ image ] )
+								: image,
+							gallery
+						)
+					);
+			},
+			[ from, GALLERY ]
+		);
+		await uploads.waitFor( 1 );
+		await uploads.finish( 0, 'Of the file' );
+		await waitForSizes( page );
+		expect( ( await getLogos( page ) )[ 0 ].alt ).toBe( 'Typed' );
+	} );
+}
+
+test( 'an upload that replaces a logo brings the text of the new image', async ( {
+	page,
+} ) => {
+	const logo = { ...( await upload( page, wide ) ), w: 3, h: 1 };
+	await openPost(
+		page,
+		block( GALLERY, {}, block( LOGO, { ...logo, alt: 'Old' } ) )
+	);
+	const uploads = await holdUploads( page );
+	await selectFirst( page, LOGO );
+	await page
+		.getByRole( 'toolbar', { name: 'Block tools' } )
+		.getByRole( 'button', { name: 'Replace' } )
+		.click();
+	const chooser = page.waitForEvent( 'filechooser' );
+	await page.getByRole( 'menuitem', { name: 'Upload' } ).click();
+	await (
+		await chooser
+	).setFiles( {
+		name: square,
+		mimeType: 'image/png',
+		buffer: fs.readFileSync( path.join( images, square ) ),
+	} );
+	await uploads.waitFor( 1 );
+	await uploads.finish( 0, 'Of the file' );
+	await expect
+		.poll( async () => ( await getLogos( page ) )[ 0 ] )
+		.toMatchObject( { alt: 'Of the file' } );
 } );
 
 test( 'a file that replaces a logo is not lost when the logos become a Gallery', async ( {
