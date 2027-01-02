@@ -41,6 +41,7 @@ A number outside its limits is brought to the nearest one.
 | `id`, `url` | The image. A logo without a `url` is not printed. The editor shows buttons to choose one |
 | `blob` | Only in the editor, never saved: the temporary address of a file while it uploads. A logo with neither `id`, `url` nor `metadata` is not saved, and goes away when a post that has one is opened |
 | `alt` | The alternative text. Absent when it is empty |
+| `isAltTyped` | Only in the editor, never saved: whether the alternative text was edited while the file uploads |
 | `href` | The link |
 | `linkTarget` | `_blank` or `_self`, only when the link differs from the `linkTarget` of the gallery |
 | `w`, `h` | Size as multiples of `baseSize` |

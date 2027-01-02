@@ -50,7 +50,10 @@ export function useUploads( clientId, logoName ) {
 
 		// One file changes the logo, which keeps its link. More need new ones.
 		if ( replacedId && blobs.length === 1 ) {
-			updateBlockAttributes( replacedId, { blob: blobs[ 0 ] } );
+			updateBlockAttributes( replacedId, {
+				blob: blobs[ 0 ],
+				isAltTyped: undefined,
+			} );
 			return;
 		}
 		const added = blobs.map( ( blob ) =>

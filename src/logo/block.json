@@ -26,6 +26,10 @@
 			"default": "",
 			"role": "content"
 		},
+		"isAltTyped": {
+			"type": "boolean",
+			"role": "local"
+		},
 		"href": {
 			"type": "string",
 			"role": "content"

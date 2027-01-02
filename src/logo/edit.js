@@ -154,7 +154,12 @@ export default function LogoEdit( {
 		const next = logoFromMedia( item );
 		if ( next ) {
 			// A different file needs measuring again.
-			setAttributes( { ...next, ...UNMEASURED, blob: undefined } );
+			setAttributes( {
+				...next,
+				...UNMEASURED,
+				blob: undefined,
+				isAltTyped: undefined,
+			} );
 		}
 	};
 	const registry = useRegistry();
@@ -163,7 +168,6 @@ export default function LogoEdit( {
 		if ( blob ) {
 			startUpload( registry, attributes );
 		}
-		// The text as it is when the upload begins.
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [ registry, blob ] );
 	const shown = getShownLogo( attributes );
@@ -251,7 +255,10 @@ export default function LogoEdit( {
 						value={ alt }
 						isLinked={ !! href }
 						onChange={ ( value ) =>
-							setAttributes( { alt: value } )
+							setAttributes( {
+								alt: value,
+								...( blob && { isAltTyped: true } ),
+							} )
 						}
 					/>
 				</InspectorControls>

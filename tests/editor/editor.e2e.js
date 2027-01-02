@@ -294,8 +294,10 @@ async function holdUploads( page ) {
  * @param {import('@playwright/test').Page} page
  * @param {string}                          menu  Add or Replace.
  * @param {string[]}                        files Names of listing images.
+ * @param {boolean}                         isHeldInMemory Whether a route can
+ *                                                         send the files on.
  */
-async function uploadFrom( page, menu, files ) {
+async function uploadFrom( page, menu, files, isHeldInMemory ) {
 	await page
 		.getByRole( 'toolbar', { name: 'Block tools' } )
 		.getByRole( 'button', { name: menu, exact: true } )
@@ -304,7 +306,17 @@ async function uploadFrom( page, menu, files ) {
 	await page.getByRole( 'menuitem', { name: 'Upload' } ).click();
 	await (
 		await chooser
-	).setFiles( files.map( ( name ) => path.join( images, name ) ) );
+	).setFiles(
+		files.map( ( name ) =>
+			isHeldInMemory
+				? {
+						name,
+						mimeType: 'image/png',
+						buffer: fs.readFileSync( path.join( images, name ) ),
+					}
+				: path.join( images, name )
+		)
+	);
 }
 
 const getEditedContent = ( page ) =>
@@ -4491,6 +4503,67 @@ test( 'a text typed during an upload stays when the layout changes', async ( {
 	expect( ( await getLogos( page ) )[ 1 ].alt ).toBe( 'Quillby' );
 } );
 
+/**
+ * Upload a file into a gallery that has one logo, then type an alternative text
+ * for it and clear it again.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @return {Promise<Object>} What holdUploads() returns.
+ */
+async function clearTextDuringUpload( page ) {
+	const logo = { ...( await upload( page, square ) ), w: 1, h: 1 };
+	await openPost( page, block( GALLERY, {}, block( LOGO, logo ) ) );
+	const uploads = await holdUploads( page );
+	await selectFirst( page, GALLERY );
+	await openBlockSettings( page );
+	await page
+		.frameLocator( 'iframe[name="editor-canvas"]' )
+		.locator( '.wp-block-evenr-logo-gallery' )
+		.waitFor();
+	await uploadFrom( page, 'Add', [ square ], true );
+	await uploads.waitFor( 1 );
+	const field = page
+		.getByRole( 'region', { name: 'Editor settings' } )
+		.getByRole( 'textbox', { name: 'Alternative text' } );
+	await field.fill( 'Quillby' );
+	await field.fill( '' );
+	return uploads;
+}
+
+const getAlts = async ( page ) =>
+	( await getLogos( page ) ).map( ( { alt } ) => alt ?? '' );
+
+test( 'a text cleared during an upload stays empty, also in a duplicate and after a layout change', async ( {
+	page,
+} ) => {
+	const uploads = await clearTextDuringUpload( page );
+	await page.evaluate(
+		( [ gallery, name ] ) => {
+			const { getBlocksByName } =
+				window.wp.data.select( 'core/block-editor' );
+			const { duplicateBlocks, updateBlockAttributes } =
+				window.wp.data.dispatch( 'core/block-editor' );
+			duplicateBlocks( [ getBlocksByName( name )[ 1 ] ] );
+			updateBlockAttributes( getBlocksByName( gallery ), {
+				layout: 'marquee',
+			} );
+		},
+		[ GALLERY, LOGO ]
+	);
+	await uploads.finish( 0, 'Of the file' );
+	await waitForSizes( page );
+	expect( await getAlts( page ) ).toEqual( [ '', '', '' ] );
+	expect( await save( page ) ).not.toContain( 'isAltTyped' );
+} );
+
+test( 'an undone text gives way to that of the file', async ( { page } ) => {
+	const uploads = await clearTextDuringUpload( page );
+	await undo( page );
+	await expect.poll( () => getAlts( page ) ).toEqual( [ '', '' ] );
+	await uploads.finish( 0, 'Of the file' );
+	await expect.poll( () => getAlts( page ) ).toEqual( [ '', 'Of the file' ] );
+} );
+
 test( 'leaving during an upload gives a warning', async ( { page } ) => {
 	const logo = { ...( await upload( page, wide ) ), w: 3, h: 1 };
 	await openPost( page, block( GALLERY, {}, block( LOGO, logo ) ) );
@@ -4691,19 +4764,7 @@ test( 'an upload that replaces a logo brings the text of the new image', async (
 	);
 	const uploads = await holdUploads( page );
 	await selectFirst( page, LOGO );
-	await page
-		.getByRole( 'toolbar', { name: 'Block tools' } )
-		.getByRole( 'button', { name: 'Replace' } )
-		.click();
-	const chooser = page.waitForEvent( 'filechooser' );
-	await page.getByRole( 'menuitem', { name: 'Upload' } ).click();
-	await (
-		await chooser
-	).setFiles( {
-		name: square,
-		mimeType: 'image/png',
-		buffer: fs.readFileSync( path.join( images, square ) ),
-	} );
+	await uploadFrom( page, 'Replace', [ square ], true );
 	await uploads.waitFor( 1 );
 	await uploads.finish( 0, 'Of the file' );
 	await expect

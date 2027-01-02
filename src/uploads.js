@@ -83,19 +83,20 @@ export function showUploadError( registry, error, name = '' ) {
  * @return {Object|null} The attributes that change, or null when it goes away.
  */
 function getResult( attributes ) {
-	const { blob, alt, id, url } = attributes;
-	const { logo, metrics, text } = getUpload( blob );
+	const { blob, alt, id, url, isAltTyped } = attributes;
+	const { logo, metrics } = getUpload( blob );
+	const over = { blob: undefined, isAltTyped: undefined };
 	if ( ! logo ) {
-		return isEmptyLogo( attributes ) ? null : { blob: undefined };
+		return isEmptyLogo( attributes ) ? null : over;
 	}
 	// What somebody typed meanwhile stays, and so does the text of a new logo.
-	const isKept = alt !== text.alt || ( !! alt && ! id && ! url );
+	const isKept = isAltTyped || ( !! alt && ! id && ! url );
 	return {
 		...logo,
 		...( isKept && { alt } ),
 		...UNMEASURED,
 		...metrics,
-		blob: undefined,
+		...over,
 	};
 }
 
@@ -208,7 +209,7 @@ function deliver( registry, blob ) {
  * @param {Object} attributes Block attributes.
  */
 export function startUpload( registry, attributes ) {
-	const { blob, alt } = attributes;
+	const { blob } = attributes;
 	if ( uploads.has( blob ) ) {
 		if ( uploads.get( blob ).isOver ) {
 			deliver( registry, blob );
@@ -220,10 +221,7 @@ export function startUpload( registry, attributes ) {
 	if ( ! file || ! mediaUpload ) {
 		return;
 	}
-	const upload = {
-		text: { alt },
-		places: findPlaces( registry, blob ),
-	};
+	const upload = { places: findPlaces( registry, blob ) };
 	uploads.set( blob, upload );
 
 	const measuring = measureLogos( [ blob ] )
